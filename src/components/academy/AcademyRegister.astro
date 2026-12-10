@@ -16,7 +16,7 @@ const notes = [
 <section id="register" class="relative isolate overflow-hidden bg-ink text-mist" aria-labelledby="register-title">
   <div class="grid-backdrop pointer-events-none absolute inset-0 -z-10 text-mist opacity-50" aria-hidden="true"></div>
   <div
-    class="pointer-events-none absolute top-1/3 -right-40 -z-10 h-[36rem] w-[36rem] rounded-full bg-saffron/[0.12] blur-[140px]"
+    class="pointer-events-none absolute top-1/3 -right-40 -z-10 h-[36rem] w-[36rem] rounded-full bg-accent/[0.12] blur-[140px]"
     aria-hidden="true"
   >
   </div>
@@ -32,7 +32,7 @@ const notes = [
           {
             notes.map((n) => (
               <li class="flex items-start gap-4 border-b border-white/10 py-5" data-reveal>
-                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink-3 text-saffron ring-1 ring-white/10">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink-3 text-accent ring-1 ring-white/10">
                   <Icon name={n.icon} size={18} />
                 </span>
                 <div class="min-w-0">
@@ -40,7 +40,7 @@ const notes = [
                   {n.href ? (
                     <a
                       href={n.href}
-                      class="mt-1 inline-block font-medium break-all text-mist underline decoration-saffron decoration-2 underline-offset-4 transition-colors hover:text-saffron"
+                      class="mt-1 inline-block font-medium break-all text-mist underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent"
                     >
                       {n.text}
                     </a>
@@ -64,9 +64,9 @@ const notes = [
 <style>
   /* The shared light bezel shell is invisible on ink; give it a faint light rim instead. */
   #register :global(.register-form.bezel) {
-    background: rgb(238 240 236 / 0.06);
+    background: rgb(238 243 246 / 0.06);
     box-shadow:
-      inset 0 0 0 1px rgb(238 240 236 / 0.1),
-      0 50px 100px -50px rgb(0 0 0 / 0.8);
+      inset 0 0 0 1px rgb(238 243 246 / 0.1),
+      0 50px 100px -50px rgb(2 8 10 / 0.8);
   }
 </style>

@@ -1,14 +1,21 @@
 ---
+// Horizontal lockup of the client logo: compass mark + "PRIME AXIS / SOLUTIONS" wordmark.
+import { Image } from 'astro:assets';
 import LogoMark from './LogoMark.astro';
+import wordColor from '@/assets/brand/wordmark-color.png';
+import wordLight from '@/assets/brand/wordmark-light.png';
 import { company } from '@/data/site';
 
 interface Props {
   class?: string;
   href?: string | null;
   size?: 'sm' | 'md' | 'lg';
+  tone?: 'color' | 'light';
 }
-const { class: cls = '', href = '/', size = 'md' } = Astro.props;
-const markSize = { sm: 26, md: 30, lg: 44 }[size];
+const { class: cls = '', href = '/', size = 'md', tone = 'color' } = Astro.props;
+const markSize = { sm: 34, md: 42, lg: 56 }[size];
+const wordH = { sm: 24, md: 30, lg: 40 }[size];
+const wordW = Math.round((wordH * wordColor.width) / wordColor.height);
 const Tag = href ? 'a' : 'span';
 ---
 
@@ -17,14 +24,19 @@ const Tag = href ? 'a' : 'span';
   class:list={['group inline-flex items-center gap-2.5 leading-none', cls]}
   aria-label={href ? `${company.name} — home` : undefined}
 >
-  <LogoMark size={markSize} class="shrink-0 transition-transform duration-700 ease-[var(--ease-spring)] group-hover:-translate-y-0.5" />
-  <span class="flex flex-col gap-[0.3rem]">
-    <span
-      class:list={[
-        'font-display font-extrabold tracking-[0.04em]',
-        size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-[0.95rem]' : 'text-[1.05rem]',
-      ]}>{company.brand}</span
-    >
-    <span class="font-mono text-[0.55rem] font-medium tracking-[0.42em] opacity-60">{company.brandSub}</span>
-  </span>
+  <LogoMark
+    size={markSize}
+    variant={tone}
+    class="shrink-0 transition-transform duration-[900ms] ease-[var(--ease-spring)] group-hover:rotate-[22.5deg]"
+  />
+  <Image
+    src={tone === 'light' ? wordLight : wordColor}
+    alt={href ? '' : company.name}
+    width={wordW}
+    height={wordH}
+    densities={[1, 2]}
+    loading="eager"
+    decoding="async"
+    class="select-none"
+  />
 </Tag>

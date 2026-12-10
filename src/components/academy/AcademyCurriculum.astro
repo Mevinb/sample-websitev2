@@ -1,5 +1,5 @@
 ---
-// "The 30-Session Curriculum" — vertical timeline. A saffron fill scrubs down the axis as you scroll
+// "The 30-Session Curriculum" — vertical timeline. A brand-teal fill scrubs down the axis as you scroll
 // (scaleY, GSAP); the module crossing the viewport centre brightens while the others dim slightly.
 // Without JS / with reduced motion the axis renders fully filled and every module at full strength.
 import Button from '@/components/Button.astro';
@@ -51,7 +51,7 @@ const [titlePre, titlePost] = curriculum.title.includes(keep) ? curriculum.title
                 <li class="timeline-item relative pl-12 md:pl-16" data-timeline-item>
                   <span class="timeline-node" aria-hidden="true" />
                   <div class="timeline-body grid grid-cols-1 gap-3 border-t hairline py-9 md:grid-cols-[8.5rem_1fr] md:gap-8 md:py-12">
-                    <p class="font-mono text-[0.75rem] tracking-[0.16em] text-saffron-ink uppercase md:pt-2">
+                    <p class="font-mono text-[0.75rem] tracking-[0.16em] text-accent-ink uppercase md:pt-2">
                       Module {i + 1}
                     </p>
                     <div>
@@ -97,7 +97,7 @@ const [titlePre, titlePost] = curriculum.title.includes(keep) ? curriculum.title
   .timeline-fill {
     position: absolute;
     inset: 0;
-    background: var(--color-saffron);
+    background: var(--color-brand-mid);
     transform-origin: top center;
     will-change: transform;
   }
@@ -110,7 +110,7 @@ const [titlePre, titlePost] = curriculum.title.includes(keep) ? curriculum.title
     height: 0.875rem;
     margin: -0.4375rem 0 0 -0.4375rem;
     border-radius: 999px;
-    background: var(--color-saffron);
+    background: var(--color-brand-mid);
     box-shadow: 0 0 0 4px var(--color-paper);
     transition:
       background-color 500ms var(--ease-out-expo),
@@ -129,15 +129,15 @@ const [titlePre, titlePost] = curriculum.title.includes(keep) ? curriculum.title
       inset 0 0 0 2px color-mix(in oklab, var(--color-ink) 22%, transparent);
   }
   .timeline.is-live .timeline-item.is-reached .timeline-node {
-    background: var(--color-saffron);
+    background: var(--color-brand-mid);
     box-shadow: 0 0 0 4px var(--color-paper);
   }
   .timeline.is-live .timeline-item.is-active .timeline-node {
-    background: var(--color-saffron);
+    background: var(--color-brand-mid);
     transform: scale(1.25);
     box-shadow:
       0 0 0 4px var(--color-paper),
-      0 0 0 9px color-mix(in oklab, var(--color-saffron) 22%, transparent);
+      0 0 0 9px color-mix(in oklab, var(--color-brand-mid) 20%, transparent);
   }
   .timeline.is-live.has-active .timeline-item:not(.is-active) .timeline-body {
     opacity: 0.5;

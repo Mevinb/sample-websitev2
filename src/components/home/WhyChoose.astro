@@ -18,7 +18,7 @@ const total = home.why.items.length;
               <span><span class="text-ink" data-why-current>{pad(1)}</span> / {pad(total)}</span>
             </div>
             <div class="why-progress relative mt-4 h-px bg-ink/12">
-              <span class="why-progress-fill absolute inset-0 bg-saffron" data-why-fill></span>
+              <span class="why-progress-fill absolute inset-0 bg-brand-mid" data-why-fill></span>
             </div>
           </div>
         </div>
@@ -47,7 +47,7 @@ const total = home.why.items.length;
     content: attr(data-num);
   }
   .why-num {
-    color: var(--color-saffron-ink);
+    color: var(--color-accent-ink);
     transition: color 700ms var(--ease-out-expo);
   }
   .why-progress-fill {
@@ -58,7 +58,7 @@ const total = home.why.items.length;
     color: color-mix(in oklab, var(--color-ink) 14%, transparent);
   }
   :global(html.js) .why.is-tracking .why-item.is-current .why-num {
-    color: var(--color-saffron-ink);
+    color: var(--color-accent-ink);
   }
 </style>
 

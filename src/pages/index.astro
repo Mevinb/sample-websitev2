@@ -8,14 +8,18 @@ import ServicesIndex from '@/components/home/ServicesIndex.astro';
 import WhyChoose from '@/components/home/WhyChoose.astro';
 import Sectors from '@/components/home/Sectors.astro';
 import Process from '@/components/home/Process.astro';
+import ClientMarquee from '@/components/clients/ClientMarquee.astro';
+import ClientCompass from '@/components/clients/ClientCompass.astro';
 import { company, home } from '@/data/site';
 ---
 
 <BaseLayout title={company.name} description={home.hero.lead}>
   <CinematicIntro />
   <Authority />
+  <ClientMarquee sheet />
   <Pillars />
   <ServicesIndex />
+  <ClientCompass />
   <WhyChoose />
   <Sectors />
   <Process />

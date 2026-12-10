@@ -143,7 +143,7 @@ void main(){
 
 export const pointsFragment = /* glsl */ `
 uniform vec3 uMist;
-uniform vec3 uSaffron;
+uniform vec3 uAccent;
 varying float vTint;
 varying float vAlpha;
 void main(){
@@ -151,7 +151,7 @@ void main(){
   float d = dot(c, c) * 4.0;
   float a = exp(-d * 3.6) - 0.027;
   if (a <= 0.0) discard;
-  gl_FragColor = vec4(mix(uMist, uSaffron, vTint), a * vAlpha);
+  gl_FragColor = vec4(mix(uMist, uAccent, vTint), a * vAlpha);
   #include <colorspace_fragment>
 }
 `;
@@ -193,7 +193,7 @@ void main(){
 `;
 
 export const beaconFragment = /* glsl */ `
-uniform vec3 uSaffron;
+uniform vec3 uAccent;
 uniform float uIntensity;
 void main(){
   vec2 c = gl_PointCoord - 0.5;
@@ -201,7 +201,7 @@ void main(){
   if (d > 1.0) discard;
   float core = exp(-d * d * 60.0);
   float halo = exp(-d * d * 7.0) * 0.55 + exp(-d * 3.0) * 0.25;
-  vec3 col = mix(uSaffron, vec3(1.0, 0.86, 0.74), core);
+  vec3 col = mix(uAccent, vec3(1.0, 0.86, 0.74), core);
   gl_FragColor = vec4(col, (core + halo) * (1.0 - smoothstep(0.75, 1.0, d)) * uIntensity);
   #include <colorspace_fragment>
 }

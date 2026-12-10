@@ -41,9 +41,9 @@ const imgHover =
             />
           </div>
           <figcaption
-            class="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-ink/70 px-3.5 py-2 font-mono text-[0.625rem] tracking-[0.16em] text-mist uppercase backdrop-blur-md"
+            class="absolute bottom-4 left-4 z-10 inline-flex items-center gap-2 rounded-full bg-ink/70 px-3.5 py-2 font-mono text-[0.625rem] tracking-[0.16em] text-mist uppercase backdrop-blur-md"
           >
-            <span class="h-1.5 w-1.5 rounded-full bg-saffron" aria-hidden="true"></span>
+            <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
             Kochi, Kerala
           </figcaption>
         </figure>
@@ -83,7 +83,7 @@ const imgHover =
                   <span class="font-display text-[clamp(1.15rem,1.5vw,1.4rem)] font-bold tracking-[-0.01em] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover/link:translate-x-1.5">
                     {link.title}
                   </span>
-                  <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_1px_rgb(10_12_11/0.14)] transition-[background-color,color,transform] duration-500 ease-[var(--ease-spring)] group-hover/link:rotate-45 group-hover/link:bg-ink group-hover/link:text-mist">
+                  <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_1px_rgb(6_19_23/0.14)] transition-[background-color,color,transform,box-shadow] duration-500 ease-[var(--ease-spring)] group-hover/link:rotate-45 group-hover/link:bg-brand group-hover/link:text-paper group-hover/link:shadow-none">
                     <Icon name="arrow-up-right" size={18} />
                   </span>
                 </a>
@@ -103,6 +103,16 @@ const imgHover =
   }
   .story-media {
     aspect-ratio: 4 / 3;
+  }
+  /* Light teal colour wash so the stand-in photography sits with the brand palette (on top of .img-grade). */
+  .story-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: rgb(46 111 127 / 0.18);
+    mix-blend-mode: color;
   }
   @media (min-width: 640px) {
     .story-media {

@@ -29,7 +29,7 @@ const [lead, ...rest] = audience.items;
           >
             <Icon name={lead.icon} size={340} stroke={1} />
           </div>
-          <span class="grid h-16 w-16 place-items-center rounded-2xl bg-saffron text-ink shadow-[0_18px_40px_-18px_rgba(255,107,26,0.8)]">
+          <span class="grid h-16 w-16 place-items-center rounded-2xl bg-brand text-paper shadow-[0_18px_40px_-18px_rgb(19_75_91/0.75)]">
             <Icon name={lead.icon} size={30} />
           </span>
           <div>
@@ -45,7 +45,7 @@ const [lead, ...rest] = audience.items;
         rest.map((item) => (
           <article class="bezel lg:col-span-5" data-reveal>
             <div class="bezel-core group flex h-full min-h-[17rem] flex-col justify-between gap-10 p-7 transition-transform duration-700 ease-[var(--ease-spring)] hover:-translate-y-1 sm:p-9">
-              <span class="grid h-13 w-13 place-items-center rounded-2xl bg-ink text-mist transition-colors duration-500 group-hover:bg-saffron group-hover:text-ink">
+              <span class="grid h-13 w-13 place-items-center rounded-2xl bg-ink text-mist transition-colors duration-500 group-hover:bg-brand group-hover:text-paper">
                 <Icon name={item.icon} size={24} />
               </span>
               <div>

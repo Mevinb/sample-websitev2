@@ -7,6 +7,8 @@ subsidies, business setup) and its 30-session Business Academy, Edappally, Kochi
   (ScrollTrigger, SplitText) · Lenis smooth scroll.
 - **Pages:** `/` (scroll-driven 3D intro → home), `/consulting`, `/academy`, `/about`, `/contact`, `/privacy`,
   `/terms`, `/refund`, `/credits`, 404.
+- **Brand:** the client's compass logo and its teal palette. The logo cut-outs are in `src/assets/brand/`; client
+  logos for the "Client Compass" testimonials and the logo marquee are in `src/assets/clients/`.
 - **Copy source:** `src/data/site.ts` (from the client's website copy blueprint PDF, which is intentionally not
   committed). Client decisions applied: the introductory webinar is **free**; forms are **visual only**; 3D is used
   in the intro only.
@@ -40,8 +42,9 @@ pnpm build && pnpm test                      # Playwright: routes, intro modes, 
 - A 700svh section (560svh on phones) with a sticky stage. One GSAP timeline (0–100 "units") is scrubbed by
   scroll and drives both the DOM narration and the Three.js scene.
 - One particle system (custom shaders) morphs through four states, mirroring "How We Work": **field** (terrain)
-  → **blueprint** (lattice, unit wireframe, report sheets) → **capital** (growth columns, ₹ counter) → **axis**
-  (the Prime Axis mark with an orbit). It then hands off to the home hero (the page's H1).
+  → **blueprint** (lattice, unit wireframe, report sheets) → **capital** (growth columns, ₹ counter) →
+  **direction** (the real Prime Axis compass mark, sampled pixel-by-pixel from the logo, assembling from the centre
+  out so the rising arrow lands last). It then hands off to the home hero (the page's H1).
 - Three.js loads lazily after the narration is interactive. Quality tiers (particle count, pixel ratio, bloom)
   come from device hints, and a frame-time watchdog steps down on slow devices. Force a tier with `?q=low|mid|high`.
 - **Static mode** (plain hero, no WebGL) is used for reduced motion, missing WebGL, deep links, and repeat visits
@@ -55,12 +58,14 @@ Placeholders are clearly labelled in the UI:
 
 1. Phone / WhatsApp number (Call/WhatsApp buttons are disabled until `company.phone` is set in `src/data/site.ts`).
 2. Exact office address / map pin (the map currently searches "Edappally, Kochi, Kerala").
-3. Official logo (the apex-and-axis mark is a proposal; the intro's final shape is built from it in
-   `src/scripts/intro/shapes.ts`), founder portrait, and the firm's own photography (stand-ins are CC0, see `/credits`).
-4. Webinar and batch dates, registration/payment links.
-5. Approval of the Government Subsidy (PMEGP · AIF · ESS) copy, which was written from the page brief.
-6. Privacy, Terms and Refund policy text.
-7. A decision on removing `noindex` at launch (`BaseLayout.astro`, `noindex` prop defaults to `true`).
+3. Founder portrait and the firm's own photography (stand-ins are CC0, see `/credits`). A vector (SVG) version of
+   the logo would sharpen it at very large sizes; the current cut-outs come from the 1600px PNG.
+4. Real testimonial quotes from each client (the current ones are drafts) and the brand name of the frozen-foods
+   client (snowflake-and-rooster shield logo).
+5. Webinar and batch dates, registration/payment links.
+6. Approval of the Government Subsidy (PMEGP · AIF · ESS) copy, which was written from the page brief.
+7. Privacy, Terms and Refund policy text.
+8. A decision on removing `noindex` at launch (`BaseLayout.astro`, `noindex` prop defaults to `true`).
 
 ## Deploy
 

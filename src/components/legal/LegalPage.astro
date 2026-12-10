@@ -30,11 +30,11 @@ const { title, description, topics } = Astro.props;
       <div class="order-1 max-w-3xl lg:order-2 lg:col-span-8 lg:col-start-5">
         <div class="bezel" data-reveal role="note">
           <div class="bezel-core flex flex-col gap-6 p-7 sm:flex-row sm:items-start md:p-9">
-            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-saffron">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-paper">
               <Icon name="file-alert" size={22} />
             </span>
             <div>
-              <p class="font-mono text-[0.6875rem] font-medium tracking-[0.18em] text-saffron-ink uppercase">Notice</p>
+              <p class="font-mono text-[0.6875rem] font-medium tracking-[0.18em] text-accent-ink uppercase">Notice</p>
               <p class="mt-3 font-display text-[clamp(1.25rem,1.8vw,1.6rem)] leading-[1.25] font-bold tracking-[-0.015em] text-ink">
                 Draft placeholder — the final {title} will be supplied and approved by {company.name} before launch.
               </p>
@@ -67,9 +67,9 @@ const { title, description, topics } = Astro.props;
           </p>
           <a
             href={`mailto:${company.email.consulting}`}
-            class="group mt-6 inline-flex min-h-11 items-center gap-3 text-[1.05rem] text-mist underline decoration-white/25 underline-offset-[6px] transition-colors hover:decoration-saffron"
+            class="group mt-6 inline-flex min-h-11 items-center gap-3 text-[1.05rem] text-mist underline decoration-white/25 underline-offset-[6px] transition-colors hover:decoration-accent"
           >
-            <Icon name="mail" size={19} class="text-saffron" />
+            <Icon name="mail" size={19} class="text-accent" />
             {company.email.consulting}
           </a>
         </div>

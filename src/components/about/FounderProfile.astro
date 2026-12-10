@@ -37,13 +37,13 @@ const domains = [
       <div class="lg:col-span-7 lg:pl-10 xl:col-span-6 xl:col-start-7 xl:pl-6">
         <p class="eyebrow text-ink" data-reveal>Founder’s Profile</p>
         <h2 id="founder-title" class="t-h2 mt-7" data-split>{founder.name}</h2>
-        <p class="mt-5 font-mono text-[0.75rem] tracking-[0.16em] text-saffron-ink uppercase" data-reveal>{founder.role}</p>
+        <p class="mt-5 font-mono text-[0.75rem] tracking-[0.16em] text-accent-ink uppercase" data-reveal>{founder.role}</p>
 
         <p class="t-lead mt-10 text-graphite" data-reveal>
           {
             bioSegments.map((s) =>
               s.mark ? (
-                <strong class="font-normal text-ink underline decoration-saffron decoration-2 underline-offset-[5px]">
+                <strong class="font-normal text-ink underline decoration-brand-mid decoration-2 underline-offset-[5px]">
                   {s.text}
                 </strong>
               ) : (
@@ -60,7 +60,7 @@ const domains = [
               founder.ventures.map((v, i) => (
                 <li class="bezel" data-reveal>
                   <div class="bezel-core flex h-full flex-col gap-10 p-6 md:p-7">
-                    <span class="grid h-12 w-12 place-items-center rounded-full bg-ink text-saffron">
+                    <span class="grid h-12 w-12 place-items-center rounded-full bg-brand text-paper">
                       <Icon name={ventureIcons[i] ?? 'building-factory-2'} size={22} />
                     </span>
                     <span>
@@ -87,7 +87,7 @@ const domains = [
                     i > 0 && 'border-t hairline sm:border-t-0 sm:border-l sm:pl-5',
                   ]}
                 >
-                  <Icon name={d.icon} size={20} class="shrink-0 text-saffron-ink" />
+                  <Icon name={d.icon} size={20} class="shrink-0 text-accent-ink" />
                   {d.label}
                 </li>
               ))

@@ -1,0 +1,275 @@
+---
+// Slim client logo marquee: the 8 client "coins" with their names, on an infinite CSS loop
+// (translateX of a duplicated track; the duplicate is aria-hidden). Pauses on hover/focus and via a small
+// pause toggle (WCAG 2.2.2). Reduced motion: a static, wrapped row. Built for light surfaces by default.
+//   tone:  "light" (mist / paper surfaces, default) | "dark" (ink surfaces)
+//   sheet: render as a rounded mist sheet that rises over a dark band above (home page, after Authority).
+//          Its top overlap and bottom padding mirror the Pillars sheet that follows it.
+import { Image } from 'astro:assets';
+import Icon from '@/components/Icon.astro';
+import { clients } from '@/data/site';
+import { clientAlt, clientLogo, clientShortName } from './clientLogos';
+
+interface Props {
+  tone?: 'light' | 'dark';
+  sheet?: boolean;
+  class?: string;
+}
+const { tone = 'light', sheet = false, class: cls } = Astro.props;
+const uid = `cm-${Math.random().toString(36).slice(2, 8)}`;
+const items = clients.stories;
+---
+
+<section
+  class:list={[
+    'cm relative',
+    tone === 'dark' ? 'cm-dark text-mist' : 'cm-light text-ink',
+    sheet ? 'z-10 -mt-24 rounded-t-[2.5rem] bg-mist pt-14 pb-24 md:-mt-36 md:rounded-t-[4rem] md:pt-20 md:pb-36' : 'pt-[clamp(4rem,8vw,6rem)] pb-2',
+    cls,
+  ]}
+  aria-labelledby={`${uid}-label`}
+  data-marquee
+>
+  <div class="container-x flex items-center justify-between gap-6" data-reveal>
+    <h2 id={`${uid}-label`} class="cm-label flex items-center gap-3 font-mono text-[0.6875rem] font-medium tracking-[0.18em] uppercase">
+      <span class="cm-label-dot" aria-hidden="true"></span>
+      {clients.marqueeLabel}
+    </h2>
+    <button type="button" class="cm-toggle" aria-label="Pause logo marquee" data-marquee-toggle>
+      <Icon name="player-pause" size={16} class="cm-ico-pause" />
+      <Icon name="player-play" size={16} class="cm-ico-play" />
+    </button>
+  </div>
+
+  <div class="cm-viewport mt-4 md:mt-6" data-reveal style="--reveal-delay:100ms">
+    <div class="cm-track">
+      {
+        [0, 1].map((copy) => (
+          <ul class="cm-group" role="list" aria-hidden={copy === 1 ? 'true' : undefined}>
+            {items.map((s) => (
+              <li class="cm-item">
+                <span class="cm-coin" style={`--tone:${s.tone}`}>
+                  <Image
+                    src={clientLogo(s.logo)}
+                    alt={copy === 1 ? '' : clientAlt(s)}
+                    width={72}
+                    height={72}
+                    densities={[1, 2]}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                    draggable="false"
+                  />
+                </span>
+                <span class="cm-name">{clientShortName(s)}</span>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .cm {
+    --cm-gap: clamp(2.25rem, 4vw, 3.5rem);
+    --cm-coin: clamp(3.5rem, 5vw, 4.25rem);
+    --cm-duration: 48s;
+  }
+  .cm-light {
+    --cm-label: var(--color-slate);
+    --cm-name: var(--color-graphite);
+    --cm-ring: rgb(6 19 23 / 0.1);
+    --cm-dot: var(--color-brand-mid);
+  }
+  .cm-dark {
+    --cm-label: var(--color-fog);
+    --cm-name: var(--color-mist);
+    --cm-ring: rgb(238 243 246 / 0.16);
+    --cm-dot: var(--color-accent);
+  }
+  .cm-label {
+    color: var(--cm-label);
+  }
+  .cm-label-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: var(--cm-dot);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--cm-dot) 22%, transparent);
+  }
+
+  .cm-viewport {
+    overflow: hidden;
+    padding-block: 0.75rem; /* room for the coin rings and shadows */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .cm-track {
+    display: flex;
+    width: max-content;
+    animation: client-marquee-scroll var(--cm-duration) linear infinite;
+  }
+  .cm-viewport:hover .cm-track,
+  .cm-viewport:focus-within .cm-track,
+  .cm[data-paused] .cm-track {
+    animation-play-state: paused;
+  }
+  .cm-group {
+    display: flex;
+    align-items: center;
+    gap: var(--cm-gap);
+    padding-right: var(--cm-gap);
+    margin: 0;
+    list-style: none;
+  }
+  .cm-item {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  /* small separator dot between items (the loop continues into the duplicate, so every item gets one) */
+  .cm-item::after {
+    content: '';
+    position: absolute;
+    right: calc(var(--cm-gap) / -2);
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin: -2px -2px 0 0;
+    border-radius: 999px;
+    background: var(--cm-dot);
+    opacity: 0.55;
+  }
+  .cm-coin {
+    display: block;
+    flex: none;
+    width: var(--cm-coin);
+    height: var(--cm-coin);
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--tone);
+    box-shadow:
+      0 0 0 1px var(--cm-ring),
+      0 10px 22px -14px rgb(6 19 23 / 0.45);
+  }
+  .cm-coin :global(img) {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  .cm-name {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1.35;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--cm-name);
+  }
+
+  .cm-toggle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    color: var(--cm-name);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 20%, transparent);
+    transition:
+      background-color 400ms var(--ease-out-expo),
+      box-shadow 400ms var(--ease-out-expo);
+  }
+  .cm-toggle:hover {
+    background: color-mix(in oklab, currentColor 8%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 36%, transparent);
+  }
+  .cm-toggle:focus-visible {
+    border-radius: 999px;
+  }
+  .cm-toggle :global(.cm-ico-play) {
+    display: none;
+  }
+  .cm[data-paused] .cm-toggle :global(.cm-ico-play) {
+    display: block;
+  }
+  .cm[data-paused] .cm-toggle :global(.cm-ico-pause) {
+    display: none;
+  }
+  :global(html:not(.js)) .cm-toggle {
+    display: none;
+  }
+
+  @keyframes client-marquee-scroll {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  /* Reduced motion: no loop, a static grid (2 columns, 4 from 1024px). */
+  @media (prefers-reduced-motion: reduce) {
+    .cm-toggle {
+      display: none;
+    }
+    .cm-viewport {
+      padding-inline: var(--gutter);
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .cm-track {
+      display: block;
+      width: auto;
+      max-width: calc(var(--container) - 2 * var(--gutter));
+      margin-inline: auto;
+      animation: none;
+    }
+    .cm-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem 1rem;
+      padding-right: 0;
+    }
+    .cm-group[aria-hidden='true'] {
+      display: none;
+    }
+    .cm-item {
+      min-width: 0;
+      gap: 0.75rem;
+    }
+    .cm-item::after {
+      display: none;
+    }
+    .cm-name {
+      white-space: normal;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) and (max-width: 639.98px) {
+    .cm-coin {
+      --cm-coin: 3rem;
+    }
+    .cm-name {
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) and (min-width: 1024px) {
+    .cm-group {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.75rem 2rem;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((root) => {
+    const btn = root.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+    btn?.addEventListener('click', () => {
+      const paused = root.toggleAttribute('data-paused');
+      btn.setAttribute('aria-label', paused ? 'Play logo marquee' : 'Pause logo marquee');
+    });
+  });
+</script>

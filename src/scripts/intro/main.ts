@@ -210,10 +210,10 @@ function initCinematic(root: HTMLElement, html: HTMLElement) {
     scene.render();
   };
 
-  import('./scene')
-    .then(({ IntroScene: Scene, detectTier }) => {
+  Promise.all([import('./scene'), loadMarkSample('/intro/mark-sample.png')])
+    .then(([{ IntroScene: Scene, detectTier }, markSample]) => {
       try {
-        scene = new Scene(canvas, detectTier());
+        scene = new Scene(canvas, detectTier(), markSample);
       } catch (err) {
         console.warn('[intro] WebGL unavailable, using static art.', err);
         fail();
@@ -248,4 +248,36 @@ function initCinematic(root: HTMLElement, html: HTMLElement) {
 
   // Fonts change line breaks in the split headings → recompute trigger positions once ready.
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
+}
+
+/** Reads the logo mark's opaque pixels as [x, y, luminance] triplets (x/y normalised to -0.5..0.5). */
+async function loadMarkSample(url: string): Promise<Float32Array | null> {
+  try {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    await img.decode();
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData(0, 0, w, h).data;
+    const size = Math.max(w, h);
+    const out: number[] = [];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        if (data[i + 3] < 140) continue;
+        const lum = (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+        out.push((x - w / 2) / size, (y - h / 2) / size, lum);
+      }
+    }
+    return out.length ? new Float32Array(out) : null;
+  } catch {
+    return null;
+  }
 }

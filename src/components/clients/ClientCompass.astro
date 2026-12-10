@@ -1,0 +1,823 @@
+---
+// Client Compass: the testimonial dial. The brand mark is an 8-point compass and there are 8 client stories,
+// so each client's logo "coin" sits on a compass point. Selecting a client turns the ring until that coin
+// reaches North under a fixed notch (coins counter-rotate so logos stay upright) and swaps the quote.
+// ARIA tabs pattern: coins = role="tab", quotes = role="tabpanel". Autoplay (6.5s) with a pause toggle,
+// paused on hover, keyboard focus, off-screen and hidden tab; never under reduced motion.
+// Without JS: the first story shows, coins form a static ring, every quote stays in the DOM (others hidden).
+import { Image } from 'astro:assets';
+import Icon from '@/components/Icon.astro';
+import LogoMark from '@/components/LogoMark.astro';
+import { clients } from '@/data/site';
+import { clientAlt, clientLogo, clientName } from './clientLogos';
+
+const stories = clients.stories;
+const total = stories.length;
+const step = 360 / total;
+const pad = (n: number) => String(n).padStart(2, '0');
+const cardinals = [
+  { label: 'N', angle: 0 },
+  { label: 'E', angle: 90 },
+  { label: 'S', angle: 180 },
+  { label: 'W', angle: 270 },
+];
+const tabLabel = (s: (typeof stories)[number]) => (s.name ? `${s.name}, ${s.category}` : clientName(s));
+---
+
+<section
+  id="clients"
+  class="cc relative isolate mx-2 mt-2 overflow-hidden rounded-[2rem] bg-ink text-mist md:mx-4 md:mt-4 md:rounded-[3rem]"
+  aria-labelledby="clients-title"
+  data-compass
+>
+  <div class="grid-backdrop pointer-events-none absolute inset-0 -z-10 text-mist opacity-40" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute top-[38%] left-[-14rem] -z-10 h-[40rem] w-[40rem] rounded-full bg-accent/[0.09] blur-[150px] lg:left-[2%]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="relative z-10 container-x section-y">
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <div class="lg:col-span-7">
+        <p class="eyebrow text-mist" data-reveal>{clients.eyebrow}</p>
+        <h2 id="clients-title" class="t-h2 mt-6 max-w-[16ch]" data-split>{clients.title}</h2>
+      </div>
+      <p class="t-lead text-fog lg:col-span-5 lg:pb-1" data-reveal style="--reveal-delay:120ms">{clients.lead}</p>
+    </div>
+
+    <div class="cc-body mt-14 grid items-center gap-12 md:mt-20 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:gap-16 xl:gap-20" data-cc-body data-reveal>
+      <!-- Dial -->
+      <div class="cc-dial-wrap" data-cc-hover>
+        <div class="cc-dial" data-cc-dial>
+          <div class="cc-face" aria-hidden="true">
+            <span class="cc-inner"></span>
+            {
+              cardinals.map((c) => (
+                <span class:list={['cc-cardinal', c.label === 'N' && 'is-north']} style={`--a:${c.angle}deg`}>
+                  {c.label}
+                </span>
+              ))
+            }
+          </div>
+
+          <div class="cc-center" aria-hidden="true">
+            <span class="cc-mark">
+              <LogoMark variant="light" size={168} class="h-auto w-full" />
+            </span>
+          </div>
+
+          <div class="cc-rotor" data-cc-rotor>
+            <span class="cc-bezel" aria-hidden="true"></span>
+            <span class="cc-orbit" aria-hidden="true"></span>
+            <div class="cc-tablist" role="tablist" aria-label="Client stories" data-cc-tablist>
+              {
+                stories.map((s, i) => (
+                  <div class="cc-slot" style={`--a:${i * step}deg`}>
+                    <div class="cc-upright" data-cc-upright>
+                      <button
+                        type="button"
+                        role="tab"
+                        id={`cc-tab-${s.id}`}
+                        class="cc-coin"
+                        style={`--tone:${s.tone}`}
+                        aria-selected={i === 0 ? 'true' : 'false'}
+                        aria-controls={`cc-panel-${s.id}`}
+                        aria-label={tabLabel(s)}
+                        tabindex={i === 0 ? 0 : -1}
+                        data-cc-tab
+                      >
+                        <span class="cc-coin-face">
+                          <Image
+                            src={clientLogo(s.logo)}
+                            alt={clientAlt(s)}
+                            width={112}
+                            height={112}
+                            densities={[1, 2]}
+                            loading="lazy"
+                            decoding="async"
+                            class="h-full w-full object-cover"
+                            draggable="false"
+                          />
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+
+          <span class="cc-pointer" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <!-- Active story -->
+      <div class="cc-story min-w-0">
+        <span class="cc-qmark" aria-hidden="true">&ldquo;</span>
+        <div class="cc-panels" aria-live="polite" data-cc-panels data-cc-hover>
+          {
+            stories.map((s, i) => (
+              <div
+                role="tabpanel"
+                id={`cc-panel-${s.id}`}
+                class="cc-panel"
+                aria-labelledby={`cc-tab-${s.id}`}
+                tabindex="0"
+                hidden={i !== 0}
+                data-cc-panel
+              >
+                <figure>
+                  <blockquote>
+                    <p class="cc-quote" data-cc-quote>
+                      {s.quote}
+                    </p>
+                  </blockquote>
+                  <figcaption class="cc-meta" data-cc-fx>
+                    <span class="cc-meta-rule" aria-hidden="true" />
+                    <span class="min-w-0">
+                      <span class="block font-display text-[1.15rem] leading-tight font-bold tracking-[-0.01em] text-mist md:text-[1.3rem]">
+                        {clientName(s)}
+                      </span>
+                      {s.name && (
+                        <span class="mt-1.5 block font-mono text-[0.6875rem] tracking-[0.14em] text-fog uppercase">{s.category}</span>
+                      )}
+                    </span>
+                    <span class="cc-pill">{s.service}</span>
+                  </figcaption>
+                </figure>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="cc-controls" data-cc-controls>
+          <div class="flex items-center gap-2.5">
+            <button type="button" class="cc-btn" aria-label="Previous client story" data-cc-prev>
+              <Icon name="chevron-left" size={20} />
+            </button>
+            <p class="w-[4.75rem] text-center font-mono text-[0.8125rem] tracking-[0.12em] text-fog tabular-nums" aria-hidden="true">
+              <span class="text-mist" data-cc-current>{pad(1)}</span> / {pad(total)}
+            </p>
+            <button type="button" class="cc-btn" aria-label="Next client story" data-cc-next>
+              <Icon name="chevron-right" size={20} />
+            </button>
+          </div>
+          <div class="cc-progress" aria-hidden="true">
+            <span class="cc-progress-fill" data-cc-progress></span>
+          </div>
+          <button type="button" class="cc-btn cc-btn-sm" aria-label="Pause client stories autoplay" data-cc-toggle>
+            <Icon name="player-pause" size={18} class="cc-ico-pause" />
+            <Icon name="player-play" size={18} class="cc-ico-play" />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {
+      clients.draft && (
+        <p class="hairline-dark mt-14 flex items-start gap-2.5 border-t pt-6 font-mono text-[0.6875rem] leading-relaxed tracking-[0.06em] text-fog md:mt-20">
+          <Icon name="info-circle" size={14} class="mt-[0.15em] shrink-0 text-accent" />
+          <span>{clients.draftNote}</span>
+        </p>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  /* ---------------------------------------------------------------- dial geometry (container units) */
+  .cc-dial {
+    --coin: max(50px, 15.5cqi);
+    --orbit: 35cqi;
+    position: relative;
+    width: min(100%, 360px, 86vw);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+  @media (min-width: 768px) {
+    .cc-dial {
+      width: min(100%, 26rem);
+    }
+  }
+  @media (min-width: 1024px) {
+    .cc-dial {
+      width: min(100%, 34rem);
+    }
+  }
+
+  /* fixed outer hairline */
+  .cc-dial::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(238 243 246 / 0.1);
+  }
+
+  .cc-face,
+  .cc-center,
+  .cc-rotor,
+  .cc-tablist {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* inner compass card: hairline ring + fine 15deg ticks, fixed */
+  .cc-inner {
+    position: absolute;
+    inset: 26.5cqi;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(238 243 246 / 0.1);
+  }
+  .cc-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from -0.5deg, rgb(238 243 246 / 0.28) 0 1deg, transparent 1deg 15deg);
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 1.6cqi), #000 calc(100% - 1.6cqi + 0.5px));
+    mask: radial-gradient(closest-side, transparent calc(100% - 1.6cqi), #000 calc(100% - 1.6cqi + 0.5px));
+  }
+  .cc-cardinal {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    font-family: var(--font-mono);
+    font-size: max(10px, 2.05cqi);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--color-fog);
+    transform: translate(-50%, -50%) rotate(var(--a)) translateY(-19.6cqi) rotate(calc(var(--a) * -1));
+  }
+  .cc-cardinal.is-north {
+    color: var(--color-accent);
+  }
+
+  /* centre: the real brand mark over a soft teal glow */
+  .cc-center {
+    display: grid;
+    place-items: center;
+  }
+  .cc-center::before {
+    content: '';
+    position: absolute;
+    inset: 24cqi;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(77 182 204 / 0.2), rgb(77 182 204 / 0.06) 60%, transparent);
+  }
+  .cc-mark {
+    position: relative;
+    display: block;
+    width: 25cqi;
+  }
+
+  /* rotating bezel: degree ticks (5deg minor, 45deg major = compass points) */
+  .cc-bezel {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+  .cc-bezel::before,
+  .cc-bezel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+  .cc-bezel::before {
+    background: repeating-conic-gradient(from -0.3deg, rgb(238 243 246 / 0.26) 0 0.6deg, transparent 0.6deg 5deg);
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2.6cqi), #000 calc(100% - 2.6cqi + 0.5px));
+    mask: radial-gradient(closest-side, transparent calc(100% - 2.6cqi), #000 calc(100% - 2.6cqi + 0.5px));
+  }
+  .cc-bezel::after {
+    background: repeating-conic-gradient(from -0.6deg, rgb(238 243 246 / 0.6) 0 1.2deg, transparent 1.2deg 45deg);
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4.6cqi), #000 calc(100% - 4.6cqi + 0.5px));
+    mask: radial-gradient(closest-side, transparent calc(100% - 4.6cqi), #000 calc(100% - 4.6cqi + 0.5px));
+  }
+  .cc-orbit {
+    position: absolute;
+    inset: calc(50cqi - var(--orbit));
+    border-radius: 50%;
+    border: 1px dashed rgb(238 243 246 / 0.1);
+  }
+
+  /* fixed North notch */
+  .cc-pointer {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: max(12px, 2.8cqi);
+    height: max(10px, 2.4cqi);
+    transform: translate(-50%, -65%);
+    background: var(--color-accent);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    filter: drop-shadow(0 0 6px rgb(77 182 204 / 0.7));
+  }
+
+  /* coins: slot places the coin on the ring, upright counter-rotates against the rotor (GSAP) */
+  .cc-slot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--coin);
+    height: var(--coin);
+    margin: calc(var(--coin) / -2) 0 0 calc(var(--coin) / -2);
+    transform: rotate(var(--a)) translateY(calc(var(--orbit) * -1)) rotate(calc(var(--a) * -1));
+  }
+  .cc-upright {
+    width: 100%;
+    height: 100%;
+  }
+  .cc-coin {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--tone, var(--color-ink-3));
+    box-shadow:
+      0 0 0 1px rgb(238 243 246 / 0.16),
+      0 16px 30px -14px rgb(0 0 0 / 0.85);
+    opacity: 0.74;
+    transform: scale(0.94);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 900ms var(--ease-spring),
+      opacity 500ms var(--ease-out-expo);
+  }
+  .cc-coin-face {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 50%;
+  }
+  .cc-coin-face :global(img) {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  .cc-coin::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 2px solid var(--color-accent);
+    box-shadow:
+      0 0 32px 2px rgb(77 182 204 / 0.45),
+      inset 0 0 14px rgb(77 182 204 / 0.25);
+    opacity: 0;
+    transform: scale(0.86);
+    pointer-events: none;
+    transition:
+      transform 900ms var(--ease-spring),
+      opacity 500ms var(--ease-out-expo);
+  }
+  .cc-coin:hover {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  .cc-coin[aria-selected='true'] {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  @container (max-width: 340px) {
+    .cc-coin[aria-selected='true'] {
+      transform: scale(1.22);
+    }
+  }
+  .cc-coin[aria-selected='true']::after {
+    opacity: 1;
+    transform: none;
+  }
+  .cc-coin:focus-visible {
+    border-radius: 50%;
+    outline-offset: 7px;
+  }
+
+  /* ---------------------------------------------------------------- story */
+  .cc-story {
+    position: relative;
+  }
+  .cc-qmark {
+    display: block;
+    height: 0.42em;
+    margin-bottom: 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 8vw, 7.5rem);
+    font-weight: 800;
+    line-height: 0.82;
+    color: var(--color-accent);
+  }
+  .cc-panels {
+    display: grid;
+    touch-action: pan-y;
+  }
+  .cc-panel {
+    grid-area: 1 / 1;
+    min-width: 0;
+    border-radius: 1rem;
+  }
+  .cc-panel:focus-visible {
+    outline-offset: 8px;
+  }
+  /* Enhanced mode: every panel stays in layout (stacked in one cell), so the tallest quote sets the height. */
+  .cc-panel.is-inactive {
+    visibility: hidden;
+  }
+  .cc-quote {
+    max-width: 30ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.3vw, 2.3rem);
+    font-weight: 700;
+    line-height: 1.16;
+    letter-spacing: -0.022em;
+    text-wrap: pretty;
+    color: var(--color-mist);
+  }
+  .cc-meta {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1.1rem;
+    margin-top: 2rem;
+  }
+  .cc-meta-rule {
+    width: 2rem;
+    height: 1px;
+    background: var(--color-accent);
+  }
+  .cc-pill {
+    grid-column: 2;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    margin-top: 1rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    background: rgb(77 182 204 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(77 182 204 / 0.28);
+  }
+
+  /* controls (JS only) */
+  .cc-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgb(238 243 246 / 0.11);
+  }
+  :global(html:not(.js)) .cc-controls {
+    display: none;
+  }
+  .cc-progress {
+    position: relative;
+    flex: 1;
+    min-width: 2.5rem;
+    height: 2px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgb(238 243 246 / 0.12);
+  }
+  .cc-progress-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .cc-btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 999px;
+    color: var(--color-mist);
+    box-shadow: inset 0 0 0 1px rgb(238 243 246 / 0.18);
+    transition:
+      background-color 400ms var(--ease-out-expo),
+      color 400ms var(--ease-out-expo),
+      box-shadow 400ms var(--ease-out-expo),
+      transform 500ms var(--ease-spring);
+  }
+  .cc-btn:hover {
+    background: var(--color-accent);
+    color: var(--color-ink);
+    box-shadow: none;
+  }
+  .cc-btn:active {
+    transform: scale(0.94);
+  }
+  .cc-btn:focus-visible {
+    border-radius: 999px;
+  }
+  .cc-btn-sm {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .cc-btn :global(.cc-ico-play) {
+    display: none;
+  }
+  [data-autoplay='off'] .cc-btn :global(.cc-ico-play) {
+    display: block;
+  }
+  [data-autoplay='off'] .cc-btn :global(.cc-ico-pause) {
+    display: none;
+  }
+
+  @media (max-width: 639.98px) {
+    /* the progress line becomes the full-width top rule of the controls */
+    .cc-controls {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      row-gap: 1.5rem;
+      padding-top: 0;
+      border-top: 0;
+    }
+    .cc-progress {
+      order: -1;
+      flex-basis: 100%;
+    }
+  }
+  @media (max-width: 1023.98px) {
+    .cc-story {
+      max-width: 40rem;
+      margin-inline: auto;
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, SplitText } from '@/scripts/motion';
+
+  const AUTOPLAY_S = 6.5;
+  const TURN_S = 1.2;
+  const TURN_EASE = 'elastic.out(1, 0.75)';
+  const motionOff = matchMedia('(prefers-reduced-motion: reduce)');
+  const pad = (n: number) => String(n).padStart(2, '0');
+
+  document.querySelectorAll<HTMLElement>('[data-compass]').forEach((root) => {
+    const body = root.querySelector<HTMLElement>('[data-cc-body]');
+    const rotor = root.querySelector<HTMLElement>('[data-cc-rotor]');
+    const tablist = root.querySelector<HTMLElement>('[data-cc-tablist]');
+    const panelsWrap = root.querySelector<HTMLElement>('[data-cc-panels]');
+    const bar = root.querySelector<HTMLElement>('[data-cc-progress]');
+    const toggle = root.querySelector<HTMLButtonElement>('[data-cc-toggle]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-cc-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-cc-next]');
+    const counter = root.querySelector<HTMLElement>('[data-cc-current]');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cc-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-cc-panel]'));
+    const uprights = Array.from(root.querySelectorAll<HTMLElement>('[data-cc-upright]'));
+    if (!body || !rotor || !tablist || !panelsWrap || !bar || !toggle || !tabs.length || tabs.length !== panels.length) return;
+
+    const total = tabs.length;
+    const step = 360 / total;
+    let active = Math.max(0, tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'));
+    let rot = -active * step;
+    let swap: gsap.core.Timeline | null = null;
+
+    // Keep every panel in layout (stacked in one grid cell) so the height never jumps between quotes.
+    panels.forEach((p, i) => {
+      p.hidden = false;
+      p.classList.toggle('is-inactive', i !== active);
+    });
+
+    const setRotation = (deg: number) => {
+      gsap.set(rotor, { rotation: deg });
+      gsap.set(uprights, { rotation: -deg });
+    };
+
+    // Turn the ring the short way round until the chosen coin sits under the North notch.
+    const turn = (index: number) => {
+      const target = -index * step;
+      const delta = ((((target - rot) % 360) + 540) % 360) - 180;
+      rot += delta;
+      if (motionOff.matches) {
+        gsap.killTweensOf([rotor, ...uprights]);
+        setRotation(rot);
+        return;
+      }
+      gsap.to(rotor, { rotation: rot, duration: TURN_S, ease: TURN_EASE, overwrite: true });
+      gsap.to(uprights, { rotation: -rot, duration: TURN_S, ease: TURN_EASE, overwrite: true });
+    };
+
+    const fx = (p: HTMLElement) => Array.from(p.querySelectorAll<HTMLElement>('[data-cc-fx]'));
+    const quoteOf = (p: HTMLElement) => p.querySelector<HTMLElement>('[data-cc-quote]');
+
+    const swapPanels = (from: number, to: number) => {
+      swap?.progress(1); // settle a running swap first (its onComplete hides its outgoing panel)
+      const outP = panels[from];
+      const inP = panels[to];
+      inP.classList.remove('is-inactive');
+      inP.inert = false;
+      if (motionOff.matches) {
+        outP.classList.add('is-inactive');
+        return;
+      }
+      const outQ = quoteOf(outP);
+      const inQ = quoteOf(inP);
+      const outSplit = outQ ? SplitText.create(outQ, { type: 'lines', mask: 'lines', aria: 'none' }) : null;
+      const inSplit = inQ ? SplitText.create(inQ, { type: 'lines', mask: 'lines', aria: 'none' }) : null;
+      if (outP.contains(document.activeElement)) inP.focus({ preventScroll: true });
+      outP.inert = true; // leaving: out of the tab order and the accessibility tree while it fades
+      const tl = gsap.timeline({
+        onComplete: () => {
+          outSplit?.revert();
+          inSplit?.revert();
+          outP.classList.add('is-inactive');
+          outP.inert = false;
+          gsap.set([...fx(outP), ...fx(inP)], { clearProps: 'opacity,transform' });
+          if (swap === tl) swap = null;
+        },
+      });
+      if (outSplit) tl.to(outSplit.lines, { yPercent: -100, opacity: 0, duration: 0.45, ease: 'power2.in', stagger: 0.035 }, 0);
+      tl.to(fx(outP), { y: -12, opacity: 0, duration: 0.4, ease: 'power2.in' }, 0);
+      if (inSplit) tl.from(inSplit.lines, { yPercent: 105, duration: 0.85, ease: 'expo.out', stagger: 0.06 }, 0.32);
+      tl.from(fx(inP), { y: 16, opacity: 0, duration: 0.8, ease: 'expo.out' }, 0.5);
+      swap = tl;
+    };
+
+    /* ------------------------------------------------------------ autoplay */
+    let stopped = motionOff.matches; // explicit stop (toggle), or reduced motion
+    const holds = new Set<string>(['view']); // temporary pauses: view, hover, focus, tab
+    let timer: gsap.core.Tween | null = null;
+
+    const sync = () => {
+      const running = !stopped && holds.size === 0;
+      root.dataset.autoplay = stopped ? 'off' : 'on';
+      toggle.setAttribute('aria-label', stopped ? 'Play client stories autoplay' : 'Pause client stories autoplay');
+      // Announce changes only while nothing advances on its own.
+      panelsWrap.setAttribute('aria-live', running ? 'off' : 'polite');
+      if (stopped) {
+        timer?.kill();
+        timer = null;
+        gsap.set(bar, { scaleX: 0 });
+        return;
+      }
+      if (!timer) {
+        timer = gsap.fromTo(
+          bar,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: AUTOPLAY_S,
+            ease: 'none',
+            paused: true,
+            onComplete: () => {
+              timer = null;
+              select(active + 1);
+            },
+          },
+        );
+      }
+      if (running) timer.resume();
+      else timer.pause();
+    };
+
+    const restartTimer = () => {
+      timer?.kill();
+      timer = null;
+      sync();
+    };
+
+    /* ------------------------------------------------------------ selection */
+    function select(index: number, opts: { focus?: boolean } = {}) {
+      const next = ((index % total) + total) % total;
+      if (next !== active) {
+        const prev = active;
+        active = next;
+        tabs.forEach((t, i) => {
+          const on = i === next;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+        });
+        if (counter) counter.textContent = pad(next + 1);
+        turn(next);
+        swapPanels(prev, next);
+      }
+      if (opts.focus) tabs[next].focus({ preventScroll: true });
+      restartTimer();
+    }
+
+    tabs.forEach((t, i) => t.addEventListener('click', () => select(i)));
+    prevBtn?.addEventListener('click', () => select(active - 1));
+    nextBtn?.addEventListener('click', () => select(active + 1));
+
+    tablist.addEventListener('keydown', (e) => {
+      const from = Math.max(0, tabs.indexOf(e.target as HTMLButtonElement));
+      let to: number;
+      switch (e.key) {
+        case 'ArrowRight':
+          to = from + 1;
+          break;
+        case 'ArrowLeft':
+          to = from - 1;
+          break;
+        case 'Home':
+          to = 0;
+          break;
+        case 'End':
+          to = total - 1;
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+      select(to, { focus: true });
+    });
+
+    toggle.addEventListener('click', () => {
+      stopped = !stopped;
+      restartTimer();
+    });
+
+    // Swipe left/right on the quote (touch and pen; mouse users have the buttons).
+    let swipeId = -1;
+    let sx = 0;
+    let sy = 0;
+    panelsWrap.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      swipeId = e.pointerId;
+      sx = e.clientX;
+      sy = e.clientY;
+    });
+    panelsWrap.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== swipeId) return;
+      swipeId = -1;
+      const dx = e.clientX - sx;
+      const dy = e.clientY - sy;
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) select(active + (dx < 0 ? 1 : -1));
+    });
+    panelsWrap.addEventListener('pointercancel', () => (swipeId = -1));
+
+    // Temporary pauses.
+    root.querySelectorAll<HTMLElement>('[data-cc-hover]').forEach((zone) => {
+      zone.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        holds.add('hover');
+        sync();
+      });
+      zone.addEventListener('pointerleave', () => {
+        holds.delete('hover');
+        sync();
+      });
+    });
+    // Keyboard focus inside the dial/quote pauses; the toggle itself doesn't (so "Play" visibly plays).
+    body.addEventListener('focusin', (e) => {
+      const t = e.target as HTMLElement;
+      if (t === toggle || !t.matches(':focus-visible')) return;
+      holds.add('focus');
+      sync();
+    });
+    body.addEventListener('focusout', (e) => {
+      const to = e.relatedTarget as HTMLElement | null;
+      if (to && to !== toggle && body.contains(to)) return;
+      holds.delete('focus');
+      sync();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) holds.add('tab');
+      else holds.delete('tab');
+      sync();
+    });
+
+    // First view: the ring settles into place; afterwards the observer only gates autoplay.
+    let settled = motionOff.matches;
+    if (!settled) setRotation(rot + 2 * step);
+    else setRotation(rot);
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          holds.delete('view');
+          if (!settled) {
+            settled = true;
+            gsap.to(rotor, { rotation: rot, duration: 2, ease: 'expo.out', delay: 0.15, overwrite: true });
+            gsap.to(uprights, { rotation: -rot, duration: 2, ease: 'expo.out', delay: 0.15, overwrite: true });
+          }
+        } else {
+          holds.add('view');
+        }
+        sync();
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(body);
+    if (document.hidden) holds.add('tab');
+    sync();
+  });
+</script>

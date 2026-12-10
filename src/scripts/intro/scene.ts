@@ -16,7 +16,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { BloomEffect, EffectComposer, EffectPass, RenderPass, VignetteEffect } from 'postprocessing';
-import { buildAxis, buildBlueprintLines, buildLattice, buildShapes, MARK_CENTER, ORBIT_TILT, type LineData } from './shapes';
+import { buildAxis, buildBlueprintLines, buildLattice, buildShapes, MARK_CENTER, ORBIT_TILT, type LineData, type MarkSample } from './shapes';
 import { beaconFragment, beaconVertex, lineFragment, lineVertex, pointsFragment, pointsVertex } from './shaders';
 
 export type Tier = 'low' | 'mid' | 'high';
@@ -43,9 +43,9 @@ const TIERS: Record<Tier, { count: number; dpr: number; size: number; post: bool
   high: { count: 95000, dpr: 2, size: 1.05, post: true },
 };
 
-const INK = '#0A0C0B';
-const MIST = '#EEF0EC';
-const SAFFRON = '#FF6B1A';
+const INK = '#061317';
+const MIST = '#E3EDF1';
+const ACCENT = '#4DB6CC';
 
 type Key = { p: number; pos: [number, number, number]; tgt: [number, number, number] };
 
@@ -60,7 +60,7 @@ const KEYS_WIDE: Key[] = [
   { p: 61, pos: [-22, 6, 19], tgt: [-5, 5, -1] },
   { p: 73, pos: [-13, 13.5, 24], tgt: [-4, 7, -1] },
   { p: 85, pos: [0, 5.4, 31], tgt: [0, 4.4, 0] },
-  { p: 100, pos: [-12, 8.4, 38], tgt: [-12, 8, 0] },
+  { p: 100, pos: [-13.5, 8.4, 39], tgt: [-13.5, 8, 0] },
 ];
 const KEYS_TALL: Key[] = [
   { p: 0, pos: [0, 0.35, 9], tgt: [0, 0, 0] },
@@ -127,7 +127,7 @@ export class IntroScene {
   private size = { w: 1, h: 1 };
   onContextLost: (() => void) | null = null;
 
-  constructor(canvas: HTMLCanvasElement, tier: Tier) {
+  constructor(canvas: HTMLCanvasElement, tier: Tier, markSample: MarkSample | null = null) {
     this.tier = tier;
     const cfg = TIERS[tier];
     this.renderer = new WebGLRenderer({
@@ -142,7 +142,7 @@ export class IntroScene {
     this.scene.background = new Color(INK);
 
     // Particles
-    const s = buildShapes(cfg.count);
+    const s = buildShapes(cfg.count, 7, markSample);
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(s.field, 3));
     g.setAttribute('aField', new BufferAttribute(s.field, 3));
@@ -169,7 +169,7 @@ export class IntroScene {
         uMarkCenter: { value: new Vector3(...MARK_CENTER) },
         uOrbitAxis: { value: new Vector3(0, Math.cos(ORBIT_TILT), Math.sin(ORBIT_TILT)).normalize() },
         uMist: { value: new Color(MIST) },
-        uSaffron: { value: new Color(SAFFRON) },
+        uAccent: { value: new Color(ACCENT) },
       },
       transparent: true,
       depthWrite: false,
@@ -181,8 +181,8 @@ export class IntroScene {
 
     // Lines
     this.lattice = lineObject(buildLattice(), MIST);
-    this.blueprint = lineObject(buildBlueprintLines(), SAFFRON);
-    this.axis = lineObject(buildAxis(), SAFFRON);
+    this.blueprint = lineObject(buildBlueprintLines(), ACCENT);
+    this.axis = lineObject(buildAxis(), ACCENT);
     this.scene.add(this.lattice.obj, this.blueprint.obj, this.axis.obj);
 
     // Ignition beacon: one glowing sprite at the origin (8-bit safe, unlike thousands of faint particles).
@@ -195,7 +195,7 @@ export class IntroScene {
         uSize: { value: 90 },
         uScale: { value: 1 },
         uIntensity: { value: 1 },
-        uSaffron: { value: new Color(SAFFRON) },
+        uAccent: { value: new Color(ACCENT) },
       },
       transparent: true,
       depthWrite: false,

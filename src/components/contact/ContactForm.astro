@@ -19,8 +19,8 @@ import { company, contact } from '@/data/site';
           {
             contact.form.types.map((t) => (
               <li class="flex items-start gap-3 text-graphite">
-                <span class="relative mt-[0.68em] h-px w-4 shrink-0 bg-saffron" aria-hidden="true">
-                  <span class="absolute top-1/2 right-0 h-[5px] w-[5px] translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron" />
+                <span class="relative mt-[0.68em] h-px w-4 shrink-0 bg-brand-mid" aria-hidden="true">
+                  <span class="absolute top-1/2 right-0 h-[5px] w-[5px] translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-mid" />
                 </span>
                 {t.label}
               </li>
@@ -28,7 +28,7 @@ import { company, contact } from '@/data/site';
           }
         </ul>
         <p class="mt-8 inline-flex items-center gap-2.5 rounded-full bg-paper px-4 py-2.5 font-mono text-[0.72rem] tracking-[0.06em] text-slate ring-1 ring-ink/8" data-reveal>
-          <Icon name="clock" size={16} class="text-saffron-ink" />
+          <Icon name="clock" size={16} class="text-accent-ink" />
           {company.hoursShort}
         </p>
       </div>

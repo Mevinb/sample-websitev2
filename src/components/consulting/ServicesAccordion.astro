@@ -26,7 +26,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
         <nav class="relative mt-12 hidden lg:block" aria-label="Advisory services index" data-reveal style="--reveal-delay:200ms">
           <span class="absolute top-3 bottom-3 left-[5px] w-px bg-ink/12" aria-hidden="true"></span>
           <span
-            class="absolute top-3 bottom-3 left-[5px] w-px origin-top bg-saffron"
+            class="absolute top-3 bottom-3 left-[5px] w-px origin-top bg-brand-mid"
             style="transform: scaleY(0)"
             aria-hidden="true"
             data-rail-fill></span>
@@ -41,7 +41,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
                     class="group relative flex items-baseline gap-4 rounded-md py-2.5 pl-8 text-[0.95rem] leading-snug text-slate transition-colors duration-300 hover:text-ink aria-[current=true]:text-ink"
                   >
                     <span
-                      class="absolute top-1/2 left-0 h-[11px] w-[11px] -translate-y-1/2 rounded-full border border-ink/25 bg-mist transition-[background-color,border-color,scale] duration-500 ease-[var(--ease-spring)] group-hover:border-ink/50 group-aria-[current=true]:scale-125 group-aria-[current=true]:border-saffron group-aria-[current=true]:bg-saffron"
+                      class="absolute top-1/2 left-0 h-[11px] w-[11px] -translate-y-1/2 rounded-full border border-ink/25 bg-mist transition-[background-color,border-color,scale] duration-500 ease-[var(--ease-spring)] group-hover:border-ink/50 group-aria-[current=true]:scale-125 group-aria-[current=true]:border-brand-mid group-aria-[current=true]:bg-brand-mid"
                       aria-hidden="true"
                     />
                     <span class="font-mono text-[0.72rem] tracking-[0.08em] text-slate">{pad(i)}</span>
@@ -64,18 +64,18 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
                   <Fragment slot="summary">
                     <div class="flex items-start gap-4 sm:gap-6 md:gap-8">
                       <span
-                        class="w-[2.3ch] shrink-0 font-display text-[2rem] leading-[0.9] font-extrabold tracking-[-0.04em] text-ink/20 transition-colors duration-500 group-open/disclosure:text-saffron-ink md:w-[4.75rem] md:text-[3.75rem] before:content-[attr(data-num)]"
+                        class="w-[2.3ch] shrink-0 font-display text-[2rem] leading-[0.9] font-extrabold tracking-[-0.04em] text-ink/20 transition-colors duration-500 group-open/disclosure:text-accent-ink md:w-[4.75rem] md:text-[3.75rem] before:content-[attr(data-num)]"
                         data-num={pad(i)}
                         aria-hidden="true"
                       />
                       <div class="min-w-0 flex-1 pt-0.5 md:pt-2">
                         <h3 class="t-h3 text-ink">{s.title}</h3>
-                        <span class="svc-badge mt-3.5 inline-flex items-center rounded-full bg-paper px-3 py-1.5 font-mono text-[0.68rem] leading-none tracking-[0.1em] text-slate uppercase ring-1 ring-ink/10 transition-colors duration-500 group-open/disclosure:bg-saffron/12 group-open/disclosure:text-[#9A3800] group-open/disclosure:ring-saffron/35">
+                        <span class="svc-badge mt-3.5 inline-flex items-center rounded-full bg-paper px-3 py-1.5 font-mono text-[0.68rem] leading-none tracking-[0.1em] text-slate uppercase ring-1 ring-ink/10 transition-colors duration-500 group-open/disclosure:bg-brand/[0.07] group-open/disclosure:text-accent-ink group-open/disclosure:ring-brand/25">
                           {s.badge}
                         </span>
                       </div>
                       <span
-                        class="svc-icon hidden h-[4.75rem] w-[4.75rem] shrink-0 place-items-center rounded-[1.4rem] text-slate ring-1 ring-ink/10 transition-[background-color,color,box-shadow] duration-500 group-open/disclosure:bg-ink group-open/disclosure:text-saffron group-open/disclosure:ring-ink md:grid"
+                        class="svc-icon hidden h-[4.75rem] w-[4.75rem] shrink-0 place-items-center rounded-[1.4rem] text-slate ring-1 ring-ink/10 transition-[background-color,color,box-shadow] duration-500 group-open/disclosure:bg-brand group-open/disclosure:text-paper group-open/disclosure:ring-brand md:grid"
                         data-draw-icon
                       >
                         <Icon name={s.icon} size={44} stroke={1.25} />
@@ -93,8 +93,8 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
                       <ul class="mt-5 grid grid-cols-1 gap-x-10 gap-y-3.5 sm:grid-cols-2">
                         {s.deliver.map((d) => (
                           <li class="flex items-start gap-3.5 text-[0.97rem] leading-snug text-graphite">
-                            <span class="relative mt-[0.62em] h-px w-4 shrink-0 bg-saffron" aria-hidden="true">
-                              <span class="absolute top-1/2 right-0 h-[5px] w-[5px] translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron" />
+                            <span class="relative mt-[0.62em] h-px w-4 shrink-0 bg-brand-mid" aria-hidden="true">
+                              <span class="absolute top-1/2 right-0 h-[5px] w-[5px] translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-mid" />
                             </span>
                             <span>{d}</span>
                           </li>

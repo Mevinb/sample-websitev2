@@ -24,14 +24,14 @@ const rows = [
             rows.map((r) => (
               <div class="hairline flex flex-col gap-1.5 border-b py-4 sm:flex-row sm:items-start sm:gap-4" data-reveal>
                 <dt class="flex shrink-0 sm:w-36 items-center gap-2.5 pt-0.5 font-mono text-[0.6875rem] tracking-[0.14em] text-slate uppercase">
-                  <Icon name={r.icon} size={16} class="text-saffron-ink" />
+                  <Icon name={r.icon} size={16} class="text-accent-ink" />
                   {r.label}
                 </dt>
                 <dd class="min-w-0 text-[0.98rem] text-ink">
                   {r.href ? (
                     <a
                       href={r.href}
-                      class="break-words underline decoration-ink/20 underline-offset-4 transition-colors duration-300 hover:text-saffron-ink hover:decoration-saffron-ink"
+                      class="break-words underline decoration-ink/20 underline-offset-4 transition-colors duration-300 hover:text-accent-ink hover:decoration-accent-ink"
                     >
                       {r.value}
                     </a>

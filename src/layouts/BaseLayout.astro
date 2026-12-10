@@ -51,8 +51,9 @@ const orgLd = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#0A0C0B" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#061317" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={company.name} />
     <meta property="og:title" content={pageTitle} />
@@ -73,7 +74,7 @@ const orgLd = {
   <body class="bg-mist text-graphite">
     <a
       href="#main"
-      class="fixed top-3 left-3 z-[70] -translate-y-24 rounded-full bg-saffron px-5 py-3 font-medium text-ink transition-transform focus:translate-y-0"
+      class="fixed top-3 left-3 z-[70] -translate-y-24 rounded-full bg-accent px-5 py-3 font-medium text-ink transition-transform focus:translate-y-0"
       >Skip to content</a
     >
     <Nav />

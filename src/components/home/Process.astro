@@ -1,7 +1,7 @@
 ---
 // How We Work. Static/mobile/reduced-motion = vertical timeline with a vertical axis line.
 // Desktop with motion = the band pins and the four steps slide horizontally (translateX scrub) while the
-// saffron axis line draws across and each step's node lights up as the line reaches it.
+// brand-teal axis line draws across and each step's node lights up as the line reaches it.
 import { home } from '@/data/site';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -80,7 +80,7 @@ const total = home.process.steps.length;
   .process-rail-fill {
     position: absolute;
     inset: 0;
-    background: var(--color-saffron);
+    background: var(--color-brand-mid);
     transform-origin: top center;
   }
   .process-rail-head {
@@ -92,8 +92,8 @@ const total = home.process.steps.length;
     height: 9px;
     margin: -4.5px 0 0 -4.5px;
     border-radius: 999px;
-    background: var(--color-saffron);
-    box-shadow: 0 0 0 5px color-mix(in oklab, var(--color-saffron) 22%, transparent);
+    background: var(--color-brand-mid);
+    box-shadow: 0 0 0 5px color-mix(in oklab, var(--color-brand-mid) 20%, transparent);
   }
   .process-node {
     position: absolute;
@@ -103,19 +103,19 @@ const total = home.process.steps.length;
     height: 1.375rem;
     border-radius: 999px;
     background: var(--color-mist);
-    box-shadow: inset 0 0 0 1px var(--color-saffron);
+    box-shadow: inset 0 0 0 1px var(--color-brand-mid);
   }
   .process-node::after {
     content: '';
     position: absolute;
     inset: 5px;
     border-radius: 999px;
-    background: var(--color-saffron);
+    background: var(--color-brand-mid);
     transition: transform 600ms var(--ease-spring);
   }
   .process-num {
     font-size: clamp(4rem, 7vw, 7rem);
-    color: var(--color-saffron-ink);
+    color: var(--color-accent-ink);
     transition: color 700ms var(--ease-out-expo);
   }
   .process-counter {

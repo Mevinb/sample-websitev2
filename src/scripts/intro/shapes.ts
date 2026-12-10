@@ -1,13 +1,13 @@
 // Particle target generation for the cinematic intro.
-// Every particle owns one position per act: field (terrain) → grid (blueprint) → column (capital) → mark (axis logo).
+// Every particle owns one position per act: field (terrain) → grid (blueprint) → column (capital) → mark (compass logo).
 // Positions are built so consecutive acts are spatially coherent: field points snap sideways onto lattice lines,
 // lattice points rise vertically into columns, then everything converges on the Prime Axis mark.
 
 export const LATTICE = 2; // world units between blueprint lines
+export const MARK_SIZE = 13.5; // world size of the compass mark (square side)
 export const MARK_CENTER = [0, 8, 0] as const;
 export const ORBIT_TILT = 0.35; // radians around X; ring normal = (0, cos, sin)
 
-const MARK_SCALE = 12 / 35; // logo viewBox units → world units
 const FIELD = { x0: -24, x1: 24, z0: -24, z1: 12, row: 0.42 };
 const LAT = { x0: -18, x1: 18, z0: -18, z1: 10 };
 const INSET = 0.28;
@@ -36,6 +36,9 @@ export interface ShapeData {
   role: Float32Array;
 }
 
+/** Pixels sampled from the real logo mark: [x, y, luminance] triplets, x/y normalised to -0.5..0.5. */
+export type MarkSample = Float32Array;
+
 export interface LineData {
   positions: Float32Array;
   dist: Float32Array;
@@ -52,8 +55,6 @@ function mulberry32(seed: number) {
 }
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-const lx = (x: number) => (x - 24) * MARK_SCALE + MARK_CENTER[0];
-const ly = (y: number) => (24.5 - y) * MARK_SCALE + MARK_CENTER[1];
 
 function seg(a: V3, b: V3): Seg {
   return { a, b, len: Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) };
@@ -157,7 +158,7 @@ function buildCells(rand: () => number): Map<string, Cell> {
   return cells;
 }
 
-export function buildShapes(count: number, seedValue = 7): ShapeData {
+export function buildShapes(count: number, seedValue = 7, markSample: MarkSample | null = null): ShapeData {
   const rand = mulberry32(seedValue);
   const field = new Float32Array(count * 3);
   const grid = new Float32Array(count * 3);
@@ -172,10 +173,9 @@ export function buildShapes(count: number, seedValue = 7): ShapeData {
   const segTotal = segs.reduce((a, s) => a + s.len, 0);
   const cells = buildCells(rand);
   const cellList = [...cells.values()];
-  const legDirL = norm2(24 - 9, 7 - 42);
-  const legDirR = norm2(24 - 39, 7 - 42);
-  const ca = Math.cos(ORBIT_TILT);
-  const sa = Math.sin(ORBIT_TILT);
+  const sample = markSample && markSample.length >= 300 ? markSample : proceduralCompass(rand);
+  const samples = sample.length / 3;
+  const px = 1 / 240; // jitter within one sample pixel
 
   for (let n = 0; n < count; n++) {
     const i3 = n * 3;
@@ -311,56 +311,33 @@ export function buildShapes(count: number, seedValue = 7): ShapeData {
     column[i3 + 1] = cy;
     column[i3 + 2] = cz;
 
-    /* mark: apex legs + saffron axis crossbar, an orbit ring, and deep-space dust */
-    const r = rand();
+    /* mark: the Prime Axis compass (sampled from the real logo) + deep-space dust */
     let mx: number;
     let my: number;
     let mz: number;
-    if (r < 0.56) {
+    if (rand() < 0.72) {
       role[n] = 0;
-      if (rand() < 0.7) {
-        const left = rand() < 0.5;
-        const bx = left ? 9 : 39;
-        const d = left ? legDirL : legDirR;
-        const len = Math.hypot(24 - bx, 35);
-        const t = rand() * len;
-        const w = (rand() - 0.5) * 5.5;
-        let px = bx + d[0] * t - d[1] * w;
-        let py = 42 + d[1] * t + d[0] * w;
-        py = Math.min(py, 42);
-        px = clamp(px, 6, 42);
-        mx = lx(px);
-        my = ly(py);
-        tint[i4 + 3] = 0;
-        alpha[i4 + 3] = 0.9;
-      } else {
-        mx = lx(2 + rand() * 44);
-        my = ly(29.5 + (rand() - 0.5) * 3.25);
-        tint[i4 + 3] = 1;
-        alpha[i4 + 3] = 1;
-      }
-      mz = (rand() - 0.5) * 1.1;
-    } else if (r < 0.71) {
-      role[n] = 1;
-      const th = rand() * Math.PI * 2;
-      const R = 11.5 + (rand() - 0.5) * 0.7;
-      const x = Math.cos(th) * R;
-      const z = Math.sin(th) * R;
-      mx = MARK_CENTER[0] + x;
-      my = MARK_CENTER[1] - z * sa + (rand() - 0.5) * 0.15;
-      mz = MARK_CENTER[2] + z * ca;
-      tint[i4 + 3] = 0.85;
-      alpha[i4 + 3] = 0.42;
+      const k = Math.floor(rand() * samples) * 3;
+      const ux = sample[k] + (rand() - 0.5) * px;
+      const uy = sample[k + 1] + (rand() - 0.5) * px;
+      mx = MARK_CENTER[0] + ux * MARK_SIZE;
+      my = MARK_CENTER[1] - uy * MARK_SIZE;
+      mz = (rand() - 0.5) * 0.9;
+      const lum = sample[k + 2];
+      tint[i4 + 3] = lum < 0.5 ? 1 : 0; // teal facets → bright teal, light facets → ice
+      alpha[i4 + 3] = lum < 0.5 ? 0.95 : 0.8;
+      // assemble from the centre outwards so the rising arrow lands last
+      seed[i4 + 2] = Math.min(1, Math.hypot(ux, uy) * 1.55) * 0.88 + rand() * 0.12;
     } else {
       role[n] = 2;
       const u = rand() * 2 - 1;
       const th = rand() * Math.PI * 2;
-      const s = Math.sqrt(1 - u * u);
+      const sr = Math.sqrt(1 - u * u);
       const R = 16 + Math.sqrt(rand()) * 46;
-      mx = MARK_CENTER[0] + Math.cos(th) * s * R;
+      mx = MARK_CENTER[0] + Math.cos(th) * sr * R;
       my = MARK_CENTER[1] + u * R * 0.7;
-      mz = Math.min(MARK_CENTER[2] + Math.sin(th) * s * R, 6);
-      tint[i4 + 3] = rand() < 0.04 ? 1 : 0;
+      mz = Math.min(MARK_CENTER[2] + Math.sin(th) * sr * R, 6);
+      tint[i4 + 3] = rand() < 0.05 ? 1 : 0;
       alpha[i4 + 3] = 0.16;
     }
     mark[i3] = mx;
@@ -371,9 +348,41 @@ export function buildShapes(count: number, seedValue = 7): ShapeData {
   return { count, field, grid, column, mark, seed, tint, alpha, role };
 }
 
-function norm2(x: number, y: number): [number, number] {
-  const l = Math.hypot(x, y);
-  return [x / l, y / l];
+/** Fallback compass (8-point star, broken ring, rising arrow) if the logo sample can't be loaded. */
+function proceduralCompass(rand: () => number): MarkSample {
+  const pts: number[] = [];
+  const tri = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number, n: number, lum: number) => {
+    for (let i = 0; i < n; i++) {
+      let u = rand();
+      let v = rand();
+      if (u + v > 1) [u, v] = [1 - u, 1 - v];
+      pts.push(ax + (bx - ax) * u + (cx - ax) * v, ay + (by - ay) * u + (cy - ay) * v, lum);
+    }
+  };
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4 - Math.PI / 2;
+    const len = k % 2 === 0 ? 0.48 : 0.3;
+    const w = k % 2 === 0 ? 0.075 : 0.06;
+    const tx = Math.cos(a) * len;
+    const ty = Math.sin(a) * len;
+    const nx = -Math.sin(a) * w;
+    const ny = Math.cos(a) * w;
+    tri(0, 0, tx, ty, nx, ny, 700, 0.25);
+    tri(0, 0, tx, ty, -nx, -ny, 700, 0.85);
+  }
+  for (let i = 0; i < 2600; i++) {
+    const a = rand() * Math.PI * 2;
+    const deg = ((a * 180) / Math.PI + 360) % 90;
+    if (Math.abs(deg - 45) < 11) continue;
+    const r = 0.3 + rand() * 0.035;
+    pts.push(Math.cos(a) * r, Math.sin(a) * r, 0.3);
+  }
+  for (let i = 0; i < 900; i++) {
+    const t = rand() * 0.42;
+    pts.push(t * 0.707 + (rand() - 0.5) * 0.02, -t * 0.707 + (rand() - 0.5) * 0.02, 0.3);
+  }
+  tri(0.34, -0.34, 0.25, -0.33, 0.33, -0.25, 300, 0.3);
+  return new Float32Array(pts);
 }
 
 /** Blueprint lattice lines, drawn outward from the centre (dist 0 → 1). */

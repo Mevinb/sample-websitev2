@@ -12,9 +12,9 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   <div class="container-x">
     <nav
       aria-label="Primary"
-      class="nav-pill pointer-events-auto mx-auto flex h-[3.75rem] max-w-[1180px] items-center justify-between gap-4 rounded-full bg-ink/85 pr-2 pl-5 text-mist shadow-[0_20px_50px_-25px_rgba(10,12,11,0.6)] ring-1 ring-white/10 backdrop-blur-xl"
+      class="nav-pill pointer-events-auto mx-auto flex h-[3.9rem] max-w-[1180px] items-center justify-between gap-4 rounded-full bg-paper/95 pr-2 pl-3 text-graphite shadow-[0_22px_50px_-28px_rgba(6,19,23,0.45)] ring-1 ring-ink/[0.07] backdrop-blur-xl"
     >
-      <Logo size="sm" class="text-mist" />
+      <Logo size="sm" tone="color" />
 
       <ul class="hidden items-center gap-1 lg:flex">
         {
@@ -24,13 +24,13 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
                 href={item.href}
                 class:list={[
                   'nav-link relative rounded-full px-3.5 py-2 text-[0.9rem] transition-colors duration-300',
-                  isActive(item.href) ? 'text-mist' : 'text-fog hover:text-mist',
+                  isActive(item.href) ? 'text-ink' : 'text-slate hover:text-ink',
                 ]}
                 aria-current={isActive(item.href) ? 'page' : undefined}
               >
                 {item.label}
                 {isActive(item.href) && (
-                  <span class="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-saffron" />
+                  <span class="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-brand-mid" />
                 )}
               </a>
             </li>
@@ -42,7 +42,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
         <Button href={headerCta.href} size="sm" class="hidden sm:inline-flex">{headerCta.label}</Button>
         <button
           type="button"
-          class="menu-toggle relative grid h-11 w-11 place-items-center rounded-full bg-white/8 lg:hidden"
+          class="menu-toggle relative grid h-11 w-11 place-items-center rounded-full bg-ink/[0.06] lg:hidden"
           aria-expanded="false"
           aria-controls="mobile-menu"
           data-menu-toggle
@@ -57,7 +57,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
   <div
     id="mobile-menu"
-    class="mobile-menu pointer-events-auto fixed inset-0 -z-10 flex flex-col bg-ink/96 text-mist backdrop-blur-2xl lg:hidden"
+    class="mobile-menu surface-dark pointer-events-auto fixed inset-0 -z-10 flex flex-col bg-ink/96 text-mist backdrop-blur-2xl lg:hidden"
     data-menu
     hidden
   >
@@ -72,7 +72,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
                 aria-current={isActive(item.href) ? 'page' : undefined}
               >
                 <span>{item.label}</span>
-                <Icon name="arrow-up-right" size={22} class:list={[isActive(item.href) ? 'text-saffron' : 'text-fog']} />
+                <Icon name="arrow-up-right" size={22} class:list={[isActive(item.href) ? 'text-accent' : 'text-fog']} />
               </a>
             </li>
           ))

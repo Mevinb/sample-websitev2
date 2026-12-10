@@ -26,7 +26,7 @@ const photoName = (file: ImageCredit['file']) => (file.split('/').pop() ?? file)
           imageCredits.length === 0 ? (
             <div class="bezel" data-reveal>
               <div class="bezel-core flex items-start gap-5 p-7 md:p-9">
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-saffron">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-paper">
                   <Icon name="photo" size={22} />
                 </span>
                 <p class="self-center text-[1.05rem] text-ink">Credits will be listed here once the stand-in imagery is finalised.</p>
@@ -73,7 +73,7 @@ const photoName = (file: ImageCredit['file']) => (file.split('/').pop() ?? file)
                         href={c.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="group inline-flex min-h-11 items-center gap-1.5 text-[0.95rem] text-ink underline decoration-ink/20 underline-offset-[5px] transition-colors hover:decoration-saffron"
+                        class="group inline-flex min-h-11 items-center gap-1.5 text-[0.95rem] text-ink underline decoration-ink/20 underline-offset-[5px] transition-colors hover:text-accent-ink hover:decoration-brand-mid"
                       >
                         {c.source}
                         <Icon name="external-link" size={15} class="shrink-0" />
@@ -92,7 +92,7 @@ const photoName = (file: ImageCredit['file']) => (file.split('/').pop() ?? file)
               Each image is used under the license listed above. Questions about these credits can be sent to{' '}
               <a
                 href={`mailto:${company.email.consulting}`}
-                class="text-ink underline decoration-ink/20 underline-offset-4 hover:decoration-saffron"
+                class="text-ink underline decoration-ink/20 underline-offset-4 transition-colors hover:text-accent-ink hover:decoration-brand-mid"
               >
                 {company.email.consulting}
               </a>

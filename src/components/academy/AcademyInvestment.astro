@@ -24,7 +24,7 @@ const financing = [
       <div class="bezel lg:col-span-7" data-reveal>
         <div class="bezel-core relative isolate flex h-full flex-col overflow-hidden p-7 sm:p-10 lg:p-12">
           <div
-            class="pointer-events-none absolute -top-40 -right-32 -z-10 h-[26rem] w-[26rem] rounded-full bg-saffron/[0.12] blur-[110px]"
+            class="pointer-events-none absolute -top-40 -right-32 -z-10 h-[26rem] w-[26rem] rounded-full bg-accent/[0.12] blur-[110px]"
             aria-hidden="true"
           >
           </div>
@@ -38,7 +38,7 @@ const financing = [
           <p
             class="mt-8 flex items-start font-display text-[clamp(4.25rem,10.5vw,9.5rem)] leading-[0.82] font-extrabold tracking-[-0.055em] text-ink"
           >
-            <span class="mt-[0.06em] mr-[0.04em] text-[0.48em] tracking-normal text-saffron-ink">{currency}</span>{amount}
+            <span class="mt-[0.06em] mr-[0.04em] text-[0.48em] tracking-normal text-accent-ink">{currency}</span>{amount}
           </p>
           <p class="mt-7 max-w-[44ch] text-[1.02rem] text-slate">{investment.format}</p>
 
@@ -48,7 +48,7 @@ const financing = [
               {
                 included.map((item) => (
                   <li class="flex items-start gap-3 text-[0.95rem] leading-snug text-graphite">
-                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-saffron text-ink">
+                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-paper">
                       <Icon name="check" size={15} stroke={2} />
                     </span>
                     <span class="pt-1">{item}</span>
@@ -69,7 +69,7 @@ const financing = [
           financing.map((f) => (
             <article class="bezel" data-reveal>
               <div class="bezel-core group flex h-full flex-col gap-8 p-7 sm:p-9">
-                <span class="grid h-13 w-13 place-items-center rounded-2xl bg-ink text-mist transition-colors duration-500 group-hover:bg-saffron group-hover:text-ink">
+                <span class="grid h-13 w-13 place-items-center rounded-2xl bg-ink text-mist transition-colors duration-500 group-hover:bg-brand group-hover:text-paper">
                   <Icon name={f.icon} size={24} />
                 </span>
                 <div class="mt-auto">

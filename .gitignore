@@ -18,3 +18,8 @@ artifacts/
 # misc
 .DS_Store
 *.log
+.agent/
+
+# raw client source files (processed copies live in src/assets)
+Pasted image.png
+users who used it/

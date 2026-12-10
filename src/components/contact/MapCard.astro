@@ -19,7 +19,7 @@ const [latLabel, lngLabel] = company.coordinates.label.split(' · ');
 <div class:list={['flex flex-col gap-4', cls]}>
   <div class="bezel-dark min-h-0 flex-1">
     <div
-      class="bezel-core relative isolate h-full overflow-hidden text-mist"
+      class="surface-dark bezel-core relative isolate h-full overflow-hidden text-mist"
       data-map
       data-map-src={embedSrc}
       data-map-title={`Google Map showing ${company.address}`}
@@ -35,7 +35,7 @@ const [latLabel, lngLabel] = company.coordinates.label.split(' · ');
       <div class="absolute inset-0 z-10 transition-opacity duration-500 ease-[var(--ease-out-expo)]" data-map-placeholder>
         <div class="map-grid absolute inset-0 text-mist" aria-hidden="true"></div>
         <div
-          class="pointer-events-none absolute top-[32%] left-[62%] h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron/14 blur-[110px] md:top-[38%]"
+          class="pointer-events-none absolute top-[32%] left-[62%] h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/14 blur-[110px] md:top-[38%]"
           aria-hidden="true"
         >
         </div>
@@ -56,8 +56,8 @@ const [latLabel, lngLabel] = company.coordinates.label.split(' · ');
           <span class="absolute top-[32%] left-[62%] h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-mist/6 md:top-[38%]"></span>
           <!-- Pin -->
           <span class="absolute top-[32%] left-[62%] -translate-x-1/2 -translate-y-1/2 md:top-[38%]">
-            <span class="map-pulse absolute inset-0 rounded-full bg-saffron/35"></span>
-            <span class="relative grid h-14 w-14 place-items-center rounded-full bg-saffron text-ink shadow-[0_0_0_8px_rgb(255_107_26/0.16),0_20px_40px_-12px_rgb(255_107_26/0.6)]">
+            <span class="map-pulse absolute inset-0 rounded-full bg-accent/35"></span>
+            <span class="relative grid h-14 w-14 place-items-center rounded-full bg-accent text-ink shadow-[0_0_0_8px_rgb(77_182_204/0.16),0_20px_40px_-12px_rgb(77_182_204/0.5)]">
               <Icon name="map-pin" size={26} stroke={1.75} />
             </span>
           </span>
@@ -93,7 +93,7 @@ const [latLabel, lngLabel] = company.coordinates.label.split(' · ');
       href={externalHref}
       target="_blank"
       rel="noopener noreferrer"
-      class="group inline-flex min-h-11 items-center gap-2 text-[0.92rem] font-medium text-ink underline decoration-ink/20 underline-offset-4 transition-colors duration-300 hover:text-saffron-ink hover:decoration-saffron-ink"
+      class="group inline-flex min-h-11 items-center gap-2 text-[0.92rem] font-medium text-ink underline decoration-ink/20 underline-offset-4 transition-colors duration-300 hover:text-accent-ink hover:decoration-accent-ink"
     >
       Open in Google Maps
       <Icon name="external-link" size={16} class="transition-transform duration-500 ease-[var(--ease-spring)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

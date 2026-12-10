@@ -1,6 +1,6 @@
 ---
 // Services index: a compact typographic list of the six consulting services, each row deep-linking
-// to its section on /consulting. Hover/focus: row fills, title shifts, saffron arrow arrives.
+// to its section on /consulting. Hover/focus: row fills, title shifts, a brand-teal arrow arrives.
 import Button from '@/components/Button.astro';
 import Icon from '@/components/Icon.astro';
 import { consulting, home } from '@/data/site';
@@ -38,7 +38,7 @@ const cta = home.pillars.items[0].cta; // "View Advisory Services" → /consulti
               <span class="svc-badge relative justify-self-start rounded-full px-3 py-1.5 font-mono text-[0.6875rem] tracking-[0.12em] whitespace-nowrap text-slate uppercase ring-1 ring-ink/12">
                 {s.badge}
               </span>
-              <span class="svc-arrow relative grid h-11 w-11 place-items-center rounded-full bg-saffron text-ink" aria-hidden="true">
+              <span class="svc-arrow relative grid h-11 w-11 place-items-center rounded-full bg-brand text-paper" aria-hidden="true">
                 <Icon name="arrow-up-right" size={18} />
               </span>
             </a>
@@ -119,8 +119,8 @@ const cta = home.pillars.items[0].cta; // "View Advisory Services" → /consulti
       transform: translate3d(0.9rem, 0, 0);
     }
     .svc-row:hover .svc-icon {
-      background-color: var(--color-ink);
-      color: var(--color-saffron);
+      background-color: var(--color-brand);
+      color: var(--color-paper);
     }
   }
   .svc-row:focus-visible {

@@ -31,7 +31,7 @@ const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : varia
 ---
 
 <div class:list={['bezel', cls]} data-enquiry={variant} id={id}>
-  <div class="bezel-core relative p-6 sm:p-8 md:p-10">
+  <div class="bezel-core relative p-6 [--accent-ui:var(--color-brand-mid)] sm:p-8 md:p-10">
     <form novalidate data-enquiry-form class="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-2" aria-label="Enquiry form">
       {
         toggle && (
@@ -41,7 +41,7 @@ const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : varia
               {toggle.options.map((o, i) => (
                 <label class="seg relative cursor-pointer">
                   <input type="radio" name={toggle.name} value={o.value} checked={i === 0} class="peer sr-only" />
-                  <span class="flex min-h-12 items-center justify-center rounded-[0.9rem] px-4 py-3 text-center text-[0.9rem] leading-snug text-slate transition-all duration-500 ease-[var(--ease-spring)] peer-checked:bg-ink peer-checked:text-mist peer-checked:shadow-[0_10px_30px_-12px_rgba(10,12,11,0.5)] peer-focus-visible:outline-2 peer-focus-visible:outline-saffron">
+                  <span class="flex min-h-12 items-center justify-center rounded-[0.9rem] px-4 py-3 text-center text-[0.9rem] leading-snug text-slate transition-all duration-500 ease-[var(--ease-spring)] peer-checked:bg-ink peer-checked:text-mist peer-checked:shadow-[0_10px_30px_-12px_rgb(6_19_23/0.5)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-mid">
                     {o.label}
                   </span>
                 </label>
@@ -139,7 +139,7 @@ const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : varia
               <textarea class="field-input" id={f('venture')} name="venture" rows="4" />
             </div>
             <label class="emi-option flex items-start gap-3 rounded-2xl bg-mist p-4 text-[0.92rem] text-slate md:col-span-2" hidden data-programme-only>
-              <input type="checkbox" name="emi" class="mt-1 h-4 w-4 accent-[#FF6B1A]" />
+              <input type="checkbox" name="emi" class="mt-1 h-4 w-4 accent-[#134B5B]" />
               <span>I’d like help with the Bajaj Finserv EMI option for the ₹25,000 programme fee.</span>
             </label>
           </>
@@ -148,7 +148,7 @@ const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : varia
 
       <div class="flex flex-col gap-4 pt-2 md:col-span-2 md:flex-row md:items-center md:justify-between">
         <p class="flex items-center gap-2 font-mono text-[0.72rem] tracking-wide text-slate">
-          <Icon name="alert-circle" size={16} class="shrink-0 text-saffron-ink" />
+          <Icon name="alert-circle" size={16} class="shrink-0 text-accent-ink" />
           {formNotice}
         </p>
         <Button type="submit" variant="dark" data-submit-label>{submitLabel}</Button>
@@ -156,7 +156,7 @@ const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : varia
     </form>
 
     <div class="success hidden min-h-[22rem] flex-col items-start justify-center gap-6 py-6" data-enquiry-success tabindex="-1" role="status">
-      <span class="grid h-14 w-14 place-items-center rounded-full bg-saffron text-ink">
+      <span class="grid h-14 w-14 place-items-center rounded-full bg-brand text-paper shadow-[0_0_0_8px_rgb(19_75_91/0.08)]">
         <Icon name="check" size={26} stroke={2} />
       </span>
       <div>

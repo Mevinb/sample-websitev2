@@ -9,11 +9,19 @@
   Headless Chromium uses SwiftShader, which drops the intro to the low tier (no bloom); that's expected.
 - All copy lives in `src/data/site.ts` (from the client PDF, which must stay out of git because the repo is public).
   Don't invent stats, testimonials, prices or dates.
-- Design system: `src/styles/global.css` (Ink #0A0C0B / Mist #EEF0EC / one accent Saffron #FF6B1A; use
-  `text-saffron-ink` for accent text on light backgrounds). Fonts: Cabinet Grotesk (display), Geist (body; Satoshi lacks ₹ and
+- Brand: the client's real logo (teal compass star + "PRIME AXIS / SOLUTIONS"). Cut-outs live in `src/assets/brand/`
+  (`mark-color|light`, `wordmark-color|light`, `lockup-*`), generated from the supplied artwork; use `<Logo tone>` and
+  `<LogoMark variant="color|light|mono">`. The intro samples `public/intro/mark-sample.png` so the particles form
+  the real mark.
+- Design system: `src/styles/global.css`, logo palette: ink #061317, mist #EEF3F6, brand #134B5B, brand-mid
+  #2E6F7F, ice #C8D1DA, steel #68717D, accent #4DB6CC (bright teal, dark surfaces only). `--accent-ui` adapts to
+  the surface (brand-mid on light, accent inside `.bg-ink*`, `.intro` or `.surface-dark`). Never use accent text on
+  light backgrounds; use `text-accent-ink`. Fonts: Cabinet Grotesk (display), Geist (body; Satoshi lacks ₹ and
   General Sans has a gappy 'f'), Geist Mono. ₹ lives in the latin-ext subset, so keep that subset. Icons: Tabler via `<Icon>` only.
 - Shared motion attributes: `data-reveal`, `data-reveal-group`, `data-split`, `data-axis`, `data-scrub-words`;
   `<Disclosure>` is a details/summary accordion animated by `src/scripts/motion.ts`.
+- Client logos: `src/assets/clients/*.jpg` (square, shown as circular coins), data in `site.ts` → `clients`. The
+  testimonial quotes are DRAFTS (`clients.draft = true` shows a footnote); one brand name is unconfirmed (`name: null`).
 - Forms are visual-only by client decision (`EnquiryForm.astro` validates and shows a success state, never sends).
 - Intro modes are set by an inline script on `<html data-intro="cinematic|static">`; the section hook is
   `[data-intro-root]`. Don't select `[data-intro]`, because it also matches `<html>`.

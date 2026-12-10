@@ -46,7 +46,7 @@ const details = [
             href={mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="group/map inline-flex min-h-11 items-center gap-2 text-[0.95rem] whitespace-nowrap font-medium text-ink underline decoration-ink/20 underline-offset-[6px] transition-colors hover:decoration-saffron"
+            class="group/map inline-flex min-h-11 items-center gap-2 text-[0.95rem] whitespace-nowrap font-medium text-ink underline decoration-ink/20 underline-offset-[6px] transition-colors hover:text-accent-ink hover:decoration-brand-mid"
           >
             Open in Google Maps
             <Icon name="external-link" size={17} class="transition-transform duration-500 ease-[var(--ease-spring)] group-hover/map:translate-x-0.5 group-hover/map:-translate-y-0.5" />
@@ -64,13 +64,13 @@ const details = [
           >
             <div class="grid-backdrop locator-grid pointer-events-none absolute inset-0 -z-10 text-mist" aria-hidden="true"></div>
             <div
-              class="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron/12 blur-[100px]"
+              class="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/12 blur-[100px]"
               aria-hidden="true"
             >
             </div>
 
             <!-- Crosshair -->
-            <span class="absolute inset-x-0 top-1/2 h-px bg-saffron/60" aria-hidden="true"></span>
+            <span class="absolute inset-x-0 top-1/2 h-px bg-accent/60" aria-hidden="true"></span>
             <span class="absolute inset-y-0 left-1/2 w-px bg-white/12" aria-hidden="true"></span>
 
             <!-- Range rings -->
@@ -80,8 +80,8 @@ const details = [
 
             <!-- Pin -->
             <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
-              <span class="pin-pulse absolute inset-0 rounded-full bg-saffron"></span>
-              <span class="relative block h-3.5 w-3.5 rounded-full bg-saffron ring-4 ring-saffron/25"></span>
+              <span class="pin-pulse absolute inset-0 rounded-full bg-accent"></span>
+              <span class="relative block h-3.5 w-3.5 rounded-full bg-accent ring-4 ring-accent/25"></span>
             </span>
             <span
               class="absolute top-1/2 left-1/2 mt-5 ml-5 rounded-full bg-mist px-3 py-1.5 font-mono text-[0.625rem] tracking-[0.16em] whitespace-nowrap text-ink uppercase"
@@ -93,7 +93,7 @@ const details = [
             <!-- Frame labels -->
             <div class="absolute inset-x-6 top-6 flex items-start justify-between" aria-hidden="true">
               <span class="inline-flex items-center gap-2.5">
-                <LogoMark size={22} class="text-mist" />
+                <LogoMark size={26} variant="light" />
                 <span class="font-mono text-[0.6rem] tracking-[0.22em] text-fog uppercase">{company.brand}</span>
               </span>
               <span class="flex flex-col items-center font-mono text-[0.6rem] tracking-[0.2em] text-fog">
@@ -124,7 +124,7 @@ const details = [
     left: 50%;
     aspect-ratio: 1;
     border-radius: 999px;
-    border: 1px solid rgb(238 240 236 / 0.14);
+    border: 1px solid rgb(238 243 246 / 0.14);
     transform: translate(-50%, -50%);
   }
   .pin-pulse {

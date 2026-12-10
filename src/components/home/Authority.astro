@@ -12,7 +12,7 @@ const parts = (figure: string): { main: string; mark: string } => {
 
 <section id="authority" class="authority relative isolate overflow-hidden bg-ink text-mist" aria-labelledby="authority-title">
   <div
-    class="pointer-events-none absolute top-[28%] right-[-16rem] -z-10 h-[34rem] w-[34rem] rounded-full bg-saffron/10 blur-[140px]"
+    class="pointer-events-none absolute top-[28%] right-[-16rem] -z-10 h-[34rem] w-[34rem] rounded-full bg-accent/10 blur-[140px]"
     aria-hidden="true"
   >
   </div>
@@ -35,7 +35,7 @@ const parts = (figure: string): { main: string; mark: string } => {
               <p class="auth-fig row-span-2 overflow-hidden pb-[0.08em] font-display text-[clamp(2.4rem,11vw,3rem)] leading-[0.9] font-extrabold tracking-[-0.045em] sm:text-[clamp(3.5rem,6.2vw,6.75rem)]">
                 <span class="auth-fig-inner block">
                   {main}
-                  {mark && <span class="text-saffron">{mark}</span>}
+                  {mark && <span class="text-accent">{mark}</span>}
                 </span>
               </p>
               <h3 class="font-display text-[1.15rem] leading-[1.15] font-bold tracking-[-0.015em] sm:mt-8 sm:text-[1.3rem] md:mt-10">{item.title}</h3>
@@ -88,7 +88,7 @@ const parts = (figure: string): { main: string; mark: string } => {
 
   // As the mist sheet below rises over this band, ease the strip back (transform/opacity only).
   const inner = document.querySelector<HTMLElement>('[data-authority-inner]');
-  const next = document.querySelector<HTMLElement>('[data-pillars]');
+  const next = (document.querySelector<HTMLElement>('#authority')?.nextElementSibling as HTMLElement | null) ?? document.querySelector<HTMLElement>('[data-pillars]');
   if (inner && next) {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {

@@ -1,21 +1,41 @@
 ---
-// Proposed identity mark (pending client logo): an apex ("prime") crossed by an extended axis.
+// The Prime Axis compass mark (client logo, cut out from the supplied artwork).
+//   color: original teal artwork, for light surfaces
+//   light: bright-teal / ice version, for dark surfaces
+//   mono:  single colour (currentColor) via CSS mask, for faint decorative use
+import { Image, getImage } from 'astro:assets';
+import markColor from '@/assets/brand/mark-color.png';
+import markLight from '@/assets/brand/mark-light.png';
+
 interface Props {
   size?: number;
+  variant?: 'color' | 'light' | 'mono';
   class?: string;
+  alt?: string;
 }
-const { size = 32, class: cls } = Astro.props;
+const { size = 32, variant = 'color', class: cls, alt = '' } = Astro.props;
+const ratio = markColor.height / markColor.width;
+const mono = variant === 'mono' ? await getImage({ src: markColor, width: Math.min(640, Math.max(160, size * 2)), format: 'png' }) : null;
 ---
 
-<svg
-  class={cls}
-  width={size}
-  height={size}
-  viewBox="0 0 48 48"
-  fill="none"
-  aria-hidden="true"
-  focusable="false"
->
-  <path d="M9 42 24 7l15 35" stroke="currentColor" stroke-width="5.5" stroke-linejoin="miter" stroke-linecap="butt"></path>
-  <path d="M2 29.5h44" stroke="#FF6B1A" stroke-width="3.25" stroke-linecap="round"></path>
-</svg>
+{
+  mono ? (
+    <span
+      class:list={['inline-block bg-current', cls]}
+      style={`width:${size}px;aspect-ratio:${markColor.width}/${markColor.height};-webkit-mask:url(${mono.src}) center/contain no-repeat;mask:url(${mono.src}) center/contain no-repeat;`}
+      aria-hidden="true"
+    />
+  ) : (
+    <Image
+      src={variant === 'light' ? markLight : markColor}
+      alt={alt}
+      width={size}
+      height={Math.round(size * ratio)}
+      densities={[1, 2]}
+      loading="eager"
+      decoding="async"
+      class:list={['select-none', cls]}
+      aria-hidden={alt ? undefined : 'true'}
+    />
+  )
+}

@@ -13,12 +13,13 @@ const statements = [
   <h2 id="vm-title" class="sr-only">Vision and Mission</h2>
   <div class="grid-backdrop pointer-events-none absolute inset-0 -z-10 text-mist opacity-60" aria-hidden="true"></div>
   <div
-    class="pointer-events-none absolute -bottom-48 -left-40 -z-10 h-[34rem] w-[34rem] rounded-full bg-saffron/10 blur-[130px]"
+    class="pointer-events-none absolute -bottom-48 -left-40 -z-10 h-[34rem] w-[34rem] rounded-full bg-accent/10 blur-[130px]"
     aria-hidden="true"
   >
   </div>
   <LogoMark
     size={560}
+    variant="mono"
     class="pointer-events-none absolute -right-24 -bottom-28 -z-10 hidden text-mist opacity-[0.045] lg:block"
   />
 
@@ -26,7 +27,7 @@ const statements = [
     <div class="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] lg:gap-16 xl:gap-24">
       <div class="vm-item">
         <h3 class="flex items-center gap-3 font-mono text-[0.6875rem] font-medium tracking-[0.2em] text-fog uppercase" data-reveal>
-          <span class="h-1.5 w-1.5 rounded-full bg-saffron" aria-hidden="true"></span>
+          <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
           {statements[0].label}
         </h3>
         <p class="vm-statement mt-8" data-split>{statements[0].text}</p>
@@ -37,7 +38,7 @@ const statements = [
 
       <div class="vm-item lg:pt-40">
         <h3 class="flex items-center gap-3 font-mono text-[0.6875rem] font-medium tracking-[0.2em] text-fog uppercase" data-reveal>
-          <span class="h-1.5 w-1.5 rounded-full bg-saffron" aria-hidden="true"></span>
+          <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
           {statements[1].label}
         </h3>
         <p class="vm-statement mt-8" data-split>{statements[1].text}</p>
@@ -59,13 +60,13 @@ const statements = [
     --vaxis: 1;
     position: relative;
     width: 1px;
-    background: rgb(238 240 236 / 0.12);
+    background: rgb(238 243 246 / 0.12);
   }
   .v-axis::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--color-saffron);
+    background: var(--color-accent);
     transform-origin: top center;
     transform: scaleY(var(--vaxis));
   }
@@ -78,8 +79,8 @@ const statements = [
     height: 7px;
     margin: -3.5px 0 0 -3.5px;
     border-radius: 999px;
-    background: var(--color-saffron);
-    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-saffron) 20%, transparent);
+    background: var(--color-accent);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-accent) 20%, transparent);
   }
 </style>
 

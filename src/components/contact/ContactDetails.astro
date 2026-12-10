@@ -38,18 +38,18 @@ const value = 'font-display text-[1.35rem] leading-[1.15] font-bold tracking-[-0
   <address class="not-italic">
     <dl class="hairline mt-12 grid grid-cols-1 border-t sm:grid-cols-2" data-reveal-group="80">
       <div class="hairline border-b py-7 sm:col-span-2" data-reveal>
-        <dt class={dt}><Icon name="map-pin" size={16} class="text-saffron-ink" />Office Address</dt>
+        <dt class={dt}><Icon name="map-pin" size={16} class="text-accent-ink" />Office Address</dt>
         <dd class="mt-4 font-display text-[clamp(1.6rem,2.4vw,2.15rem)] leading-[1.08] font-bold tracking-[-0.02em] text-ink">
           {addrName},<br />{addrLocality}
         </dd>
       </div>
 
       <div class="hairline border-b py-7 sm:pr-8" data-reveal>
-        <dt class={dt}><Icon name="phone" size={16} class="text-saffron-ink" />Phone / WhatsApp</dt>
+        <dt class={dt}><Icon name="phone" size={16} class="text-accent-ink" />Phone / WhatsApp</dt>
         <dd class="mt-4">
           {
             phone ? (
-              <a href={`tel:${phone.e164}`} class:list={[value, 'transition-colors duration-300 hover:text-saffron-ink']}>
+              <a href={`tel:${phone.e164}`} class:list={[value, 'transition-colors duration-300 hover:text-accent-ink']}>
                 {phone.display}
               </a>
             ) : (
@@ -63,14 +63,14 @@ const value = 'font-display text-[1.35rem] leading-[1.15] font-bold tracking-[-0
       </div>
 
       <div class="hairline border-b py-7 sm:border-l sm:pl-8" data-reveal>
-        <dt class={dt}><Icon name="world" size={16} class="text-saffron-ink" />Website</dt>
+        <dt class={dt}><Icon name="world" size={16} class="text-accent-ink" />Website</dt>
         <dd class="mt-4">
-          <a href={site} class:list={[value, 'break-words transition-colors duration-300 hover:text-saffron-ink']}>{company.website}</a>
+          <a href={site} class:list={[value, 'break-words transition-colors duration-300 hover:text-accent-ink']}>{company.website}</a>
         </dd>
       </div>
 
       <div class="hairline border-b py-7 sm:col-span-2" data-reveal>
-        <dt class={dt}><Icon name="mail" size={16} class="text-saffron-ink" />Email Addresses</dt>
+        <dt class={dt}><Icon name="mail" size={16} class="text-accent-ink" />Email Addresses</dt>
         <dd class="mt-3">
           <ul class="divide-y divide-ink/8">
             {
@@ -81,10 +81,10 @@ const value = 'font-display text-[1.35rem] leading-[1.15] font-bold tracking-[-0
                     class="group flex min-h-14 flex-col items-start gap-1 py-3 sm:flex-row sm:items-center sm:gap-6"
                   >
                     <span class="w-28 shrink-0 font-mono text-[0.72rem] tracking-[0.12em] text-slate uppercase">{e.label}</span>
-                    <span class:list={[value, 'max-w-full min-w-0 break-words transition-colors duration-300 group-hover:text-saffron-ink sm:flex-1']}>
+                    <span class:list={[value, 'max-w-full min-w-0 break-words transition-colors duration-300 group-hover:text-accent-ink sm:flex-1']}>
                       {e.address}
                     </span>
-                    <span class="hidden h-9 w-9 shrink-0 place-items-center rounded-full ring-1 ring-ink/12 transition-all duration-500 ease-[var(--ease-spring)] group-hover:bg-ink group-hover:text-mist group-hover:ring-ink sm:grid">
+                    <span class="hidden h-9 w-9 shrink-0 place-items-center rounded-full ring-1 ring-ink/12 transition-all duration-500 ease-[var(--ease-spring)] group-hover:bg-brand group-hover:text-paper group-hover:ring-brand sm:grid">
                       <Icon name="arrow-up-right" size={16} />
                     </span>
                   </a>
@@ -96,7 +96,7 @@ const value = 'font-display text-[1.35rem] leading-[1.15] font-bold tracking-[-0
       </div>
 
       <div class="py-7 sm:col-span-2" data-reveal>
-        <dt class={dt}><Icon name="clock" size={16} class="text-saffron-ink" />Official Consultation Hours</dt>
+        <dt class={dt}><Icon name="clock" size={16} class="text-accent-ink" />Official Consultation Hours</dt>
         <dd class="mt-4">
           <p class={value}>{company.hours}</p>
           <p class="mt-3 max-w-[52ch] text-[0.95rem] leading-relaxed text-slate">{company.appointmentNote}</p>
@@ -115,10 +115,10 @@ const value = 'font-display text-[1.35rem] leading-[1.15] font-bold tracking-[-0
             {a.href ? (
               <a
                 href={a.href}
-                class="qa group relative flex h-full min-h-[4.5rem] items-center gap-4 rounded-[1.4rem] bg-paper p-3 pr-12 ring-1 ring-ink/8 transition-[box-shadow,translate] duration-500 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgb(10_12_11/0.35)] hover:ring-ink/20 active:translate-y-0 lg:flex-col lg:items-start lg:gap-5 lg:p-4 lg:pr-4"
+                class="qa group relative flex h-full min-h-[4.5rem] items-center gap-4 rounded-[1.4rem] bg-paper p-3 pr-12 ring-1 ring-ink/8 transition-[box-shadow,translate] duration-500 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgb(6_19_23/0.35)] hover:ring-ink/20 active:translate-y-0 lg:flex-col lg:items-start lg:gap-5 lg:p-4 lg:pr-4"
                 {...(a.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               >
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-mist transition-colors duration-500 group-hover:bg-saffron group-hover:text-ink">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-mist transition-colors duration-500 group-hover:bg-brand group-hover:text-paper">
                   <Icon name={a.icon} size={20} />
                 </span>
                 <span class="min-w-0 flex-1 lg:w-full">
@@ -135,13 +135,13 @@ const value = 'font-display text-[1.35rem] leading-[1.15] font-bold tracking-[-0
               <a
                 role="link"
                 aria-disabled="true"
-                class="flex h-full min-h-[4.5rem] cursor-not-allowed items-center gap-4 rounded-[1.4rem] border border-dashed border-ink/20 p-3 opacity-75 lg:flex-col lg:items-start lg:gap-5 lg:p-4"
+                class="flex h-full min-h-[4.5rem] cursor-not-allowed items-center gap-4 rounded-[1.4rem] border border-dashed border-ink/20 p-3 lg:flex-col lg:items-start lg:gap-5 lg:p-4"
               >
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-mist-2 text-slate">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-mist-2 text-slate/70">
                   <Icon name={a.icon} size={20} />
                 </span>
                 <span class="min-w-0 flex-1 lg:w-full">
-                  <span class="block font-medium text-graphite">{a.label}</span>
+                  <span class="block font-medium text-slate">{a.label}</span>
                   <span class="mt-0.5 block truncate font-mono text-[0.72rem] tracking-[0.02em] text-slate">{a.sub}</span>
                 </span>
               </a>
@@ -153,7 +153,7 @@ const value = 'font-display text-[1.35rem] leading-[1.15] font-bold tracking-[-0
     {
       !phone && (
         <p class="mt-4 flex items-start gap-2.5 text-[0.88rem] leading-snug text-slate">
-          <Icon name="info-circle" size={18} class="mt-px shrink-0 text-saffron-ink" />
+          <Icon name="info-circle" size={18} class="mt-px shrink-0 text-accent-ink" />
           <span>Call and WhatsApp: {company.phonePendingLabel.toLowerCase()}. Please email us in the meantime.</span>
         </p>
       )

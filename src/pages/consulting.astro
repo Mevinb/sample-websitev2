@@ -5,6 +5,7 @@ import Button from '@/components/Button.astro';
 import ServicesAccordion from '@/components/consulting/ServicesAccordion.astro';
 import NarrativeBand from '@/components/consulting/NarrativeBand.astro';
 import ConsultEnquiry from '@/components/consulting/ConsultEnquiry.astro';
+import ClientMarquee from '@/components/clients/ClientMarquee.astro';
 import { company, consulting } from '@/data/site';
 
 const pageUrl = new URL('/consulting', Astro.site).href;
@@ -36,5 +37,6 @@ const jsonLd: Record<string, unknown>[] = [
   </PageHero>
   <ServicesAccordion />
   <NarrativeBand />
+  <ClientMarquee />
   <ConsultEnquiry />
 </BaseLayout>

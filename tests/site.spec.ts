@@ -140,3 +140,31 @@ test('mobile navigation opens and closes', async ({ page }, info) => {
   await page.keyboard.press('Escape');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
+
+test.describe('client stories', () => {
+  test('compass dial switches clients by click and keyboard', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/?intro=0', { waitUntil: 'networkidle' });
+    const tabs = page.locator('[data-compass] [role="tab"]');
+    await expect(tabs).toHaveCount(8);
+    await page.locator('[data-compass]').scrollIntoViewIfNeeded();
+    await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
+    await tabs.nth(3).click();
+    await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
+    const panelId = await tabs.nth(3).getAttribute('aria-controls');
+    await expect(page.locator(`#${panelId}`)).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByText('Testimonial text is placeholder copy')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('client logo marquee renders all eight brands', async ({ page }) => {
+    await page.goto('/consulting', { waitUntil: 'networkidle' });
+    const marquee = page.locator('[data-marquee]').first();
+    await marquee.scrollIntoViewIfNeeded();
+    for (const name of ['Bylas Food Products', 'Kathir Puttu Podi', 'Fizora Cold Beverages', 'Tokco']) {
+      await expect(marquee.getByText(name).first()).toBeVisible();
+    }
+  });
+});

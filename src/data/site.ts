@@ -155,7 +155,7 @@ export const home = {
 /* ------------------------------------------------------- CINEMATIC INTRO */
 // Intro narration (written for the site, follows the PDF's "How We Work" stages).
 export const intro = {
-  chapters: ['Discovery', 'Structure', 'Capital', 'Scale'],
+  chapters: ['Discovery', 'Structure', 'Capital', 'Direction'],
   acts: [
     {
       kicker: 'Discovery',
@@ -173,8 +173,8 @@ export const intro = {
       text: 'Specialised MSME and agricultural project financing of ₹2 Crore and above.',
     },
     {
-      kicker: 'Scale',
-      title: 'And align everything on one axis: growth.',
+      kicker: 'Direction',
+      title: 'And set a true course for growth.',
       text: 'Accounting controls, distribution networks, and management frameworks for sustained growth.',
     },
   ],
@@ -459,3 +459,110 @@ export const contact = {
 } as const;
 
 export const formNotice = 'Preview only — submissions are not sent or stored yet.';
+
+/* --------------------------------------------------------------- CLIENTS */
+// Client logos supplied by Prime Axis (src/assets/clients/<logo>.jpg).
+// DRAFT: the quotes below are placeholder copy written for layout, based on the services in the brief.
+// They must be replaced with each client's own approved words before launch (set `draft: false` then).
+export interface ClientStory {
+  id: string;
+  /** Brand name as shown on the logo. null = name not yet confirmed by Prime Axis. */
+  name: string | null;
+  category: string;
+  logo: string;
+  /** Logo background, used for the coin rim / glow. */
+  tone: string;
+  service: string;
+  quote: string;
+}
+
+export const clients = {
+  draft: true,
+  draftNote: 'Testimonial text is placeholder copy pending each client’s approval.',
+  eyebrow: 'Client Stories',
+  title: 'Brands that found their direction with us.',
+  lead: 'Food and beverage businesses we have helped plan, fund, set up and scale.',
+  marqueeLabel: 'Brands we have worked with',
+  stories: [
+    {
+      id: 'bylas',
+      name: 'Bylas Food Products',
+      category: 'Food Products',
+      logo: 'bylas',
+      tone: '#fcf9f2',
+      service: 'DPR & Loan Facilitation',
+      quote:
+        'Our project report answered the bank’s questions before they were asked. The loan file went in complete, and we knew exactly what every number stood for.',
+    },
+    {
+      id: 'kathir',
+      name: 'Kathir Puttu Podi',
+      category: 'Puttu Podi',
+      logo: 'kathir',
+      tone: '#f9f5e9',
+      service: 'Compliance & Licensing',
+      quote:
+        'FSSAI, GST and local approvals stopped being a maze. We had a checklist, a sequence and someone to call, so our launch ran on schedule.',
+    },
+    {
+      id: 'fizora',
+      name: 'Fizora Cold Beverages',
+      category: 'Cold Beverages',
+      logo: 'fizora',
+      tone: '#0c2543',
+      service: 'Capital & Subsidy Alignment',
+      quote:
+        'They built the subsidy into the plan from day one instead of chasing it later. The capital mix finally made our expansion bankable.',
+    },
+    {
+      id: 'ruchiya',
+      name: 'Ruchiya Spices',
+      category: 'Spices',
+      logo: 'ruchiya',
+      tone: '#faf6eb',
+      service: 'Market Study',
+      quote:
+        'The market study changed which blends we launched first. Ground-level data, not templates, and a retail plan that matched it.',
+    },
+    {
+      id: 'tokco',
+      name: 'Tokco',
+      category: 'Snacks & Bakery',
+      logo: 'tokco',
+      tone: '#f6de4a',
+      service: 'Business Academy',
+      quote:
+        'The Academy sessions gave us a costing system and daily tracking we still use. We stopped losing margin in places we never used to look.',
+    },
+    {
+      id: 'shake-up',
+      name: 'Shake Up Drinks',
+      category: 'Drinks',
+      logo: 'shake-up',
+      tone: '#0a2037',
+      service: 'Distribution & Go-to-Market',
+      quote:
+        'Distributor onboarding used to be guesswork. Now we have a framework, clear pricing tiers and a channel plan our team can actually run.',
+    },
+    {
+      id: 'tropical-india',
+      name: 'Tropical India Food Products',
+      category: 'Flavoured Banana Chips',
+      logo: 'tropical-india',
+      tone: '#fbf7ec',
+      service: 'Unit Setup & Scaling',
+      quote:
+        'From machinery choices to workflow layout, our production unit came together within budget, and the roadmap covered what came next.',
+    },
+    {
+      id: 'frost-shield',
+      name: null,
+      category: 'Frozen Foods',
+      logo: 'frost-shield',
+      tone: '#0d1f35',
+      service: 'Accounting & Compliance',
+      quote:
+        'Clean books, working-capital tracking and periodic reviews keep our cold-chain business audit-ready and ready for the next round of funding.',
+    },
+  ] satisfies ClientStory[],
+} as const;

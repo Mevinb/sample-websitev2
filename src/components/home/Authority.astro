@@ -1,0 +1,103 @@
+---
+// Authority strip: the first band after the cinematic intro. Continues on ink (the intro's last frame),
+// draws the axis line, then the four credentials. The mist "Pillars" sheet rises over its lower edge.
+import { company, home } from '@/data/site';
+
+// Split a trailing "+" or "°" off the figure so it can carry the accent colour.
+const parts = (figure: string): { main: string; mark: string } => {
+  const m = figure.match(/^(.*?)([+°])$/);
+  return m ? { main: m[1] ?? figure, mark: m[2] ?? '' } : { main: figure, mark: '' };
+};
+---
+
+<section id="authority" class="authority relative isolate overflow-hidden bg-ink text-mist" aria-labelledby="authority-title">
+  <div
+    class="pointer-events-none absolute top-[28%] right-[-16rem] -z-10 h-[34rem] w-[34rem] rounded-full bg-saffron/10 blur-[140px]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="authority-inner container-x pt-20 pb-40 md:pt-28 md:pb-60" data-authority-inner>
+    <h2 id="authority-title" class="sr-only">Prime Axis Solutions at a glance</h2>
+
+    <div class="axis-line text-mist" data-axis></div>
+    <div class="mt-4 flex items-center justify-between font-mono text-[0.6875rem] tracking-[0.14em] text-fog uppercase">
+      <span>{company.location}</span>
+      <span class="hidden sm:inline">{company.coordinates.label}</span>
+    </div>
+
+    <ul class="mt-14 grid grid-cols-1 sm:grid-cols-2 md:mt-24 lg:grid-cols-4" data-reveal-group="120">
+      {
+        home.authority.map((item) => {
+          const { main, mark } = parts(item.figure);
+          return (
+            <li class="auth-item hairline-dark grid grid-cols-[8.5rem_minmax(0,1fr)] content-start gap-x-5 border-t py-8 sm:flex sm:flex-col sm:py-12 lg:border-t-0 lg:py-2" data-reveal>
+              <p class="auth-fig row-span-2 overflow-hidden pb-[0.08em] font-display text-[clamp(2.4rem,11vw,3rem)] leading-[0.9] font-extrabold tracking-[-0.045em] sm:text-[clamp(3.5rem,6.2vw,6.75rem)]">
+                <span class="auth-fig-inner block">
+                  {main}
+                  {mark && <span class="text-saffron">{mark}</span>}
+                </span>
+              </p>
+              <h3 class="font-display text-[1.15rem] leading-[1.15] font-bold tracking-[-0.015em] sm:mt-8 sm:text-[1.3rem] md:mt-10">{item.title}</h3>
+              <p class="mt-2 max-w-[30ch] text-[0.9rem] leading-relaxed text-fog sm:mt-3 sm:text-[0.95rem]">{item.text}</p>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  @media (min-width: 640px) and (max-width: 1023.98px) {
+    .auth-item:nth-child(odd) {
+      padding-right: 2rem;
+    }
+    .auth-item:nth-child(even) {
+      padding-left: 2rem;
+      border-left-width: 1px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .auth-item {
+      padding-inline: 2rem;
+    }
+    .auth-item:first-child {
+      padding-left: 0;
+    }
+    .auth-item + .auth-item {
+      border-left-width: 1px;
+    }
+  }
+
+  /* Figures rise out of a mask once their item is revealed. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .auth-fig-inner {
+      transform: translate3d(0, 105%, 0);
+    }
+    :global(html.js) .auth-item:global(.is-in) .auth-fig-inner {
+      transform: none;
+      transition: transform 1300ms var(--ease-out-expo);
+      transition-delay: calc(var(--reveal-delay, 0ms) + 120ms);
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from '@/scripts/motion';
+
+  // As the mist sheet below rises over this band, ease the strip back (transform/opacity only).
+  const inner = document.querySelector<HTMLElement>('[data-authority-inner]');
+  const next = document.querySelector<HTMLElement>('[data-pillars]');
+  if (inner && next) {
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.to(inner, {
+        y: -60,
+        opacity: 0.4,
+        ease: 'none',
+        scrollTrigger: { trigger: next, start: 'top 60%', end: 'top 5%', scrub: true },
+      });
+    });
+  }
+</script>

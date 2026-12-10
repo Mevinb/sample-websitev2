@@ -1,0 +1,324 @@
+---
+// How We Work. Static/mobile/reduced-motion = vertical timeline with a vertical axis line.
+// Desktop with motion = the band pins and the four steps slide horizontally (translateX scrub) while the
+// saffron axis line draws across and each step's node lights up as the line reaches it.
+import { home } from '@/data/site';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const total = home.process.steps.length;
+---
+
+<section id="process" class="process relative bg-mist text-ink" aria-labelledby="process-title" data-process>
+  <div class="process-pin" data-process-pin>
+    <div class="process-inner section-y">
+      <div class="container-x">
+        <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <h2 id="process-title" class="t-h2" data-split>{home.process.title}</h2>
+          <p class="process-counter font-mono text-[0.6875rem] tracking-[0.16em] text-slate uppercase" aria-hidden="true">
+            Step <span class="text-ink" data-process-current>{pad(1)}</span> / {pad(total)}
+          </p>
+        </div>
+      </div>
+
+      <div class="process-viewport mt-14 md:mt-20" data-process-viewport>
+        <div class="process-track" data-process-track>
+          <div class="process-lane relative" data-process-lane>
+            <div class="process-rail" aria-hidden="true" data-process-rail>
+              <span class="process-rail-fill" data-process-fill></span>
+              <span class="process-rail-head" data-process-head></span>
+            </div>
+            <ol class="process-steps">
+              {
+                home.process.steps.map((step, i) => (
+                  <li class="process-step relative" data-process-step>
+                    <span class="process-node" aria-hidden="true" data-process-node />
+                    <div class="bezel h-full">
+                      <div class="process-core bezel-core flex h-full flex-col p-6 sm:p-10 xl:p-12">
+                        <span class="process-num font-display leading-[0.8] font-extrabold tracking-[-0.05em]" aria-hidden="true">
+                          {pad(i + 1)}
+                        </span>
+                        <div class="process-copy mt-8 md:mt-12">
+                          <h3 class="t-h3 max-w-[18ch]">{step.title}</h3>
+                          <p class="mt-4 max-w-[44ch] text-[1.0625rem] leading-relaxed text-slate">{step.text}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Base: vertical timeline (mobile, reduced motion, no JS) ---------- */
+  .process-track {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .process-steps {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .process-step {
+    padding-left: 2.75rem;
+  }
+  .process-rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 10px;
+    width: 2px;
+    background: color-mix(in oklab, var(--color-ink) 13%, transparent);
+  }
+  .process-rail-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-saffron);
+    transform-origin: top center;
+  }
+  .process-rail-head {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    border-radius: 999px;
+    background: var(--color-saffron);
+    box-shadow: 0 0 0 5px color-mix(in oklab, var(--color-saffron) 22%, transparent);
+  }
+  .process-node {
+    position: absolute;
+    top: 2.5rem;
+    left: 0;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 999px;
+    background: var(--color-mist);
+    box-shadow: inset 0 0 0 1px var(--color-saffron);
+  }
+  .process-node::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: 999px;
+    background: var(--color-saffron);
+    transition: transform 600ms var(--ease-spring);
+  }
+  .process-num {
+    font-size: clamp(4rem, 7vw, 7rem);
+    color: var(--color-saffron-ink);
+    transition: color 700ms var(--ease-out-expo);
+  }
+  .process-counter {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .process-step {
+      padding-left: 4.5rem;
+    }
+    .process-steps {
+      gap: 1.5rem;
+    }
+    .process-step .bezel {
+      max-width: 46rem;
+    }
+  }
+
+  /* Static timeline on wide screens: numeral and copy side by side so the cards use the width. */
+  @media (min-width: 1024px) {
+    .process:not(.is-horizontal) .process-step .bezel {
+      max-width: 62rem;
+    }
+    .process:not(.is-horizontal) .process-core {
+      display: grid;
+      grid-template-columns: 12rem minmax(0, 1fr);
+      align-items: end;
+      column-gap: 3rem;
+    }
+    .process:not(.is-horizontal) .process-copy {
+      margin-top: 0;
+    }
+  }
+
+  /* ---------- Animated states (JS + motion allowed) ---------- */
+  .process.is-animated .process-rail-head {
+    display: block;
+  }
+  .process.is-animated .process-step:not(.is-reached) .process-node {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 22%, transparent);
+  }
+  .process.is-animated .process-step:not(.is-reached) .process-node::after {
+    transform: scale(0);
+  }
+  .process.is-animated .process-step:not(.is-reached) .process-num {
+    color: color-mix(in oklab, var(--color-ink) 14%, transparent);
+  }
+
+  /* ---------- Desktop: pinned horizontal track ---------- */
+  .process.is-horizontal .process-pin {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .process.is-horizontal .process-inner {
+    padding-block: 7rem 3rem;
+  }
+  .process.is-horizontal .process-counter {
+    display: block;
+  }
+  .process.is-horizontal .process-viewport {
+    margin-top: clamp(2.5rem, 6vh, 4.5rem);
+  }
+  .process.is-horizontal .process-track {
+    width: max-content;
+    max-width: none;
+    margin: 0;
+    /* Percentages resolve against the full-width viewport: aligns step 1 with the container edge. */
+    padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+    will-change: transform;
+  }
+  .process.is-horizontal .process-steps {
+    display: flex;
+    gap: 2rem;
+  }
+  .process.is-horizontal .process-step {
+    flex: none;
+    width: clamp(25rem, 38vw, 36rem);
+    padding-left: 0;
+    padding-top: 3.75rem;
+  }
+  .process.is-horizontal .process-step .bezel {
+    max-width: none;
+  }
+  .process.is-horizontal .bezel-core {
+    min-height: clamp(19rem, 46vh, 28rem);
+  }
+  .process.is-horizontal .process-num {
+    font-size: clamp(5rem, 8.5vw, 9rem);
+  }
+  .process.is-horizontal .process-copy {
+    margin-top: auto;
+    padding-top: 2.5rem;
+  }
+  .process.is-horizontal .process-rail {
+    top: 10px;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 2px;
+  }
+  .process.is-horizontal .process-rail-fill {
+    transform-origin: left center;
+  }
+  .process.is-horizontal .process-rail-head {
+    top: 50%;
+    left: 0;
+  }
+  .process.is-horizontal .process-node {
+    top: 0;
+    left: 2.5rem;
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger } from '@/scripts/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-process]');
+  const pin = section?.querySelector<HTMLElement>('[data-process-pin]');
+  const viewport = section?.querySelector<HTMLElement>('[data-process-viewport]');
+  const track = section?.querySelector<HTMLElement>('[data-process-track]');
+  const lane = section?.querySelector<HTMLElement>('[data-process-lane]');
+  const rail = section?.querySelector<HTMLElement>('[data-process-rail]');
+  const fill = section?.querySelector<HTMLElement>('[data-process-fill]');
+  const head = section?.querySelector<HTMLElement>('[data-process-head]');
+  const current = section?.querySelector<HTMLElement>('[data-process-current]');
+
+  if (section && pin && viewport && track && lane && rail && fill && head) {
+    const steps = Array.from(section.querySelectorAll<HTMLElement>('[data-process-step]'));
+    const setReached = (count: number) => {
+      steps.forEach((s, i) => s.classList.toggle('is-reached', i < count));
+      if (current) current.textContent = String(Math.max(1, count)).padStart(2, '0');
+    };
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      {
+        desktop: '(min-width: 1024px) and (min-height: 640px)',
+        motion: '(prefers-reduced-motion: no-preference)',
+      },
+      (ctx) => {
+        const { desktop, motion } = (ctx.conditions ?? {}) as { desktop?: boolean; motion?: boolean };
+        if (!motion) return;
+
+        section.classList.add('is-animated');
+
+        if (desktop) {
+          section.classList.add('is-horizontal');
+          const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+          let nodeCenters: number[] = [];
+          const measure = () => {
+            nodeCenters = steps.map((s) => {
+              const node = s.querySelector<HTMLElement>('[data-process-node]');
+              return s.offsetLeft + (node ? node.offsetLeft + node.offsetWidth / 2 : 0);
+            });
+          };
+          const update = (p: number) => {
+            const headX = p * rail.offsetWidth;
+            setReached(nodeCenters.filter((c) => headX >= c - 2).length || 1);
+          };
+
+          measure();
+          const tl = gsap.timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: {
+              trigger: pin,
+              pin: true,
+              start: 'top top',
+              end: () => `+=${Math.round(distance() * 1.35 + window.innerHeight * 0.35)}`,
+              scrub: 0.8,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+              onRefresh: measure,
+            },
+            onUpdate: () => update(Math.min(1, tl.time())),
+          });
+          tl.to(track, { x: () => -distance(), duration: 1 }, 0)
+            .fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
+            .fromTo(head, { x: 0 }, { x: () => rail.offsetWidth, duration: 1 }, 0)
+            .to({}, { duration: 0.18 });
+          update(0);
+        } else {
+          const trigger = { trigger: lane, start: 'top 70%', end: 'bottom 70%', scrub: 0.5, invalidateOnRefresh: true };
+          gsap.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: trigger });
+          gsap.fromTo(head, { y: 0 }, { y: () => rail.offsetHeight, ease: 'none', scrollTrigger: { ...trigger } });
+          steps.forEach((s) => {
+            ScrollTrigger.create({
+              trigger: s,
+              start: 'top 70%',
+              onEnter: () => s.classList.add('is-reached'),
+              onLeaveBack: () => s.classList.remove('is-reached'),
+            });
+          });
+        }
+
+        return () => {
+          section.classList.remove('is-animated', 'is-horizontal');
+          steps.forEach((s) => s.classList.remove('is-reached'));
+          gsap.set([track, fill, head], { clearProps: 'transform' });
+        };
+      },
+    );
+  }
+</script>

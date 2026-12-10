@@ -1,0 +1,68 @@
+# Prime Axis Solutions — website (v2)
+
+Client-review build of the Prime Axis Solutions site: a business consultancy (MSME & agri loans ₹2 Cr+, DPRs,
+subsidies, business setup) and its 30-session Business Academy, Edappally, Kochi.
+
+- **Stack:** Astro 7 (static output) · TypeScript · Tailwind CSS 4 · Three.js (cinematic intro only) · GSAP 3
+  (ScrollTrigger, SplitText) · Lenis smooth scroll.
+- **Pages:** `/` (scroll-driven 3D intro → home), `/consulting`, `/academy`, `/about`, `/contact`, `/privacy`,
+  `/terms`, `/refund`, `/credits`, 404.
+- **Copy source:** `src/data/site.ts` (from the client's website copy blueprint PDF, which is intentionally not
+  committed). Client decisions applied: the introductory webinar is **free**; forms are **visual only**; 3D is used
+  in the intro only.
+
+## Run
+
+Requires Node 22.23+ and pnpm.
+
+```bash
+pnpm install
+pnpm dev          # http://localhost:4321
+pnpm build        # static site in dist/
+pnpm preview      # serve dist/
+```
+
+Fonts (Cabinet Grotesk from Fontshare; Geist and Geist Mono from Fontsource) are downloaded and self-hosted
+by Astro's font API at build time, so the first build needs network access.
+
+## Checks
+
+```bash
+pnpm check                                   # astro check (TypeScript + .astro diagnostics)
+pnpm exec playwright install chromium --only-shell
+pnpm build && pnpm test                      # Playwright: routes, intro modes, forms, accordions, a11y (axe)
+```
+
+## The cinematic intro
+
+`src/components/intro/CinematicIntro.astro` + `src/scripts/intro/*`.
+
+- A 700svh section (560svh on phones) with a sticky stage. One GSAP timeline (0–100 "units") is scrubbed by
+  scroll and drives both the DOM narration and the Three.js scene.
+- One particle system (custom shaders) morphs through four states, mirroring "How We Work": **field** (terrain)
+  → **blueprint** (lattice, unit wireframe, report sheets) → **capital** (growth columns, ₹ counter) → **axis**
+  (the Prime Axis mark with an orbit). It then hands off to the home hero (the page's H1).
+- Three.js loads lazily after the narration is interactive. Quality tiers (particle count, pixel ratio, bloom)
+  come from device hints, and a frame-time watchdog steps down on slow devices. Force a tier with `?q=low|mid|high`.
+- **Static mode** (plain hero, no WebGL) is used for reduced motion, missing WebGL, deep links, and repeat visits
+  within a session (`sessionStorage pa-intro-seen`). Force with `?intro=0`; force the cinematic with `?intro=1`.
+  The hero has a "Replay intro" control.
+- "Skip intro" fast-scrolls to the hero; the chapter rail jumps between acts.
+
+## Content still needed from the client
+
+Placeholders are clearly labelled in the UI:
+
+1. Phone / WhatsApp number (Call/WhatsApp buttons are disabled until `company.phone` is set in `src/data/site.ts`).
+2. Exact office address / map pin (the map currently searches "Edappally, Kochi, Kerala").
+3. Official logo (the apex-and-axis mark is a proposal; the intro's final shape is built from it in
+   `src/scripts/intro/shapes.ts`), founder portrait, and the firm's own photography (stand-ins are CC0, see `/credits`).
+4. Webinar and batch dates, registration/payment links.
+5. Approval of the Government Subsidy (PMEGP · AIF · ESS) copy, which was written from the page brief.
+6. Privacy, Terms and Refund policy text.
+7. A decision on removing `noindex` at launch (`BaseLayout.astro`, `noindex` prop defaults to `true`).
+
+## Deploy
+
+`pnpm build` outputs a static `dist/` that works on any static host (Netlify, Vercel, Cloudflare Pages, S3/CloudFront).
+`site` in `astro.config.mjs` is set to `https://primeaxisbiz.com`.

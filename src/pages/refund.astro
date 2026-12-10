@@ -1,0 +1,18 @@
+---
+import LegalPage from '@/components/legal/LegalPage.astro';
+import { company } from '@/data/site';
+
+const topics = [
+  'Business Academy programme fee refunds',
+  'EMI-financed enrolments',
+  'Webinar registrations (free)',
+  'Consulting and advisory engagements',
+  'How to raise a refund request',
+];
+---
+
+<LegalPage
+  title="Refund Policy"
+  description={`Refund Policy for ${company.name} (draft placeholder pending the final approved policy).`}
+  topics={topics}
+/>

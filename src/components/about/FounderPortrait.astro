@@ -1,0 +1,92 @@
+---
+// Placeholder for the founder portrait (PENDING from the client). Deliberately not a stock photo.
+import LogoMark from '@/components/LogoMark.astro';
+
+interface Props {
+  name: string;
+  role: string;
+  class?: string;
+}
+const { name, role, class: cls } = Astro.props;
+const initials = name
+  .split(/\s+/)
+  .map((part) => part.charAt(0))
+  .join('')
+  .slice(0, 2)
+  .toUpperCase();
+---
+
+<figure class:list={['bezel', cls]}>
+  <div class="bezel-core relative isolate aspect-[4/5] overflow-hidden bg-ink text-mist">
+    <div class="grid-backdrop pointer-events-none absolute inset-0 -z-10 text-mist" aria-hidden="true"></div>
+    <div
+      class="pointer-events-none absolute top-[58%] left-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron/15 blur-[90px]"
+      aria-hidden="true"
+    >
+    </div>
+
+    <!-- Crop marks -->
+    <span class="crop crop-tl" aria-hidden="true"></span>
+    <span class="crop crop-tr" aria-hidden="true"></span>
+    <span class="crop crop-bl" aria-hidden="true"></span>
+    <span class="crop crop-br" aria-hidden="true"></span>
+
+    <div class="absolute inset-x-6 top-6 flex items-center justify-between gap-4 sm:inset-x-7 sm:top-7" aria-hidden="true">
+      <LogoMark size={22} class="shrink-0 text-mist" />
+      <span class="font-mono text-[0.6rem] tracking-[0.2em] text-saffron uppercase">Portrait to be supplied</span>
+    </div>
+
+    <div class="absolute inset-0 grid place-items-center" aria-hidden="true">
+      <div class="relative">
+        <span class="block font-display text-[clamp(7rem,15vw,12.5rem)] leading-none font-extrabold tracking-[-0.06em] text-mist/90">
+          {initials}
+        </span>
+        <span class="monogram-axis absolute top-[61%] -right-10 -left-10 h-[3px] rounded-full bg-saffron"></span>
+      </div>
+    </div>
+
+    <figcaption class="absolute inset-x-6 bottom-6 border-t border-white/10 pt-5 sm:inset-x-7 sm:bottom-7">
+      <span class="block font-display text-lg leading-tight font-bold">{name}</span>
+      <span class="mt-1 block text-[0.8125rem] text-fog">{role}</span>
+      <span class="sr-only">Portrait to be supplied.</span>
+    </figcaption>
+  </div>
+</figure>
+
+<style>
+  .crop {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgb(238 240 236 / 0.35);
+    border-style: solid;
+    border-width: 0;
+  }
+  .crop-tl {
+    top: 4.75rem;
+    left: 1.75rem;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .crop-tr {
+    top: 4.75rem;
+    right: 1.75rem;
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+  .crop-bl {
+    bottom: 7.25rem;
+    left: 1.75rem;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+  .crop-br {
+    bottom: 7.25rem;
+    right: 1.75rem;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
+  .monogram-axis {
+    box-shadow: 0 0 24px color-mix(in oklab, var(--color-saffron) 45%, transparent);
+  }
+</style>

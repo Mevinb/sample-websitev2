@@ -1,0 +1,40 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Button from '@/components/Button.astro';
+import ServicesAccordion from '@/components/consulting/ServicesAccordion.astro';
+import NarrativeBand from '@/components/consulting/NarrativeBand.astro';
+import ConsultEnquiry from '@/components/consulting/ConsultEnquiry.astro';
+import { company, consulting } from '@/data/site';
+
+const pageUrl = new URL('/consulting', Astro.site).href;
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Corporate & MSME Advisory Services',
+    url: pageUrl,
+    itemListElement: consulting.services.map((s, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'Service',
+        name: s.title,
+        description: s.text,
+        url: `${pageUrl}#${s.id}`,
+        provider: { '@type': 'ProfessionalService', name: company.name, url: `https://${company.domain}` },
+        areaServed: ['Kerala', 'India'],
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout title="Corporate & MSME Consulting" description={consulting.hero.lead} jsonLd={jsonLd}>
+  <PageHero eyebrow={consulting.hero.eyebrow} title={consulting.hero.title} lead={consulting.hero.lead}>
+    <Button slot="actions" href="#enquiry" icon="arrow-down-right">Discuss Your Project</Button>
+  </PageHero>
+  <ServicesAccordion />
+  <NarrativeBand />
+  <ConsultEnquiry />
+</BaseLayout>

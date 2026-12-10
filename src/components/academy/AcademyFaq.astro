@@ -1,0 +1,38 @@
+---
+// FAQ — exclusive accordion (Disclosure group="faq"), sticky heading column on desktop.
+// The matching FAQPage JSON-LD is built in pages/academy.astro.
+import Disclosure from '@/components/Disclosure.astro';
+import { academy, company } from '@/data/site';
+---
+
+<section class="relative border-y hairline bg-paper text-ink" aria-labelledby="faq-title">
+  <div class="container-x section-y">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
+      <div class="lg:col-span-4">
+        <div class="lg:sticky lg:top-32">
+          <h2 id="faq-title" class="t-h2 max-w-[10ch]" data-split>Frequently Asked Questions</h2>
+          <p class="mt-6 max-w-[34ch] text-slate" data-reveal>
+            Questions not covered here? Write to{' '}
+            <a
+              href={`mailto:${company.email.academy}`}
+              class="font-medium text-ink underline decoration-saffron decoration-2 underline-offset-4 transition-colors hover:text-saffron-ink"
+              >{company.email.academy}</a
+            >.
+          </p>
+        </div>
+      </div>
+      <div class="border-t hairline lg:col-span-8">
+        {
+          academy.faq.map((item, i) => (
+            <Disclosure id={`faq-${i + 1}`} group="faq" open={i === 0}>
+              <Fragment slot="summary">
+                <h3 class="font-display text-[clamp(1.2rem,1.7vw,1.55rem)] leading-[1.2] font-bold tracking-[-0.015em]">{item.q}</h3>
+              </Fragment>
+              <p class="max-w-[62ch] text-[1.02rem] leading-relaxed text-slate">{item.a}</p>
+            </Disclosure>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,297 @@
+---
+// Image carousel (client request). Native horizontal scroll-snap track (touch/trackpad friendly,
+// data-lenis-prevent so Lenis leaves horizontal wheel alone) enhanced with prev/next buttons,
+// arrow-key support, a live "01 / 05" counter and a progress line. Works as a plain scroller without JS.
+import Icon from '@/components/Icon.astro';
+import Photo from '@/components/Photo.astro';
+
+const slides = [
+  {
+    name: 'academy-1',
+    caption: 'Live, interactive sessions',
+    alt: 'A presenter walking a small group through ideas on a whiteboard of sticky notes',
+  },
+  {
+    name: 'academy-2',
+    caption: 'Systems you can implement immediately',
+    alt: 'A participant taking notes with a pen during a presentation',
+  },
+  {
+    name: 'academy-3',
+    caption: 'Frameworks applied to your own venture',
+    alt: 'A group working through plans on paper around a shared table',
+  },
+  {
+    name: 'academy-4',
+    caption: 'Practical templates and checklists',
+    alt: 'Notebooks, laptops and worksheets spread across a working table',
+  },
+  {
+    name: 'academy-5',
+    caption: 'Dedicated Q&A, every session',
+    alt: 'Two people in a focused one-to-one conversation at a small table',
+  },
+];
+const total = slides.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section
+  class="relative isolate overflow-hidden bg-ink text-mist"
+  aria-labelledby="gallery-title"
+  aria-roledescription="carousel"
+  data-carousel
+>
+  <div
+    class="pointer-events-none absolute -top-40 left-1/3 -z-10 h-[28rem] w-[40rem] rounded-full bg-saffron/[0.07] blur-[140px]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="section-y">
+    <div class="container-x flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+      <div>
+        <h2 id="gallery-title" class="t-h2" data-split>Inside the Academy</h2>
+        <p class="t-lead mt-6 text-fog" data-reveal>
+          Every session is conducted live, with room to apply each framework to your own business idea or venture.
+        </p>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-5" data-reveal>
+        <p class="font-mono text-[0.8125rem] tracking-[0.12em] text-fog tabular-nums" aria-live="polite" aria-atomic="true">
+          <span class="sr-only">Slide </span><span class="text-mist" data-carousel-current>01</span><span aria-hidden="true"
+            >&nbsp;/&nbsp;</span
+          ><span class="sr-only"> of </span>{pad(total)}
+        </p>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="carousel-btn"
+            aria-label="Previous slide"
+            aria-controls="academy-carousel-track"
+            aria-disabled="true"
+            data-carousel-prev
+          >
+            <Icon name="chevron-left" size={20} />
+          </button>
+          <button
+            type="button"
+            class="carousel-btn"
+            aria-label="Next slide"
+            aria-controls="academy-carousel-track"
+            data-carousel-next
+          >
+            <Icon name="chevron-right" size={20} />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="academy-carousel-track"
+      class="carousel-track mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:mt-16 md:gap-6"
+      role="group"
+      aria-label="Academy photos, use the arrow keys to move between slides"
+      tabindex="0"
+      data-lenis-prevent
+      data-carousel-track
+    >
+      {
+        slides.map((s, i) => (
+          <figure
+            class="carousel-slide w-[84%] shrink-0 snap-start sm:w-[68%] lg:w-[min(56%,52rem)]"
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${total}`}
+            data-carousel-slide
+          >
+            <div class="group relative aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-ink-3 ring-1 ring-white/10 lg:aspect-[16/10]">
+              <Photo
+                name={s.name}
+                alt={s.alt}
+                class="block h-full w-full transition-transform duration-[1200ms] ease-[var(--ease-out-expo)] group-hover:scale-105"
+                sizes="(min-width: 1024px) 56vw, (min-width: 640px) 68vw, 84vw"
+              />
+            </div>
+            <figcaption class="mt-5 flex items-baseline gap-4 pr-4">
+              <span class="font-mono text-[0.75rem] tracking-[0.14em] text-saffron">{pad(i + 1)}</span>
+              <span class="text-[1rem] text-mist/90">{s.caption}</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+    <div class="container-x mt-10 flex items-center gap-5">
+      <div class="relative h-px flex-1 bg-white/12" aria-hidden="true">
+        <div
+          class="absolute inset-0 origin-left bg-saffron transition-transform duration-700 ease-[var(--ease-out-expo)]"
+          style={`transform: scaleX(${1 / total})`}
+          data-carousel-progress
+        >
+        </div>
+      </div>
+      <p class="hidden items-center gap-2 font-mono text-[0.6875rem] tracking-[0.16em] text-fog uppercase sm:flex" aria-hidden="true">
+        <Icon name="arrows-horizontal" size={14} /> Swipe or use the arrows
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .carousel-track {
+    --bleed: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+    position: relative;
+    padding-inline: var(--bleed);
+    scroll-padding-inline: var(--bleed);
+    scrollbar-width: none;
+  }
+  /* Beat the global `.lenis [data-lenis-prevent] { overscroll-behavior: contain }` on the y axis so a
+     vertical wheel over the track still scrolls the page; keep x contained (no history swipe). */
+  [data-carousel] .carousel-track {
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: auto;
+  }
+  .carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+  .carousel-track:focus-visible {
+    outline-offset: -4px;
+    border-radius: 1.75rem;
+  }
+  .carousel-btn {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 999px;
+    color: var(--color-mist);
+    box-shadow: inset 0 0 0 1px rgb(238 240 236 / 0.18);
+    transition:
+      background-color 400ms var(--ease-out-expo),
+      color 400ms var(--ease-out-expo),
+      box-shadow 400ms var(--ease-out-expo),
+      opacity 400ms var(--ease-out-expo),
+      transform 500ms var(--ease-spring);
+  }
+  .carousel-btn:hover:not([aria-disabled='true']) {
+    background: var(--color-saffron);
+    color: var(--color-ink);
+    box-shadow: none;
+  }
+  .carousel-btn:active:not([aria-disabled='true']) {
+    transform: scale(0.94);
+  }
+  .carousel-btn[aria-disabled='true'] {
+    opacity: 0.32;
+    cursor: not-allowed;
+  }
+</style>
+
+<script>
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-carousel-track]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    const current = root.querySelector<HTMLElement>('[data-carousel-current]');
+    const progress = root.querySelector<HTMLElement>('[data-carousel-progress]');
+    if (!track || !prev || !next) return;
+    const slides = Array.from(track.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
+    const total = slides.length;
+    const EPS = 4;
+
+    const pos = (i: number) => slides[i].offsetLeft - slides[0].offsetLeft;
+    const max = () => track.scrollWidth - track.clientWidth;
+    const atStart = () => track.scrollLeft <= EPS;
+    const atEnd = () => track.scrollLeft >= max() - EPS;
+
+    const activeIndex = () => {
+      if (atEnd()) return total - 1;
+      const x = track.scrollLeft;
+      let best = 0;
+      let dist = Infinity;
+      slides.forEach((_, i) => {
+        const d = Math.abs(pos(i) - x);
+        if (d < dist) {
+          dist = d;
+          best = i;
+        }
+      });
+      return best;
+    };
+
+    const goTo = (i: number) => {
+      const idx = Math.max(0, Math.min(total - 1, i));
+      track.scrollTo({ left: Math.min(pos(idx), max()), behavior: reduce.matches ? 'auto' : 'smooth' });
+    };
+    const goNext = () => {
+      if (atEnd()) return;
+      const x = track.scrollLeft;
+      const i = slides.findIndex((_, k) => pos(k) > x + EPS);
+      goTo(i === -1 ? total - 1 : i);
+    };
+    const goPrev = () => {
+      if (atStart()) return;
+      const x = Math.min(track.scrollLeft, max());
+      let i = 0;
+      slides.forEach((_, k) => {
+        if (pos(k) < x - EPS) i = k;
+      });
+      goTo(i);
+    };
+
+    let last = -1;
+    const update = () => {
+      const idx = activeIndex();
+      prev.setAttribute('aria-disabled', String(atStart()));
+      next.setAttribute('aria-disabled', String(atEnd()));
+      if (idx === last) return;
+      last = idx;
+      if (current) current.textContent = pad(idx + 1);
+      if (progress) progress.style.transform = `scaleX(${(idx + 1) / total})`;
+    };
+
+    let raf = 0;
+    track.addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    new ResizeObserver(update).observe(track);
+
+    prev.addEventListener('click', goPrev);
+    next.addEventListener('click', goNext);
+    track.addEventListener('keydown', (e) => {
+      const keys: Record<string, () => void> = {
+        ArrowRight: goNext,
+        ArrowLeft: goPrev,
+        Home: () => goTo(0),
+        End: () => goTo(total - 1),
+      };
+      const fn = keys[e.key];
+      if (!fn) return;
+      e.preventDefault();
+      fn();
+    });
+
+    // Off-screen slides sit outside the track's scrollport, so native lazy-loading would only fetch them
+    // once swiped into view. Promote them to eager as the carousel approaches the viewport.
+    const warm = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        track.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => (img.loading = 'eager'));
+        warm.disconnect();
+      },
+      { rootMargin: '600px 0px' },
+    );
+    warm.observe(root);
+
+    update();
+  });
+</script>

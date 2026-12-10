@@ -1,0 +1,43 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import AboutStory from '@/components/about/AboutStory.astro';
+import VisionMission from '@/components/about/VisionMission.astro';
+import FounderProfile from '@/components/about/FounderProfile.astro';
+import CoreValues from '@/components/about/CoreValues.astro';
+import OfficeLocation from '@/components/about/OfficeLocation.astro';
+import { about, company, home } from '@/data/site';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: `About ${company.name}`,
+    description: about.hero.lead,
+    url: `https://${company.domain}/about`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: about.founder.name,
+    jobTitle: about.founder.role,
+    worksFor: { '@type': 'Organization', name: company.name },
+  },
+];
+---
+
+<BaseLayout title="About Us" description={about.hero.lead} jsonLd={jsonLd}>
+  <PageHero eyebrow={about.hero.eyebrow} title={about.hero.title} lead={about.hero.lead} />
+  <AboutStory />
+  <VisionMission />
+  <FounderProfile />
+  <CoreValues />
+  <OfficeLocation />
+  <CtaBanner
+    title={home.closing.title}
+    text={home.closing.text}
+    primary={home.closing.primary}
+    secondary={home.closing.secondary}
+  />
+</BaseLayout>

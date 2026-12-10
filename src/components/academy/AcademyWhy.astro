@@ -1,0 +1,63 @@
+---
+// "Why This Programme Exists" — dark editorial band. The paragraph scrubs word-by-word on scroll
+// (data-scrub-words); below it, the trial-and-error costs named in the copy are set against the
+// programme's answer.
+import Icon from '@/components/Icon.astro';
+import { academy } from '@/data/site';
+
+const { why } = academy;
+// Fragments lifted verbatim from academy.why.text.
+const costs = ['Choosing the wrong market', 'Mismanaging cash flow', 'Facing compliance delays', 'Struggling to retain staff'];
+---
+
+<section class="relative isolate overflow-hidden bg-ink text-mist" aria-labelledby="why-title">
+  <div
+    class="pointer-events-none absolute -bottom-56 -left-40 -z-10 h-[34rem] w-[34rem] rounded-full bg-saffron/10 blur-[130px]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-x section-y">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
+      <div class="lg:col-span-4">
+        <h2 id="why-title" class="t-h2 max-w-[12ch]" data-split>{why.title}</h2>
+      </div>
+      <div class="lg:col-span-8">
+        <p
+          class="font-display text-[clamp(1.45rem,2.35vw,2.35rem)] leading-[1.22] font-medium tracking-[-0.015em] text-mist"
+          data-scrub-words
+        >
+          {why.text}
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-20 md:mt-28">
+      <div class="axis-line text-mist" data-axis></div>
+      <div class="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
+        <div class="lg:col-span-7">
+          <p class="font-mono text-[0.6875rem] tracking-[0.16em] text-fog uppercase">Learning by trial and error</p>
+          <ul class="mt-6 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2" data-reveal-group="80">
+            {
+              costs.map((c) => (
+                <li class="flex items-center gap-4 text-fog" data-reveal>
+                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full ring-1 ring-white/12">
+                    <Icon name="x" size={16} />
+                  </span>
+                  <span class="text-[0.98rem]">{c}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="lg:col-span-5 lg:border-l lg:border-white/10 lg:pl-10" data-reveal>
+          <p class="font-mono text-[0.6875rem] tracking-[0.16em] text-fog uppercase">The Academy</p>
+          <p class="mt-6 font-display text-[clamp(2rem,3vw,2.75rem)] leading-[1] font-extrabold tracking-[-0.03em] text-saffron">
+            30 focused, practical sessions
+          </p>
+          <p class="mt-4 max-w-[34ch] text-[1.02rem] text-mist/85">Structured systems you can implement immediately.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

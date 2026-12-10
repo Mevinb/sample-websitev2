@@ -1,0 +1,21 @@
+---
+// Proposed identity mark (pending client logo): an apex ("prime") crossed by an extended axis.
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 32, class: cls } = Astro.props;
+---
+
+<svg
+  class={cls}
+  width={size}
+  height={size}
+  viewBox="0 0 48 48"
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="M9 42 24 7l15 35" stroke="currentColor" stroke-width="5.5" stroke-linejoin="miter" stroke-linecap="butt"></path>
+  <path d="M2 29.5h44" stroke="#FF6B1A" stroke-width="3.25" stroke-linecap="round"></path>
+</svg>

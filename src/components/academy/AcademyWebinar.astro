@@ -1,0 +1,75 @@
+---
+// Free Introductory Webinar — ink "ticket" card on the mist page: details on the left, a dashed
+// tear-line, and a stub with the oversized "Free" price + registration CTA (preselects the form).
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import { academy } from '@/data/site';
+
+const { webinar } = academy;
+---
+
+<section id="webinar" class="relative bg-mist text-ink" aria-labelledby="webinar-title">
+  <div class="container-x section-y">
+    <div class="bezel" data-reveal>
+      <div
+        class="bezel-core relative isolate overflow-hidden bg-ink text-mist shadow-[inset_0_1px_0_rgb(238_240_236/0.08),0_50px_90px_-50px_rgb(10_12_11/0.7)]"
+      >
+        <div class="grid-backdrop pointer-events-none absolute inset-0 -z-10 text-mist opacity-60" aria-hidden="true"></div>
+        <div
+          class="pointer-events-none absolute -top-48 -right-24 -z-10 h-[32rem] w-[32rem] rounded-full bg-saffron/20 blur-[120px]"
+          aria-hidden="true"
+        >
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <div class="p-7 sm:p-10 lg:col-span-7 lg:p-14 xl:p-16">
+            <div class="flex items-center gap-3">
+              <span class="grid h-11 w-11 place-items-center rounded-full bg-saffron text-ink">
+                <Icon name="presentation" size={20} />
+              </span>
+              <span class="font-mono text-[0.6875rem] tracking-[0.16em] text-fog uppercase">Live introductory session</span>
+            </div>
+
+            <h2 id="webinar-title" class="t-h2 mt-8 max-w-[14ch]" data-split>{webinar.title}</h2>
+            <p class="t-lead mt-6 text-fog">{webinar.text}</p>
+
+            <ul class="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <li class="flex items-start gap-4 rounded-[1.25rem] bg-white/[0.04] p-5 ring-1 ring-white/10">
+                <Icon name="calendar-event" size={22} class="mt-0.5 shrink-0 text-saffron" />
+                <div>
+                  <p class="font-mono text-[0.6875rem] tracking-[0.16em] text-fog uppercase">Date</p>
+                  <p class="mt-1.5 text-[0.98rem] text-mist">{webinar.date}</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-4 rounded-[1.25rem] bg-white/[0.04] p-5 ring-1 ring-white/10">
+                <Icon name="broadcast" size={22} class="mt-0.5 shrink-0 text-saffron" />
+                <div>
+                  <p class="font-mono text-[0.6875rem] tracking-[0.16em] text-fog uppercase">Format</p>
+                  <p class="mt-1.5 text-[0.98rem] text-mist">{webinar.format}</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div
+            class="relative flex flex-col justify-between gap-12 border-t border-dashed border-white/15 p-7 sm:p-10 lg:col-span-5 lg:border-t-0 lg:border-l lg:p-14 xl:p-16"
+          >
+            <div>
+              <p class="font-mono text-[0.6875rem] tracking-[0.16em] text-fog uppercase">Admission</p>
+              <p
+                class="mt-4 font-display text-[clamp(5.5rem,12vw,11rem)] leading-[0.82] font-extrabold tracking-[-0.055em] text-saffron"
+              >
+                {webinar.price}
+              </p>
+            </div>
+            <div>
+              <Button href="#register" variant="primary" data-form-type="webinar" class="max-w-full whitespace-normal text-left">
+                {webinar.cta.label}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

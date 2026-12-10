@@ -1,0 +1,90 @@
+---
+import { Font } from 'astro:assets';
+import '@/styles/global.css';
+import Nav from '@/components/Nav.astro';
+import Footer from '@/components/Footer.astro';
+import { company } from '@/data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Client-review build: keep out of search until launch is approved. */
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+  ogImage?: string;
+}
+
+const { title, description, noindex = true, jsonLd = [], ogImage = '/og.png' } = Astro.props;
+const pageTitle = title === company.name ? `${company.name} — ${company.tagline}` : `${title} — ${company.name}`;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site);
+
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: company.name,
+  slogan: company.tagline,
+  url: `https://${company.domain}`,
+  email: company.email.consulting,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Edappally, Kochi',
+    addressRegion: 'Kerala',
+    addressCountry: 'IN',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: company.coordinates.lat, longitude: company.coordinates.lng },
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    opens: '10:00',
+    closes: '19:30',
+  },
+  areaServed: ['Kerala', 'India'],
+};
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#0A0C0B" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <slot name="head" />
+    <Font cssVariable="--font-cabinet" preload={[{ weight: 800 }]} />
+    <Font cssVariable="--font-geist" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-geist-mono" />
+    <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
+    {jsonLd.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
+  </head>
+  <body class="bg-mist text-graphite">
+    <a
+      href="#main"
+      class="fixed top-3 left-3 z-[70] -translate-y-24 rounded-full bg-saffron px-5 py-3 font-medium text-ink transition-transform focus:translate-y-0"
+      >Skip to content</a
+    >
+    <Nav />
+    <main id="main" class="relative w-full max-w-full overflow-x-clip">
+      <slot />
+    </main>
+    <Footer />
+    <div class="grain" aria-hidden="true"></div>
+    <script>
+      import { initMotion } from '@/scripts/motion';
+      initMotion();
+    </script>
+  </body>
+</html>

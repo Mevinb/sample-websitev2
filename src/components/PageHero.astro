@@ -1,0 +1,51 @@
+---
+import { company } from '@/data/site';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  /** Visual variant: light (default) or dark ink band. */
+  tone?: 'light' | 'dark';
+}
+
+const { eyebrow, title, lead, tone = 'light' } = Astro.props;
+const dark = tone === 'dark';
+---
+
+<section
+  class:list={[
+    'relative isolate overflow-hidden pt-36 pb-16 md:pt-48 md:pb-24',
+    dark ? 'bg-ink text-mist' : 'bg-mist text-ink',
+  ]}
+>
+  <div class:list={['grid-backdrop pointer-events-none absolute inset-0 -z-10', dark ? 'text-mist' : 'text-ink']} aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute -top-40 right-[-10%] -z-10 h-[38rem] w-[38rem] rounded-full bg-saffron/15 blur-[120px]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-x">
+    <p class:list={['eyebrow', dark ? 'text-mist' : 'text-ink']} data-reveal>{eyebrow}</p>
+    <h1 class="t-display mt-8 max-w-6xl" data-split>{title}</h1>
+    {
+      lead && (
+        <p class:list={['t-lead mt-8', dark ? 'text-fog' : 'text-slate']} data-reveal style="--reveal-delay:150ms">
+          {lead}
+        </p>
+      )
+    }
+    <div class="mt-10 empty:hidden" data-reveal style="--reveal-delay:250ms">
+      <slot name="actions" />
+    </div>
+
+    <div class="mt-16 md:mt-24">
+      <div class:list={['axis-line', dark ? 'text-mist' : 'text-ink']} data-axis></div>
+      <div class:list={['mt-4 flex items-center justify-between font-mono text-[0.6875rem] tracking-[0.14em] uppercase', dark ? 'text-fog' : 'text-slate']}>
+        <span>{company.location}</span>
+        <span class="hidden sm:inline">{company.coordinates.label}</span>
+      </div>
+    </div>
+  </div>
+</section>

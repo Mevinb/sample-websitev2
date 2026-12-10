@@ -1,0 +1,227 @@
+---
+// Sectors We Serve: an inset ink "island" with a large typographic list. On desktop with a fine pointer the
+// hovered row's photo appears in a floating frame that trails the cursor (gsap.quickTo on x/y). On touch,
+// small screens and reduced motion each row shows an inline thumbnail instead. Rows are plain list items.
+import Photo from '@/components/Photo.astro';
+import { home } from '@/data/site';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section
+  id="sectors"
+  class="sectors relative isolate mx-2 overflow-hidden rounded-[2rem] bg-ink text-mist md:mx-4 md:rounded-[3rem]"
+  aria-labelledby="sectors-title"
+  data-sectors
+>
+  <div
+    class="pointer-events-none absolute right-[-12rem] bottom-[-14rem] -z-10 h-[36rem] w-[36rem] rounded-full bg-saffron/10 blur-[150px]"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="grid-backdrop pointer-events-none absolute inset-0 -z-10 text-mist opacity-60" aria-hidden="true"></div>
+
+  <div class="relative z-10 container-x section-y">
+    <h2 id="sectors-title" class="t-h2" data-split>{home.sectors.title}</h2>
+
+    <ul class="sector-list hairline-dark mt-14 border-t md:mt-20" data-sector-list data-reveal-group="80">
+      {
+        home.sectors.items.map((s, i) => (
+          <li class="sector-row hairline-dark relative flex items-center gap-4 border-b py-5 sm:gap-6 md:py-8" data-sector-row data-index={i} data-reveal>
+            <span class="sector-index hidden w-8 shrink-0 font-mono text-[0.75rem] tracking-[0.1em] text-fog tabular-nums sm:block md:w-12" aria-hidden="true">
+              {pad(i + 1)}
+            </span>
+            <span class="sector-title min-w-0 flex-1 font-display text-[clamp(1.35rem,3.45vw,3.6rem)] leading-[1.02] font-extrabold tracking-[-0.03em]">
+              {s.title}
+            </span>
+            <span class="sector-thumb relative h-14 w-[4.5rem] shrink-0 overflow-hidden rounded-xl ring-1 ring-mist/10 sm:h-20 sm:w-28" aria-hidden="true">
+              <Photo name={s.image} alt={s.title} widths={[160, 320]} sizes="112px" class="block h-full w-full min-h-0!" />
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="sector-frame pointer-events-none absolute top-0 left-0 z-0" aria-hidden="true" data-sector-frame>
+    <div class="sector-frame-inner relative h-full w-full overflow-hidden rounded-[1.5rem] bg-ink-3 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.7)] ring-1 ring-mist/15">
+      {
+        home.sectors.items.map((s, i) => (
+          <div class="sector-frame-img absolute inset-0" data-frame-img={i}>
+            <Photo name={s.image} alt={s.title} widths={[480, 800]} sizes="320px" class="block h-full w-full min-h-0!" />
+          </div>
+        ))
+      }
+      <div class="absolute inset-0 bg-ink/30"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sector-frame {
+    display: none;
+    width: 20rem;
+    height: 25rem;
+    will-change: transform;
+  }
+  .sector-frame-img {
+    opacity: 0;
+    transform: scale(1.12);
+    transition:
+      opacity 500ms var(--ease-out-expo),
+      transform 900ms var(--ease-out-expo);
+  }
+  .sector-frame-img.is-active {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Floating mode (enabled by JS on desktop + fine pointer + motion allowed). */
+  .sectors.is-floating .sector-frame {
+    display: block;
+  }
+  .sectors.is-floating .sector-thumb {
+    display: none;
+  }
+  .sectors.is-floating .sector-row {
+    cursor: default;
+  }
+  .sector-title,
+  .sector-index {
+    transition:
+      transform 800ms var(--ease-out-expo),
+      opacity 500ms var(--ease-out-expo),
+      color 400ms var(--ease-out-expo);
+  }
+  .sectors.is-floating .sector-list.has-active .sector-row:not(.is-active) .sector-title {
+    opacity: 0.28;
+  }
+  .sectors.is-floating .sector-row.is-active .sector-title {
+    transform: translate3d(1.5rem, 0, 0);
+  }
+  .sectors.is-floating .sector-row.is-active .sector-index {
+    color: var(--color-saffron);
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger } from '@/scripts/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-sectors]');
+  const list = section?.querySelector<HTMLElement>('[data-sector-list]');
+  const frame = section?.querySelector<HTMLElement>('[data-sector-frame]');
+
+  if (section && list && frame) {
+    const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-sector-row]'));
+    const imgs = Array.from(frame.querySelectorAll<HTMLElement>('[data-frame-img]'));
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+      section.classList.add('is-floating');
+      gsap.set(frame, { xPercent: -50, yPercent: -50, scale: 0.6, opacity: 0, rotation: 0 });
+
+      const xTo = gsap.quickTo(frame, 'x', { duration: 0.7, ease: 'power3' });
+      const yTo = gsap.quickTo(frame, 'y', { duration: 0.7, ease: 'power3' });
+      const rTo = gsap.quickTo(frame, 'rotation', { duration: 0.9, ease: 'power3' });
+
+      let active = -1;
+      let visible = false;
+      let lastX = 0;
+      let lastClientX = -1;
+      let lastClientY = -1;
+
+      const setActive = (index: number) => {
+        if (index === active) return;
+        active = index;
+        rows.forEach((r, i) => r.classList.toggle('is-active', i === index));
+        imgs.forEach((im, i) => im.classList.toggle('is-active', i === index));
+        list.classList.toggle('has-active', index > -1);
+      };
+      const show = () => {
+        if (visible) return;
+        visible = true;
+        gsap.to(frame, { scale: 1, opacity: 1, duration: 0.7, ease: 'expo.out', overwrite: 'auto' });
+      };
+      const hide = () => {
+        if (!visible) return;
+        visible = false;
+        setActive(-1);
+        gsap.to(frame, { scale: 0.6, opacity: 0, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
+      };
+
+      const track = (clientX: number, clientY: number, instant = false) => {
+        const rect = section.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        if (instant) {
+          gsap.set(frame, { x, y });
+        } else {
+          xTo(x);
+          yTo(y);
+        }
+        rTo(gsap.utils.clamp(-7, 7, (x - lastX) * 0.35));
+        lastX = x;
+      };
+
+      const rowAt = (clientX: number, clientY: number) => {
+        const el = document.elementFromPoint(clientX, clientY);
+        const row = el?.closest<HTMLElement>('[data-sector-row]');
+        return row && list.contains(row) ? rows.indexOf(row) : -1;
+      };
+
+      const onEnter = (e: PointerEvent) => {
+        if (e.pointerType !== 'mouse') return;
+        track(e.clientX, e.clientY, !visible);
+      };
+      const onMove = (e: PointerEvent) => {
+        if (e.pointerType !== 'mouse') return;
+        lastClientX = e.clientX;
+        lastClientY = e.clientY;
+        const index = rowAt(e.clientX, e.clientY);
+        if (index < 0) {
+          hide();
+          return;
+        }
+        if (!visible) track(e.clientX, e.clientY, true);
+        setActive(index);
+        show();
+        track(e.clientX, e.clientY);
+      };
+      const onLeave = () => {
+        lastClientX = -1;
+        hide();
+      };
+
+      list.addEventListener('pointerenter', onEnter);
+      list.addEventListener('pointermove', onMove);
+      list.addEventListener('pointerleave', onLeave);
+
+      // Keep the frame under a stationary cursor while the page scrolls (no raw scroll listeners).
+      const st = ScrollTrigger.create({
+        trigger: section,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: () => {
+          if (!visible || lastClientX < 0) return;
+          const index = rowAt(lastClientX, lastClientY);
+          if (index < 0) {
+            hide();
+            return;
+          }
+          setActive(index);
+          track(lastClientX, lastClientY);
+        },
+      });
+
+      return () => {
+        list.removeEventListener('pointerenter', onEnter);
+        list.removeEventListener('pointermove', onMove);
+        list.removeEventListener('pointerleave', onLeave);
+        st.kill();
+        setActive(-1);
+        visible = false;
+        section.classList.remove('is-floating');
+      };
+    });
+  }
+</script>

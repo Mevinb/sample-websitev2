@@ -1,0 +1,28 @@
+---
+import Button from './Button.astro';
+
+interface Props {
+  title: string;
+  text: string;
+  primary: { label: string; href: string };
+  secondary?: { label: string; href: string };
+}
+const { title, text, primary, secondary } = Astro.props;
+---
+
+<section class="relative isolate overflow-hidden bg-ink text-mist">
+  <div class="pointer-events-none absolute inset-x-0 top-1/2 -z-10 h-px bg-gradient-to-r from-transparent via-saffron/70 to-transparent" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[30rem] w-[60rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron/12 blur-[140px]"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="container-x section-y text-center">
+    <h2 class="t-display mx-auto max-w-5xl" data-split>{title}</h2>
+    <p class="t-lead mx-auto mt-8 text-fog" data-reveal>{text}</p>
+    <div class="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row" data-reveal style="--reveal-delay:120ms">
+      <Button href={primary.href} variant="primary">{primary.label}</Button>
+      {secondary && <Button href={secondary.href} variant="ghost" class="text-mist">{secondary.label}</Button>}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,216 @@
+---
+import Logo from './Logo.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { nav, headerCta, company } from '@/data/site';
+
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="site-nav pointer-events-none fixed inset-x-0 top-0 z-40 pt-3 md:pt-4" data-nav>
+  <div class="container-x">
+    <nav
+      aria-label="Primary"
+      class="nav-pill pointer-events-auto mx-auto flex h-[3.75rem] max-w-[1180px] items-center justify-between gap-4 rounded-full bg-ink/85 pr-2 pl-5 text-mist shadow-[0_20px_50px_-25px_rgba(10,12,11,0.6)] ring-1 ring-white/10 backdrop-blur-xl"
+    >
+      <Logo size="sm" class="text-mist" />
+
+      <ul class="hidden items-center gap-1 lg:flex">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={[
+                  'nav-link relative rounded-full px-3.5 py-2 text-[0.9rem] transition-colors duration-300',
+                  isActive(item.href) ? 'text-mist' : 'text-fog hover:text-mist',
+                ]}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+                {isActive(item.href) && (
+                  <span class="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-saffron" />
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="flex items-center gap-2">
+        <Button href={headerCta.href} size="sm" class="hidden sm:inline-flex">{headerCta.label}</Button>
+        <button
+          type="button"
+          class="menu-toggle relative grid h-11 w-11 place-items-center rounded-full bg-white/8 lg:hidden"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          data-menu-toggle
+        >
+          <span class="sr-only">Open menu</span>
+          <span class="menu-bar menu-bar-1" aria-hidden="true"></span>
+          <span class="menu-bar menu-bar-2" aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div
+    id="mobile-menu"
+    class="mobile-menu pointer-events-auto fixed inset-0 -z-10 flex flex-col bg-ink/96 text-mist backdrop-blur-2xl lg:hidden"
+    data-menu
+    hidden
+  >
+    <div class="container-x flex flex-1 flex-col justify-between pt-28 pb-10">
+      <ul class="flex flex-col gap-1">
+        {
+          nav.map((item, i) => (
+            <li class="menu-item overflow-hidden" style={`--i:${i}`}>
+              <a
+                href={item.href}
+                class="flex items-baseline justify-between border-b border-white/8 py-4 font-display text-[2.4rem] leading-none font-extrabold tracking-tight"
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                <span>{item.label}</span>
+                <Icon name="arrow-up-right" size={22} class:list={[isActive(item.href) ? 'text-saffron' : 'text-fog']} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="menu-item mt-10 flex flex-col gap-5" style="--i:6">
+        <Button href={headerCta.href} class="self-start">{headerCta.label}</Button>
+        <div class="font-mono text-xs leading-relaxed tracking-wide text-fog">
+          <p>{company.location}</p>
+          <p>{company.hoursShort}</p>
+          <a href={`mailto:${company.email.consulting}`} class="text-mist underline decoration-white/20 underline-offset-4">{company.email.consulting}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-nav {
+    transition:
+      transform 700ms var(--ease-spring),
+      opacity 500ms var(--ease-out-expo);
+    view-transition-name: site-nav;
+  }
+  .site-nav.is-hidden:not(.menu-open) {
+    transform: translateY(-140%);
+  }
+  :global(html[data-intro-active]) .site-nav:not(.menu-open) {
+    transform: translateY(-140%);
+    opacity: 0;
+  }
+  .menu-bar {
+    position: absolute;
+    left: 50%;
+    width: 1.1rem;
+    height: 1.5px;
+    margin-left: -0.55rem;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      transform 600ms var(--ease-spring),
+      top 600ms var(--ease-spring);
+  }
+  .menu-bar-1 {
+    top: calc(50% - 4px);
+  }
+  .menu-bar-2 {
+    top: calc(50% + 3px);
+  }
+  .menu-open .menu-bar-1 {
+    top: calc(50% - 0.75px);
+    transform: rotate(45deg);
+  }
+  .menu-open .menu-bar-2 {
+    top: calc(50% - 0.75px);
+    transform: rotate(-45deg);
+  }
+  .mobile-menu {
+    opacity: 0;
+    transition: opacity 500ms var(--ease-out-expo);
+  }
+  .menu-open .mobile-menu {
+    opacity: 1;
+  }
+  .menu-item > * {
+    transform: translateY(110%);
+    opacity: 0;
+    transition:
+      transform 800ms var(--ease-out-expo),
+      opacity 600ms var(--ease-out-expo);
+    transition-delay: calc(var(--i) * 60ms + 120ms);
+  }
+  .menu-item.mt-10 {
+    transform: translateY(1.5rem);
+    opacity: 0;
+    transition:
+      transform 800ms var(--ease-out-expo),
+      opacity 600ms var(--ease-out-expo);
+    transition-delay: calc(var(--i) * 60ms + 120ms);
+  }
+  .menu-item.mt-10 > * {
+    transform: none;
+    opacity: 1;
+  }
+  .menu-open .menu-item > *,
+  .menu-open .menu-item.mt-10 {
+    transform: none;
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import { getLenis } from '@/scripts/motion';
+
+  const header = document.querySelector<HTMLElement>('[data-nav]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  if (header && toggle && menu) {
+    const label = toggle.querySelector('.sr-only');
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      if (label) label.textContent = open ? 'Close menu' : 'Open menu';
+      if (open) {
+        menu.hidden = false;
+        requestAnimationFrame(() => header.classList.add('menu-open'));
+        getLenis()?.stop();
+        document.documentElement.style.overflow = 'hidden';
+        menu.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
+      } else {
+        header.classList.remove('menu-open');
+        getLenis()?.start();
+        document.documentElement.style.overflow = '';
+        window.setTimeout(() => {
+          if (!header.classList.contains('menu-open')) menu.hidden = true;
+        }, 500);
+      }
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+    // Hide on scroll down, reveal on scroll up.
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const down = y > lastY && y > 160;
+      header.classList.toggle('is-hidden', down);
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+</script>

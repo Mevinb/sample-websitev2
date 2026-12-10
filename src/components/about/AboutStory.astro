@@ -1,0 +1,144 @@
+---
+// "Our Story" — two asymmetric text-and-image split blocks (7/5, mirrored). On desktop the photo
+// bleeds to the viewport edge and settles from scale 1.12 to 1 as it scrolls into view.
+import Photo from '@/components/Photo.astro';
+import Icon from '@/components/Icon.astro';
+import { about, home } from '@/data/site';
+
+const [storyLead, storyExpertise] = about.story.paragraphs;
+const pillarLinks = home.pillars.items.map((p) => ({ title: p.title, href: p.cta.href }));
+const imgHover =
+  'block h-full w-full transition-transform duration-[1200ms] ease-[var(--ease-out-expo)] group-hover:scale-105';
+---
+
+<section class="story relative" aria-labelledby="story-title">
+  <!-- Block 1: story text (7) + Kochi photo (5) bleeding right -->
+  <div class="container-x">
+    <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-7 lg:pr-10 xl:pr-16">
+        <h2 id="story-title" class="t-display" data-split>{about.story.title}</h2>
+        <p
+          class="mt-10 max-w-[34ch] font-display text-[clamp(1.45rem,2.3vw,2.15rem)] leading-[1.22] font-bold tracking-[-0.015em] text-ink"
+          data-scrub-words
+        >
+          {storyLead}
+        </p>
+        <div class="mt-12 max-w-xl" data-reveal>
+          <div class="axis-line text-ink" data-axis></div>
+          <p class="mt-4 font-mono text-[0.6875rem] tracking-[0.16em] text-slate uppercase">Across Kerala and India</p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <figure class="story-media bleed-right group relative overflow-hidden rounded-[1.75rem] bg-ink-3 lg:rounded-r-none">
+          <div class="h-full w-full will-change-transform" data-scale-in>
+            <Photo
+              name="about-story"
+              alt="Chinese fishing nets silhouetted against the dusk sky on the Kochi waterfront"
+              class={imgHover}
+              imgClass="object-[40%_50%]"
+              sizes="(min-width: 1024px) 45vw, 100vw"
+            />
+          </div>
+          <figcaption
+            class="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-ink/70 px-3.5 py-2 font-mono text-[0.625rem] tracking-[0.16em] text-mist uppercase backdrop-blur-md"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-saffron" aria-hidden="true"></span>
+            Kochi, Kerala
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <!-- Block 2 (mirrored): advisory photo (5) bleeding left + expertise text (7) -->
+  <div class="container-x mt-28 md:mt-40">
+    <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+      <div class="order-2 lg:order-1 lg:col-span-5">
+        <figure class="story-media bleed-left group relative overflow-hidden rounded-[1.75rem] bg-ink-3 lg:rounded-l-none">
+          <div class="h-full w-full will-change-transform" data-scale-in>
+            <Photo
+              name="about-advisory"
+              alt="Two people reviewing handwritten business notes beside their laptops"
+              class={imgHover}
+              imgClass="object-[62%_50%]"
+              sizes="(min-width: 1024px) 45vw, 100vw"
+            />
+          </div>
+        </figure>
+      </div>
+
+      <div class="order-1 lg:order-2 lg:col-span-7 lg:col-start-6 lg:pl-10 xl:pl-20">
+        <h2 class="t-h2" data-split>At the Intersection of Advisory and Education.</h2>
+        <p class="t-lead mt-8 max-w-[52ch] text-slate" data-reveal>{storyExpertise}</p>
+
+        <ul class="mt-12 max-w-xl border-b hairline" data-reveal-group="110">
+          {
+            pillarLinks.map((link) => (
+              <li class="border-t hairline" data-reveal>
+                <a
+                  href={link.href}
+                  class="group/link flex min-h-16 items-center justify-between gap-6 py-5 text-ink"
+                >
+                  <span class="font-display text-[clamp(1.15rem,1.5vw,1.4rem)] font-bold tracking-[-0.01em] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover/link:translate-x-1.5">
+                    {link.title}
+                  </span>
+                  <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_1px_rgb(10_12_11/0.14)] transition-[background-color,color,transform] duration-500 ease-[var(--ease-spring)] group-hover/link:rotate-45 group-hover/link:bg-ink group-hover/link:text-mist">
+                    <Icon name="arrow-up-right" size={18} />
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .story {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    padding-bottom: clamp(6rem, 12vw, 10rem);
+  }
+  .story-media {
+    aspect-ratio: 4 / 3;
+  }
+  @media (min-width: 640px) {
+    .story-media {
+      aspect-ratio: 3 / 2;
+    }
+  }
+  @media (min-width: 1024px) {
+    .story-media {
+      aspect-ratio: auto;
+      height: clamp(30rem, 72vh, 44rem);
+    }
+    /* Distance from the container's content edge to the viewport edge. */
+    .bleed-right {
+      margin-right: calc(-1 * (var(--gutter) + max(0px, (100vw - var(--container)) / 2)));
+    }
+    .bleed-left {
+      margin-left: calc(-1 * (var(--gutter) + max(0px, (100vw - var(--container)) / 2)));
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from '@/scripts/motion';
+
+  const mm = gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    document.querySelectorAll<HTMLElement>('[data-scale-in]').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { scale: 1.12 },
+        {
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'center 55%', scrub: 0.6 },
+        },
+      );
+    });
+  });
+</script>

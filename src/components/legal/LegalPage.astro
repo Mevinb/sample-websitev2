@@ -1,0 +1,79 @@
+---
+// Shared layout for the policy pages. The client has not supplied policy text yet, so this renders a
+// clear draft notice plus the topics the final policy is expected to cover — never actual legal terms.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import LegalHero from './LegalHero.astro';
+import LegalNav from './LegalNav.astro';
+import { company } from '@/data/site';
+
+interface Props {
+  /** Policy name, e.g. "Privacy Policy". */
+  title: string;
+  description: string;
+  /** Generic headings the final policy is expected to cover. */
+  topics: string[];
+}
+
+const { title, description, topics } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <LegalHero eyebrow="Legal" title={title} />
+
+  <section class="container-x pb-28 md:pb-40">
+    <div class="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
+      <aside class="order-2 lg:order-1 lg:col-span-3">
+        <LegalNav />
+      </aside>
+
+      <div class="order-1 max-w-3xl lg:order-2 lg:col-span-8 lg:col-start-5">
+        <div class="bezel" data-reveal role="note">
+          <div class="bezel-core flex flex-col gap-6 p-7 sm:flex-row sm:items-start md:p-9">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-saffron">
+              <Icon name="file-alert" size={22} />
+            </span>
+            <div>
+              <p class="font-mono text-[0.6875rem] font-medium tracking-[0.18em] text-saffron-ink uppercase">Notice</p>
+              <p class="mt-3 font-display text-[clamp(1.25rem,1.8vw,1.6rem)] leading-[1.25] font-bold tracking-[-0.015em] text-ink">
+                Draft placeholder — the final {title} will be supplied and approved by {company.name} before launch.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-16 md:mt-20">
+          <h2 class="t-h3 text-ink" data-reveal>Topics the final policy is expected to cover</h2>
+          <ol class="mt-8 border-b hairline" data-reveal-group="70">
+            {
+              topics.map((topic, i) => (
+                <li class="flex items-baseline gap-5 border-t hairline py-5" data-reveal>
+                  <span class="w-7 shrink-0 font-mono text-[0.75rem] text-slate">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="flex-1 text-[1.05rem] text-ink">{topic}</span>
+                  <span class="hidden shrink-0 font-mono text-[0.625rem] tracking-[0.16em] text-slate uppercase sm:inline">
+                    To be supplied
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <div class="mt-16 rounded-[1.75rem] bg-ink p-7 text-mist md:mt-20 md:p-9" data-reveal>
+          <h2 class="font-display text-xl font-bold">Questions in the meantime</h2>
+          <p class="mt-3 max-w-[56ch] text-[0.975rem] leading-relaxed text-fog">
+            For any question about this policy, write to our team. We respond during office hours
+            ({company.hoursShort}).
+          </p>
+          <a
+            href={`mailto:${company.email.consulting}`}
+            class="group mt-6 inline-flex min-h-11 items-center gap-3 text-[1.05rem] text-mist underline decoration-white/25 underline-offset-[6px] transition-colors hover:decoration-saffron"
+          >
+            <Icon name="mail" size={19} class="text-saffron" />
+            {company.email.consulting}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

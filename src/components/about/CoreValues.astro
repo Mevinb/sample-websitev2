@@ -1,0 +1,38 @@
+---
+// Core Values — editorial list: large display titles, hairline dividers, short supporting text.
+import { about } from '@/data/site';
+---
+
+<section class="relative border-y hairline bg-paper" aria-labelledby="values-title">
+  <div class="container-x section-y">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-4">
+        <div class="lg:sticky lg:top-28">
+          <p class="eyebrow text-ink" data-reveal>What we stand for</p>
+          <h2 id="values-title" class="t-h2 mt-7" data-split>Core Values</h2>
+        </div>
+      </div>
+
+      <ul class="border-b hairline lg:col-span-8" data-reveal-group="120">
+        {
+          about.values.map((value) => (
+            <li class="value-row group border-t hairline" data-reveal>
+              <div class="grid grid-cols-1 gap-4 py-10 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-end md:gap-10 md:py-14">
+                <h3 class="flex items-start gap-4 font-display text-[clamp(2rem,4vw,3.6rem)] leading-[0.98] font-extrabold tracking-[-0.03em] text-ink">
+                  <span
+                    class="mt-[0.42em] h-2 w-2 shrink-0 rounded-full bg-saffron transition-transform duration-700 ease-[var(--ease-spring)] group-hover:scale-150"
+                    aria-hidden="true"
+                  />
+                  <span class="transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:translate-x-2">
+                    {value.title}
+                  </span>
+                </h3>
+                <p class="max-w-[32ch] pl-6 text-[1.05rem] leading-relaxed text-slate md:pb-1 md:pl-0">{value.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

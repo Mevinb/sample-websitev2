@@ -1,0 +1,24 @@
+---
+// Compact light hero for legal / utility pages.
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+}
+const { eyebrow, title, lead } = Astro.props;
+---
+
+<section class="relative isolate overflow-hidden bg-mist pt-36 pb-12 text-ink md:pt-44 md:pb-16">
+  <div class="grid-backdrop pointer-events-none absolute inset-0 -z-10 text-ink" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute -top-48 right-[-12%] -z-10 h-[30rem] w-[30rem] rounded-full bg-saffron/12 blur-[120px]"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="container-x">
+    <p class="eyebrow text-ink" data-reveal>{eyebrow}</p>
+    <h1 class="t-h2 mt-7 max-w-4xl" data-split>{title}</h1>
+    {lead && <p class="t-lead mt-6 text-slate" data-reveal style="--reveal-delay:120ms">{lead}</p>}
+    <div class="axis-line mt-12 text-ink md:mt-16" data-axis aria-hidden="true"></div>
+  </div>
+</section>

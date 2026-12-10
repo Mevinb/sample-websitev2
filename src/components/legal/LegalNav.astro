@@ -1,0 +1,50 @@
+---
+// Side navigation between the legal / utility pages (footer links + image credits).
+import Icon from '@/components/Icon.astro';
+import { footer } from '@/data/site';
+
+const links = [...footer.legal, { label: 'Image credits', href: '/credits' }];
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '');
+---
+
+<nav aria-label="Legal" class="lg:sticky lg:top-28">
+  <p class="font-mono text-[0.6875rem] font-medium tracking-[0.18em] text-slate uppercase">Legal &amp; credits</p>
+  <ul class="mt-5 border-b hairline">
+    {
+      links.map((l) => {
+        const active = path === l.href;
+        return (
+          <li class="border-t hairline">
+            <a
+              href={l.href}
+              class:list={[
+                'group flex min-h-12 items-center justify-between gap-4 py-3 text-[0.95rem] transition-colors duration-300',
+                active ? 'text-ink' : 'text-slate hover:text-ink',
+              ]}
+              aria-current={active ? 'page' : undefined}
+            >
+              <span class="inline-flex items-center gap-3">
+                <span
+                  class:list={[
+                    'h-1.5 w-1.5 rounded-full transition-colors duration-300',
+                    active ? 'bg-saffron' : 'bg-ink/15 group-hover:bg-ink/40',
+                  ]}
+                  aria-hidden="true"
+                />
+                {l.label}
+              </span>
+              <Icon
+                name="arrow-right"
+                size={16}
+                class:list={[
+                  'transition-[transform,opacity] duration-500 ease-[var(--ease-spring)]',
+                  active ? 'opacity-100' : 'opacity-0 group-hover:translate-x-0.5 group-hover:opacity-60',
+                ]}
+              />
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

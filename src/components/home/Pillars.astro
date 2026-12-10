@@ -1,0 +1,163 @@
+---
+// Two Pillars: a mist sheet that rises over the ink authority band. Desktop = horizontal split where the
+// hovered/focused pillar widens and reveals its photo + full text; mobile = stacked panels, all visible.
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import Photo from '@/components/Photo.astro';
+import { home } from '@/data/site';
+
+type PillarId = (typeof home.pillars.items)[number]['id'];
+const meta: Record<PillarId, { icon: string; image: string; label: string; alt: string }> = {
+  consulting: {
+    icon: 'briefcase-2',
+    image: 'pillar-consulting',
+    label: 'Consulting',
+    alt: 'Working through project figures with a pen and calculator',
+  },
+  academy: {
+    icon: 'school',
+    image: 'pillar-academy',
+    label: 'Business Academy',
+    alt: 'Participants seated in a lecture hall during a session',
+  },
+};
+---
+
+<section
+  id="pillars"
+  class="pillars relative z-10 -mt-24 rounded-t-[2.5rem] bg-mist text-ink md:-mt-36 md:rounded-t-[4rem]"
+  aria-labelledby="pillars-title"
+  data-pillars
+>
+  <div class="container-x section-y">
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <h2 id="pillars-title" class="t-h2 max-w-[17ch] lg:col-span-7" data-split>{home.pillars.title}</h2>
+      <p class="t-lead text-slate lg:col-span-5 lg:pb-1" data-reveal>{home.pillars.lead}</p>
+    </div>
+
+    <div class="pillar-split mt-14 flex flex-col gap-4 md:mt-24 lg:flex-row" data-pillar-split data-reveal>
+      {
+        home.pillars.items.map((item, i) => {
+          const m = meta[item.id];
+          return (
+            <article
+              class:list={['pillar group relative isolate flex flex-col overflow-hidden rounded-[2rem] bg-ink text-mist', i === 0 && 'is-active']}
+              aria-labelledby={`pillar-${item.id}-title`}
+              data-pillar
+            >
+              <div class="pillar-media relative m-2 aspect-[4/3] overflow-hidden rounded-[1.6rem] sm:aspect-[16/9] lg:absolute lg:inset-0 lg:m-0 lg:aspect-auto lg:rounded-none">
+                <div class="pillar-photo h-full w-full">
+                  <Photo name={m.image} alt={m.alt} sizes="(min-width: 1024px) 64vw, 100vw" class="h-full w-full" />
+                </div>
+              </div>
+              <div class="pillar-scrim pointer-events-none absolute inset-0 hidden bg-ink/55 lg:block" aria-hidden="true" />
+              <span class="pillar-rule pointer-events-none absolute inset-x-0 top-0 hidden h-[3px] bg-saffron lg:block" aria-hidden="true" />
+
+              <div class="pillar-body relative flex flex-1 flex-col gap-8 px-6 pt-6 pb-8 sm:px-10 sm:pb-10 lg:justify-between lg:p-10 xl:p-12">
+                <p class="flex items-center gap-3 font-mono text-[0.6875rem] tracking-[0.18em] text-fog uppercase">
+                  <span class="grid h-11 w-11 place-items-center rounded-full bg-mist/8 text-saffron ring-1 ring-mist/12">
+                    <Icon name={m.icon} size={20} />
+                  </span>
+                  {m.label}
+                </p>
+
+                <div>
+                  <h3
+                    id={`pillar-${item.id}-title`}
+                    class="max-w-[14ch] font-display text-[clamp(2rem,2.9vw,3rem)] leading-[0.98] font-extrabold tracking-[-0.03em]"
+                  >
+                    {item.title}
+                  </h3>
+                  <div class="pillar-reveal">
+                    <p class="mt-6 max-w-[60ch] text-[1rem] leading-relaxed text-mist/80 lg:w-[29rem] lg:max-w-none xl:w-[31rem]">{item.text}</p>
+                    <div class="mt-8">
+                      <Button href={item.cta.href} variant="primary" class="max-w-full whitespace-normal sm:whitespace-nowrap">
+                        {item.cta.label}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  @media (min-width: 1024px) {
+    .pillar-split {
+      height: clamp(36rem, 80vh, 50rem);
+    }
+    .pillar {
+      flex: 1 1 0%;
+      min-width: 0;
+      transition: flex-grow 1100ms var(--ease-out-expo);
+    }
+    /* Photo keeps a fixed width so object-fit never recomputes while the panel resizes. */
+    .pillar-photo {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: max(100%, 58rem);
+      transform: translate3d(-50%, 0, 0) scale(1.04);
+      opacity: 0.55;
+      transition:
+        transform 1500ms var(--ease-out-expo),
+        opacity 900ms var(--ease-out-expo);
+    }
+    .pillar-rule {
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 1100ms var(--ease-out-expo);
+    }
+
+    /* Enhanced (JS) state: one pillar is always the open one. */
+    :global(html.js) .pillar.is-active {
+      flex-grow: 1.75;
+    }
+    :global(html.js) .pillar:not(.is-active) .pillar-photo {
+      transform: translate3d(-50%, 0, 0) scale(1.12);
+      opacity: 0.22;
+    }
+    :global(html.js) .pillar.is-active .pillar-photo {
+      transform: translate3d(-50%, 0, 0) scale(1);
+      opacity: 0.85;
+    }
+    :global(html.js) .pillar.is-active .pillar-rule {
+      transform: scaleX(1);
+    }
+    :global(html.js) .pillar-reveal {
+      opacity: 0;
+      transform: translate3d(0, 1.5rem, 0);
+      transition:
+        opacity 450ms var(--ease-out-expo),
+        transform 700ms var(--ease-out-expo);
+    }
+    :global(html.js) .pillar.is-active .pillar-reveal,
+    :global(html.js) .pillar:focus-within .pillar-reveal {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 800ms var(--ease-out-expo) 260ms,
+        transform 1000ms var(--ease-out-expo) 260ms;
+    }
+  }
+</style>
+
+<script>
+  // Sticky activation: the last hovered (mouse) or focused pillar stays open.
+  document.querySelectorAll<HTMLElement>('[data-pillar-split]').forEach((split) => {
+    const pillars = Array.from(split.querySelectorAll<HTMLElement>('[data-pillar]'));
+    const activate = (target: HTMLElement) => pillars.forEach((p) => p.classList.toggle('is-active', p === target));
+    pillars.forEach((p) => {
+      p.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') activate(p);
+      });
+      p.addEventListener('focusin', () => activate(p));
+    });
+  });
+</script>

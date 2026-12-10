@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CinematicIntro from '@/components/intro/CinematicIntro.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Authority from '@/components/home/Authority.astro';
+import Pillars from '@/components/home/Pillars.astro';
+import ServicesIndex from '@/components/home/ServicesIndex.astro';
+import WhyChoose from '@/components/home/WhyChoose.astro';
+import Sectors from '@/components/home/Sectors.astro';
+import Process from '@/components/home/Process.astro';
+import { company, home } from '@/data/site';
+---
+
+<BaseLayout title={company.name} description={home.hero.lead}>
+  <CinematicIntro />
+  <Authority />
+  <Pillars />
+  <ServicesIndex />
+  <WhyChoose />
+  <Sectors />
+  <Process />
+  <CtaBanner
+    title={home.closing.title}
+    text={home.closing.text}
+    primary={home.closing.primary}
+    secondary={home.closing.secondary}
+  />
+</BaseLayout>

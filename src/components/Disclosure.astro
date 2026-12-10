@@ -1,0 +1,29 @@
+---
+// Accessible accordion item built on <details>/<summary> (works without JS);
+// motion.ts enhances it with height animation and optional exclusive groups (data-group).
+interface Props {
+  id?: string;
+  group?: string;
+  open?: boolean;
+  class?: string;
+  summaryClass?: string;
+  tone?: 'light' | 'dark';
+}
+const { id, group, open = false, class: cls, summaryClass, tone = 'light' } = Astro.props;
+---
+
+<details
+  id={id}
+  class:list={['disclosure group/disclosure border-b', tone === 'dark' ? 'hairline-dark' : 'hairline', cls]}
+  data-disclosure
+  data-group={group}
+  open={open}
+>
+  <summary class:list={['flex items-start justify-between gap-6 py-7 md:py-9', summaryClass]}>
+    <span class="block min-w-0 flex-1"><slot name="summary" /></span>
+    <span class="disclosure-toggle mt-1" aria-hidden="true"></span>
+  </summary>
+  <div class="disclosure-body">
+    <div class="pb-10"><slot /></div>
+  </div>
+</details>

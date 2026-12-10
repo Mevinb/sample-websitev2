@@ -1,0 +1,271 @@
+---
+// Visual-only enquiry form (client decision: no backend yet).
+// Validates locally and shows a success panel; nothing is sent or stored.
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { consulting, contact, formNotice } from '@/data/site';
+
+type Variant = 'consulting' | 'contact' | 'academy';
+interface Props {
+  variant: Variant;
+  id: string;
+  class?: string;
+}
+const { variant, id, class: cls } = Astro.props;
+const f = (name: string) => `${id}-${name}`;
+
+const toggles: Record<Variant, { name: string; legend: string; options: { value: string; label: string }[] } | null> = {
+  consulting: null,
+  contact: { name: 'type', legend: 'Inquiry type', options: [...contact.form.types] },
+  academy: {
+    name: 'type',
+    legend: 'I want to',
+    options: [
+      { value: 'webinar', label: 'Join the Free Introductory Webinar' },
+      { value: 'programme', label: 'Enroll in the 30-Session Programme' },
+    ],
+  },
+};
+const toggle = toggles[variant];
+const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : variant === 'contact' ? contact.form.submit : 'Register for the Webinar';
+---
+
+<div class:list={['bezel', cls]} data-enquiry={variant} id={id}>
+  <div class="bezel-core relative p-6 sm:p-8 md:p-10">
+    <form novalidate data-enquiry-form class="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-2" aria-label="Enquiry form">
+      {
+        toggle && (
+          <fieldset class="md:col-span-2">
+            <legend class="field-label mb-3">{toggle.legend}</legend>
+            <div class="grid grid-cols-1 gap-2 rounded-[1.25rem] bg-mist p-1.5 sm:grid-cols-2">
+              {toggle.options.map((o, i) => (
+                <label class="seg relative cursor-pointer">
+                  <input type="radio" name={toggle.name} value={o.value} checked={i === 0} class="peer sr-only" />
+                  <span class="flex min-h-12 items-center justify-center rounded-[0.9rem] px-4 py-3 text-center text-[0.9rem] leading-snug text-slate transition-all duration-500 ease-[var(--ease-spring)] peer-checked:bg-ink peer-checked:text-mist peer-checked:shadow-[0_10px_30px_-12px_rgba(10,12,11,0.5)] peer-focus-visible:outline-2 peer-focus-visible:outline-saffron">
+                    {o.label}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )
+      }
+
+      <div class="field">
+        <label class="field-label" for={f('name')}>Full Name</label>
+        <input class="field-input" id={f('name')} name="name" autocomplete="name" required data-rule="name" aria-describedby={f('name-err')} />
+        <p class="field-error" id={f('name-err')} aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label class="field-label" for={f('phone')}>Phone / WhatsApp Number</label>
+        <input class="field-input" id={f('phone')} name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91" required data-rule="phone" aria-describedby={f('phone-err')} />
+        <p class="field-error" id={f('phone-err')} aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label class="field-label" for={f('email')}>Email Address</label>
+        <input class="field-input" id={f('email')} name="email" type="email" autocomplete="email" required data-rule="email" aria-describedby={f('email-err')} />
+        <p class="field-error" id={f('email-err')} aria-live="polite"></p>
+      </div>
+
+      {
+        variant === 'consulting' && (
+          <>
+            <div class="field">
+              <label class="field-label" for={f('company')}>Company / Proposed Venture Name</label>
+              <input class="field-input" id={f('company')} name="company" autocomplete="organization" aria-describedby={f('company-err')} />
+              <p class="field-error" id={f('company-err')} aria-live="polite" />
+            </div>
+            <div class="field">
+              <label class="field-label" for={f('location')}>Location (City &amp; State)</label>
+              <input class="field-input" id={f('location')} name="location" autocomplete="address-level2" required aria-describedby={f('location-err')} />
+              <p class="field-error" id={f('location-err')} aria-live="polite" />
+            </div>
+            <div class="field">
+              <label class="field-label" for={f('service')}>Primary Service Required</label>
+              <select class="field-input" id={f('service')} name="service" required aria-describedby={f('service-err')}>
+                <option value="">Select a service</option>
+                {consulting.enquiry.serviceOptions.map((o) => (
+                  <option value={o.value}>{o.label}</option>
+                ))}
+              </select>
+              <p class="field-error" id={f('service-err')} aria-live="polite" />
+            </div>
+            <div class="field md:col-span-2">
+              <label class="field-label" for={f('outlay')}>Estimated Project Outlay</label>
+              <select class="field-input" id={f('outlay')} name="outlay" required aria-describedby={f('outlay-err')}>
+                <option value="">Select a range</option>
+                {consulting.enquiry.outlayOptions.map((o) => (
+                  <option value={o}>{o}</option>
+                ))}
+              </select>
+              <p class="field-error" id={f('outlay-err')} aria-live="polite" />
+            </div>
+            <div class="field md:col-span-2">
+              <label class="field-label" for={f('summary')}>Brief Project Summary</label>
+              <textarea class="field-input" id={f('summary')} name="summary" rows="5" aria-describedby={f('summary-err')} />
+              <p class="field-error" id={f('summary-err')} aria-live="polite" />
+            </div>
+          </>
+        )
+      }
+
+      {
+        variant === 'contact' && (
+          <>
+            <div class="field">
+              <label class="field-label" for={f('city')}>City / Location</label>
+              <input class="field-input" id={f('city')} name="city" autocomplete="address-level2" aria-describedby={f('city-err')} />
+              <p class="field-error" id={f('city-err')} aria-live="polite" />
+            </div>
+            <div class="field md:col-span-2">
+              <label class="field-label" for={f('message')}>Your Message / Inquiry Details</label>
+              <textarea class="field-input" id={f('message')} name="message" rows="5" required aria-describedby={f('message-err')} />
+              <p class="field-error" id={f('message-err')} aria-live="polite" />
+            </div>
+          </>
+        )
+      }
+
+      {
+        variant === 'academy' && (
+          <>
+            <div class="field">
+              <label class="field-label" for={f('city')}>City / Location</label>
+              <input class="field-input" id={f('city')} name="city" autocomplete="address-level2" aria-describedby={f('city-err')} />
+              <p class="field-error" id={f('city-err')} aria-live="polite" />
+            </div>
+            <div class="field md:col-span-2">
+              <label class="field-label" for={f('venture')}>Your business idea or current venture (optional)</label>
+              <textarea class="field-input" id={f('venture')} name="venture" rows="4" />
+            </div>
+            <label class="emi-option flex items-start gap-3 rounded-2xl bg-mist p-4 text-[0.92rem] text-slate md:col-span-2" hidden data-programme-only>
+              <input type="checkbox" name="emi" class="mt-1 h-4 w-4 accent-[#FF6B1A]" />
+              <span>I’d like help with the Bajaj Finserv EMI option for the ₹25,000 programme fee.</span>
+            </label>
+          </>
+        )
+      }
+
+      <div class="flex flex-col gap-4 pt-2 md:col-span-2 md:flex-row md:items-center md:justify-between">
+        <p class="flex items-center gap-2 font-mono text-[0.72rem] tracking-wide text-slate">
+          <Icon name="alert-circle" size={16} class="shrink-0 text-saffron-ink" />
+          {formNotice}
+        </p>
+        <Button type="submit" variant="dark" data-submit-label>{submitLabel}</Button>
+      </div>
+    </form>
+
+    <div class="success hidden min-h-[22rem] flex-col items-start justify-center gap-6 py-6" data-enquiry-success tabindex="-1" role="status">
+      <span class="grid h-14 w-14 place-items-center rounded-full bg-saffron text-ink">
+        <Icon name="check" size={26} stroke={2} />
+      </span>
+      <div>
+        <p class="t-h3 text-ink" data-success-title>Thank you.</p>
+        <p class="mt-3 max-w-[52ch] text-slate">
+          This is a preview build, so your details were <strong class="font-semibold text-ink">not sent or stored</strong>. On the live site, our team will respond during business hours (10:00 AM – 7:30 PM).
+        </p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm no-icon text-ink" data-enquiry-reset>Edit details</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const rules: Record<string, (v: string) => string> = {
+    name: (v) => (v.trim().length >= 2 ? '' : 'Please enter your full name.'),
+    phone: (v) => {
+      const d = v.replace(/[\s\-()]/g, '').replace(/^\+/, '');
+      return /^(91)?[6-9]\d{9}$/.test(d) ? '' : 'Enter a valid 10-digit Indian mobile number.';
+    },
+    email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Enter a valid email address.'),
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-enquiry]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('[data-enquiry-form]')!;
+    const success = root.querySelector<HTMLElement>('[data-enquiry-success]')!;
+    const submitLabel = root.querySelector<HTMLElement>('[data-submit-label] > span');
+    const variant = root.dataset.enquiry;
+
+    const validate = (el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+      let msg = '';
+      const v = el.value;
+      if (el.dataset.rule && rules[el.dataset.rule]) msg = rules[el.dataset.rule](v);
+      else if (el.required && !v.trim()) msg = el.tagName === 'SELECT' ? 'Please choose an option.' : 'This field is required.';
+      const err = el.getAttribute('aria-describedby') && document.getElementById(el.getAttribute('aria-describedby')!);
+      if (err) err.textContent = msg;
+      el.setAttribute('aria-invalid', String(!!msg));
+      return !msg;
+    };
+
+    const fields = () =>
+      Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input:not([type=radio]):not([type=checkbox]), select, textarea')).filter(
+        (el) => el.offsetParent !== null || el.closest('[hidden]') === null,
+      );
+
+    form.addEventListener('blur', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.matches?.('input, select, textarea') && t.getAttribute('aria-invalid') !== null) validate(t);
+    }, true);
+    form.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.getAttribute('aria-invalid') === 'true') validate(t);
+    });
+
+    // Academy: webinar vs programme toggle changes copy + EMI option.
+    const syncAcademy = () => {
+      if (variant !== 'academy') return;
+      const type = (form.querySelector<HTMLInputElement>('input[name=type]:checked')?.value) ?? 'webinar';
+      form.querySelectorAll<HTMLElement>('[data-programme-only]').forEach((el) => (el.hidden = type !== 'programme'));
+      if (submitLabel) submitLabel.textContent = type === 'programme' ? 'Reserve Your Seat' : 'Register for the Webinar';
+    };
+    form.addEventListener('change', (e) => {
+      if ((e.target as HTMLInputElement).name === 'type') syncAcademy();
+    });
+
+    const setType = (value: string) => {
+      const radio = form.querySelector<HTMLInputElement>(`input[name=type][value="${value}"]`);
+      if (radio) {
+        radio.checked = true;
+        syncAcademy();
+      }
+    };
+    // Preselect from URL (?type=webinar | ?service=dpr) and from in-page links (data-form-type="programme").
+    const params = new URLSearchParams(location.search);
+    if (params.get('type')) setType(params.get('type')!);
+    const service = params.get('service');
+    const select = form.querySelector<HTMLSelectElement>('select[name=service]');
+    if (service && select?.querySelector(`option[value="${service}"]`)) select.value = service;
+    document.querySelectorAll<HTMLElement>('[data-form-type]').forEach((link) =>
+      link.addEventListener('click', () => setType(link.dataset.formType!)),
+    );
+    document.querySelectorAll<HTMLElement>('[data-form-service]').forEach((link) =>
+      link.addEventListener('click', () => {
+        if (select) select.value = link.dataset.formService!;
+      }),
+    );
+    syncAcademy();
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const invalid = fields().filter((el) => !validate(el));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+      const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim().split(/\s+/)[0];
+      const title = success.querySelector('[data-success-title]');
+      if (title) title.textContent = `Thank you, ${name}.`;
+      form.hidden = true;
+      success.classList.remove('hidden');
+      success.classList.add('flex');
+      success.focus({ preventScroll: true });
+    });
+
+    root.querySelector('[data-enquiry-reset]')?.addEventListener('click', () => {
+      success.classList.add('hidden');
+      success.classList.remove('flex');
+      form.hidden = false;
+      form.querySelector<HTMLInputElement>('input:not([type=radio])')?.focus();
+    });
+  });
+</script>

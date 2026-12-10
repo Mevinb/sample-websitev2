@@ -1,0 +1,86 @@
+---
+// Programme Investment & Easy Financing — the ₹25,000 fee set large in a feature card with a
+// "What's included" checklist derived only from the format line; EMI + alumni referral tiles beside it.
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import { academy } from '@/data/site';
+
+const { investment } = academy;
+const currency = investment.fee.slice(0, 1);
+const amount = investment.fee.slice(1);
+// Derived strictly from investment.format: "30 Structured Live Interactive Sessions + Q&A + Actionable Business Templates".
+const included = ['30 structured live interactive sessions', 'Dedicated Q&A', 'Actionable business templates'];
+const financing = [
+  { icon: 'credit-card', title: 'Easy EMI via Bajaj Finserv', text: investment.emi },
+  { icon: 'gift', title: 'Alumni Referral Incentives', text: investment.referral },
+];
+---
+
+<section id="investment" class="relative bg-mist text-ink" aria-labelledby="investment-title">
+  <div class="container-x section-y">
+    <h2 id="investment-title" class="t-h2 max-w-4xl" data-split>{investment.title}</h2>
+
+    <div class="mt-14 grid grid-cols-1 gap-4 md:mt-20 lg:grid-cols-12 lg:gap-5" data-reveal-group="120">
+      <div class="bezel lg:col-span-7" data-reveal>
+        <div class="bezel-core relative isolate flex h-full flex-col overflow-hidden p-7 sm:p-10 lg:p-12">
+          <div
+            class="pointer-events-none absolute -top-40 -right-32 -z-10 h-[26rem] w-[26rem] rounded-full bg-saffron/[0.12] blur-[110px]"
+            aria-hidden="true"
+          >
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="font-mono text-[0.6875rem] tracking-[0.16em] text-slate uppercase">Programme fee</p>
+            <p class="rounded-full bg-mist px-3 py-1.5 font-mono text-[0.6875rem] tracking-[0.12em] text-slate uppercase">
+              30 sessions · 6 modules
+            </p>
+          </div>
+
+          <p
+            class="mt-8 flex items-start font-display text-[clamp(4.25rem,10.5vw,9.5rem)] leading-[0.82] font-extrabold tracking-[-0.055em] text-ink"
+          >
+            <span class="mt-[0.06em] mr-[0.04em] text-[0.48em] tracking-normal text-saffron-ink">{currency}</span>{amount}
+          </p>
+          <p class="mt-7 max-w-[44ch] text-[1.02rem] text-slate">{investment.format}</p>
+
+          <div class="mt-10 border-t hairline pt-8">
+            <h3 class="font-mono text-[0.6875rem] font-medium tracking-[0.16em] text-slate uppercase">What’s included</h3>
+            <ul class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+              {
+                included.map((item) => (
+                  <li class="flex items-start gap-3 text-[0.95rem] leading-snug text-graphite">
+                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-saffron text-ink">
+                      <Icon name="check" size={15} stroke={2} />
+                    </span>
+                    <span class="pt-1">{item}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="mt-auto pt-10">
+            <Button href="#register" variant="primary" data-form-type="programme">{investment.cta.label}</Button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:col-span-5 lg:grid-cols-1 lg:gap-5">
+        {
+          financing.map((f) => (
+            <article class="bezel" data-reveal>
+              <div class="bezel-core group flex h-full flex-col gap-8 p-7 sm:p-9">
+                <span class="grid h-13 w-13 place-items-center rounded-2xl bg-ink text-mist transition-colors duration-500 group-hover:bg-saffron group-hover:text-ink">
+                  <Icon name={f.icon} size={24} />
+                </span>
+                <div class="mt-auto">
+                  <h3 class="t-h3">{f.title}</h3>
+                  <p class="mt-3 max-w-[44ch] text-slate">{f.text}</p>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,201 @@
+---
+// "The 30-Session Curriculum" — vertical timeline. A saffron fill scrubs down the axis as you scroll
+// (scaleY, GSAP); the module crossing the viewport centre brightens while the others dim slightly.
+// Without JS / with reduced motion the axis renders fully filled and every module at full strength.
+import Button from '@/components/Button.astro';
+import { academy } from '@/data/site';
+
+const { curriculum, hero } = academy;
+const sessions = 30;
+const modules = curriculum.modules.length;
+// Keep "30-Session" together so the heading never breaks at the hyphen.
+const keep = '30-Session';
+const [titlePre, titlePost] = curriculum.title.includes(keep) ? curriculum.title.split(keep) : [curriculum.title, null];
+---
+
+<section id="curriculum" class="relative border-y hairline bg-paper text-ink" aria-labelledby="curriculum-title">
+  <div class="container-x section-y">
+    <div class="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-8">
+      <header class="lg:col-span-4">
+        <div class="lg:sticky lg:top-32">
+          <p class="eyebrow text-ink" data-reveal>Curriculum Overview</p>
+          <h2 id="curriculum-title" class="t-h2 mt-7 max-w-[11ch]" data-split>
+            {titlePre}{titlePost !== null && <><span class="whitespace-nowrap">{keep}</span>{titlePost}</>}
+          </h2>
+
+          <dl class="mt-10 grid max-w-sm grid-cols-2 overflow-hidden rounded-[1.5rem] bg-mist ring-1 ring-ink/[0.07]" data-reveal>
+            <div class="p-5 sm:p-6">
+              <dt class="font-mono text-[0.6875rem] tracking-[0.16em] text-slate uppercase">Sessions</dt>
+              <dd class="mt-2 font-display text-[3rem] leading-none font-extrabold tracking-[-0.04em]">{sessions}</dd>
+            </div>
+            <div class="border-l hairline p-5 sm:p-6">
+              <dt class="font-mono text-[0.6875rem] tracking-[0.16em] text-slate uppercase">Modules</dt>
+              <dd class="mt-2 font-display text-[3rem] leading-none font-extrabold tracking-[-0.04em]">{modules}</dd>
+            </div>
+          </dl>
+
+          <div class="mt-10 hidden lg:block" data-reveal>
+            <Button href="#register" variant="dark" data-form-type="programme">{hero.primary.label}</Button>
+          </div>
+        </div>
+      </header>
+
+      <div class="lg:col-span-8">
+        <div class="timeline relative" data-timeline>
+          <div class="timeline-track" aria-hidden="true">
+            <div class="timeline-fill" data-timeline-fill></div>
+          </div>
+          <ol class="relative" aria-label={`${sessions} sessions in ${modules} modules`}>
+            {
+              curriculum.modules.map((m, i) => (
+                <li class="timeline-item relative pl-12 md:pl-16" data-timeline-item>
+                  <span class="timeline-node" aria-hidden="true" />
+                  <div class="timeline-body grid grid-cols-1 gap-3 border-t hairline py-9 md:grid-cols-[8.5rem_1fr] md:gap-8 md:py-12">
+                    <p class="font-mono text-[0.75rem] tracking-[0.16em] text-saffron-ink uppercase md:pt-2">
+                      Module {i + 1}
+                    </p>
+                    <div>
+                      <h3 class="t-h3 max-w-[24ch]">{m.title}</h3>
+                      <p class="mt-4 max-w-[58ch] text-slate">{m.text}</p>
+                    </div>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <div class="mt-10 md:pl-16 lg:hidden">
+          <Button href="#register" variant="dark" data-form-type="programme" class="whitespace-normal">{hero.primary.label}</Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .timeline {
+    --axis-x: 0.6875rem;
+    --node-top: 2.85rem;
+  }
+  @media (min-width: 768px) {
+    .timeline {
+      --node-top: 3.85rem;
+    }
+  }
+  .timeline-track {
+    position: absolute;
+    left: var(--axis-x);
+    top: var(--node-top);
+    bottom: 3rem;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--color-ink) 10%, transparent);
+    overflow: hidden;
+  }
+  .timeline-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-saffron);
+    transform-origin: top center;
+    will-change: transform;
+  }
+  .timeline-node {
+    position: absolute;
+    left: var(--axis-x);
+    top: var(--node-top);
+    z-index: 1;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin: -0.4375rem 0 0 -0.4375rem;
+    border-radius: 999px;
+    background: var(--color-saffron);
+    box-shadow: 0 0 0 4px var(--color-paper);
+    transition:
+      background-color 500ms var(--ease-out-expo),
+      box-shadow 600ms var(--ease-out-expo),
+      transform 600ms var(--ease-spring);
+  }
+  .timeline-body {
+    transition: opacity 700ms var(--ease-out-expo);
+  }
+
+  /* Live (JS + motion allowed): nodes start hollow, fill as they are reached; active module brightens. */
+  .timeline.is-live .timeline-node {
+    background: var(--color-paper);
+    box-shadow:
+      0 0 0 4px var(--color-paper),
+      inset 0 0 0 2px color-mix(in oklab, var(--color-ink) 22%, transparent);
+  }
+  .timeline.is-live .timeline-item.is-reached .timeline-node {
+    background: var(--color-saffron);
+    box-shadow: 0 0 0 4px var(--color-paper);
+  }
+  .timeline.is-live .timeline-item.is-active .timeline-node {
+    background: var(--color-saffron);
+    transform: scale(1.25);
+    box-shadow:
+      0 0 0 4px var(--color-paper),
+      0 0 0 9px color-mix(in oklab, var(--color-saffron) 22%, transparent);
+  }
+  .timeline.is-live.has-active .timeline-item:not(.is-active) .timeline-body {
+    opacity: 0.5;
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger } from '@/scripts/motion';
+
+  document.querySelectorAll<HTMLElement>('[data-timeline]').forEach((root) => {
+    const fill = root.querySelector<HTMLElement>('[data-timeline-fill]');
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-timeline-item]'));
+    if (!fill || !items.length) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      root.classList.add('is-live');
+
+      gsap.fromTo(
+        fill,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: root, start: 'top 50%', end: 'bottom 50%', scrub: 0.5 },
+        },
+      );
+
+      const triggers: ScrollTrigger[] = [
+        ScrollTrigger.create({
+          trigger: root,
+          start: 'top 50%',
+          end: 'bottom 50%',
+          toggleClass: { targets: root, className: 'has-active' },
+        }),
+      ];
+      items.forEach((item) => {
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: item,
+            start: 'top 50%',
+            end: 'bottom 50%',
+            toggleClass: { targets: item, className: 'is-active' },
+          }),
+          ScrollTrigger.create({
+            trigger: item,
+            start: 'top 50%',
+            onEnter: () => item.classList.add('is-reached'),
+            onLeaveBack: () => item.classList.remove('is-reached'),
+          }),
+        );
+      });
+
+      return () => {
+        triggers.forEach((t) => t.kill());
+        root.classList.remove('is-live', 'has-active');
+        items.forEach((item) => item.classList.remove('is-active', 'is-reached'));
+      };
+    });
+  });
+</script>

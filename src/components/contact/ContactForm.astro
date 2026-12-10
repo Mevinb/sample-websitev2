@@ -1,0 +1,40 @@
+---
+// "Send Us a Message": heading + reply note (left) and the contact enquiry form (right).
+import EnquiryForm from '@/components/EnquiryForm.astro';
+import Icon from '@/components/Icon.astro';
+import { company, contact } from '@/data/site';
+---
+
+<section id="message" class="relative bg-mist pb-[clamp(6rem,12vw,10rem)]" aria-labelledby="message-title">
+  <div class="container-x">
+    <div class="axis-line text-ink" data-axis></div>
+    <div class="grid grid-cols-1 gap-12 pt-[clamp(4rem,8vw,7rem)] lg:grid-cols-12 lg:gap-12">
+      <div class="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+        <p class="eyebrow text-ink" data-reveal>Write to Us</p>
+        <h2 id="message-title" class="t-h2 mt-6 text-ink" data-split>{contact.form.title}</h2>
+        <p class="mt-6 max-w-[36ch] text-[1.02rem] leading-relaxed text-slate" data-reveal style="--reveal-delay:120ms">
+          Choose your inquiry type and our team will respond during business hours (10:00 AM – 7:30 PM).
+        </p>
+        <ul class="mt-8 space-y-3 text-[0.95rem]" data-reveal style="--reveal-delay:200ms">
+          {
+            contact.form.types.map((t) => (
+              <li class="flex items-start gap-3 text-graphite">
+                <span class="relative mt-[0.68em] h-px w-4 shrink-0 bg-saffron" aria-hidden="true">
+                  <span class="absolute top-1/2 right-0 h-[5px] w-[5px] translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron" />
+                </span>
+                {t.label}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-8 inline-flex items-center gap-2.5 rounded-full bg-paper px-4 py-2.5 font-mono text-[0.72rem] tracking-[0.06em] text-slate ring-1 ring-ink/8" data-reveal>
+          <Icon name="clock" size={16} class="text-saffron-ink" />
+          {company.hoursShort}
+        </p>
+      </div>
+      <div class="lg:col-span-8" data-reveal>
+        <EnquiryForm variant="contact" id="contact-form" />
+      </div>
+    </div>
+  </div>
+</section>

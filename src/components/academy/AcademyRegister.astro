@@ -1,0 +1,72 @@
+---
+// Registration — dark conversion band: heading, closing text, office-hours / financing / admissions
+// notes and the visual-only academy form (its webinar / programme toggle is preselected by any link
+// with data-form-type on this page).
+import EnquiryForm from '@/components/EnquiryForm.astro';
+import Icon from '@/components/Icon.astro';
+import { academy, company } from '@/data/site';
+
+const notes = [
+  { icon: 'clock', label: 'Office hours', text: `${company.hoursShort}. Our office team will connect with you during these hours.` },
+  { icon: 'credit-card', label: 'Financing', text: academy.investment.emi },
+  { icon: 'mail', label: 'Admissions', text: company.email.academy, href: `mailto:${company.email.academy}` },
+];
+---
+
+<section id="register" class="relative isolate overflow-hidden bg-ink text-mist" aria-labelledby="register-title">
+  <div class="grid-backdrop pointer-events-none absolute inset-0 -z-10 text-mist opacity-50" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute top-1/3 -right-40 -z-10 h-[36rem] w-[36rem] rounded-full bg-saffron/[0.12] blur-[140px]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-x section-y">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-5">
+        <p class="eyebrow text-mist" data-reveal>Admissions</p>
+        <h2 id="register-title" class="t-h2 mt-7 max-w-[12ch]" data-split>Reserve your place</h2>
+        <p class="t-lead mt-6 text-fog" data-reveal>{academy.closing.text}</p>
+
+        <ul class="mt-10 border-t border-white/10" data-reveal-group="90">
+          {
+            notes.map((n) => (
+              <li class="flex items-start gap-4 border-b border-white/10 py-5" data-reveal>
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink-3 text-saffron ring-1 ring-white/10">
+                  <Icon name={n.icon} size={18} />
+                </span>
+                <div class="min-w-0">
+                  <p class="font-mono text-[0.6875rem] tracking-[0.16em] text-fog uppercase">{n.label}</p>
+                  {n.href ? (
+                    <a
+                      href={n.href}
+                      class="mt-1 inline-block font-medium break-all text-mist underline decoration-saffron decoration-2 underline-offset-4 transition-colors hover:text-saffron"
+                    >
+                      {n.text}
+                    </a>
+                  ) : (
+                    <p class="mt-1 text-[0.98rem] text-mist/85">{n.text}</p>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="lg:col-span-7" data-reveal>
+        <EnquiryForm variant="academy" id="academy-form" class="register-form" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The shared light bezel shell is invisible on ink; give it a faint light rim instead. */
+  #register :global(.register-form.bezel) {
+    background: rgb(238 240 236 / 0.06);
+    box-shadow:
+      inset 0 0 0 1px rgb(238 240 236 / 0.1),
+      0 50px 100px -50px rgb(0 0 0 / 0.8);
+  }
+</style>

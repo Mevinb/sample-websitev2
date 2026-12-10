@@ -1,0 +1,141 @@
+---
+// Services index: a compact typographic list of the six consulting services, each row deep-linking
+// to its section on /consulting. Hover/focus: row fills, title shifts, saffron arrow arrives.
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import { consulting, home } from '@/data/site';
+
+const cta = home.pillars.items[0].cta; // "View Advisory Services" → /consulting
+---
+
+<section id="services" class="hairline relative border-y bg-paper text-ink" aria-labelledby="services-title">
+  <div class="container-x section-y">
+    <div class="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <div class="lg:col-span-7">
+        <p class="eyebrow text-ink" data-reveal>{consulting.hero.eyebrow}</p>
+        <h2 id="services-title" class="t-h2 mt-8" data-split>Advisory Services</h2>
+      </div>
+      <div class="lg:col-span-5">
+        <p class="t-lead text-slate" data-reveal>{consulting.hero.lead}</p>
+        <div class="mt-8" data-reveal style="--reveal-delay:100ms">
+          <Button href={cta.href} variant="dark">{cta.label}</Button>
+        </div>
+      </div>
+    </div>
+
+    <ul class="hairline mt-16 border-t md:mt-24" data-reveal-group="70">
+      {
+        consulting.services.map((s) => (
+          <li class="hairline border-b" data-reveal>
+            <a href={`/consulting#${s.id}`} class="svc-row group relative grid items-center gap-x-4 gap-y-3 py-6 sm:gap-x-6 md:py-8 lg:gap-x-10">
+              <span class="svc-fill pointer-events-none absolute inset-y-0 -right-3 -left-3 rounded-2xl bg-mist md:-right-5 md:-left-5" aria-hidden="true" />
+              <span class="svc-icon relative grid h-12 w-12 place-items-center rounded-full bg-mist text-ink ring-1 ring-ink/8 md:h-14 md:w-14">
+                <Icon name={s.icon} size={22} />
+              </span>
+              <span class="svc-title relative font-display text-[clamp(1.3rem,2.5vw,2.35rem)] leading-[1.06] font-bold tracking-[-0.022em]">
+                {s.title}
+              </span>
+              <span class="svc-badge relative justify-self-start rounded-full px-3 py-1.5 font-mono text-[0.6875rem] tracking-[0.12em] whitespace-nowrap text-slate uppercase ring-1 ring-ink/12">
+                {s.badge}
+              </span>
+              <span class="svc-arrow relative grid h-11 w-11 place-items-center rounded-full bg-saffron text-ink" aria-hidden="true">
+                <Icon name="arrow-up-right" size={18} />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .svc-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icon title arrow'
+      'icon badge arrow';
+  }
+  .svc-icon {
+    grid-area: icon;
+    align-self: start;
+  }
+  .svc-title {
+    grid-area: title;
+  }
+  .svc-badge {
+    grid-area: badge;
+  }
+  .svc-arrow {
+    grid-area: arrow;
+  }
+  @media (min-width: 768px) {
+    .svc-row {
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      grid-template-areas: 'icon title badge arrow';
+    }
+    .svc-icon {
+      align-self: center;
+    }
+  }
+
+  .svc-fill {
+    transform: scaleY(0);
+    transform-origin: bottom center;
+    opacity: 0;
+    transition:
+      transform 700ms var(--ease-out-expo),
+      opacity 500ms var(--ease-out-expo);
+  }
+  .svc-title,
+  .svc-icon {
+    transition: transform 700ms var(--ease-out-expo);
+  }
+  .svc-icon {
+    transition:
+      transform 700ms var(--ease-out-expo),
+      background-color 400ms var(--ease-out-expo),
+      color 400ms var(--ease-out-expo);
+  }
+
+  /* Hover-capable devices: arrow waits off-stage until the row is hovered or focused. */
+  @media (hover: hover) {
+    .svc-arrow {
+      opacity: 0;
+      transform: translate3d(-1rem, 0, 0) scale(0.6);
+      transition:
+        opacity 450ms var(--ease-out-expo),
+        transform 700ms var(--ease-spring);
+    }
+    .svc-row:hover .svc-arrow {
+      opacity: 1;
+      transform: none;
+    }
+    .svc-row:hover .svc-fill {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    .svc-row:hover .svc-title {
+      transform: translate3d(0.9rem, 0, 0);
+    }
+    .svc-row:hover .svc-icon {
+      background-color: var(--color-ink);
+      color: var(--color-saffron);
+    }
+  }
+  .svc-row:focus-visible {
+    outline-offset: 6px;
+    border-radius: 1rem;
+  }
+  .svc-row:focus-visible .svc-arrow {
+    opacity: 1;
+    transform: none;
+  }
+  .svc-row:focus-visible .svc-fill {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  .svc-row:focus-visible .svc-title {
+    transform: translate3d(0.9rem, 0, 0);
+  }
+</style>

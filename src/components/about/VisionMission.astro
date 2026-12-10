@@ -1,0 +1,103 @@
+---
+// Vision & Mission — two large statements on a dark ink band, split by a vertical axis on desktop.
+import LogoMark from '@/components/LogoMark.astro';
+import { about } from '@/data/site';
+
+const statements = [
+  { label: 'Our Vision', text: about.vision },
+  { label: 'Our Mission', text: about.mission },
+];
+---
+
+<section class="relative isolate overflow-hidden bg-ink text-mist" aria-labelledby="vm-title">
+  <h2 id="vm-title" class="sr-only">Vision and Mission</h2>
+  <div class="grid-backdrop pointer-events-none absolute inset-0 -z-10 text-mist opacity-60" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute -bottom-48 -left-40 -z-10 h-[34rem] w-[34rem] rounded-full bg-saffron/10 blur-[130px]"
+    aria-hidden="true"
+  >
+  </div>
+  <LogoMark
+    size={560}
+    class="pointer-events-none absolute -right-24 -bottom-28 -z-10 hidden text-mist opacity-[0.045] lg:block"
+  />
+
+  <div class="container-x section-y">
+    <div class="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] lg:gap-16 xl:gap-24">
+      <div class="vm-item">
+        <h3 class="flex items-center gap-3 font-mono text-[0.6875rem] font-medium tracking-[0.2em] text-fog uppercase" data-reveal>
+          <span class="h-1.5 w-1.5 rounded-full bg-saffron" aria-hidden="true"></span>
+          {statements[0].label}
+        </h3>
+        <p class="vm-statement mt-8" data-split>{statements[0].text}</p>
+      </div>
+
+      <div class="v-axis hidden lg:block" data-vaxis aria-hidden="true"></div>
+      <div class="axis-line text-mist lg:hidden" data-axis aria-hidden="true"></div>
+
+      <div class="vm-item lg:pt-40">
+        <h3 class="flex items-center gap-3 font-mono text-[0.6875rem] font-medium tracking-[0.2em] text-fog uppercase" data-reveal>
+          <span class="h-1.5 w-1.5 rounded-full bg-saffron" aria-hidden="true"></span>
+          {statements[1].label}
+        </h3>
+        <p class="vm-statement mt-8" data-split>{statements[1].text}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .vm-statement {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 3.1vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .v-axis {
+    --vaxis: 1;
+    position: relative;
+    width: 1px;
+    background: rgb(238 240 236 / 0.12);
+  }
+  .v-axis::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-saffron);
+    transform-origin: top center;
+    transform: scaleY(var(--vaxis));
+  }
+  .v-axis::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(var(--vaxis) * 100%);
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 999px;
+    background: var(--color-saffron);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-saffron) 20%, transparent);
+  }
+</style>
+
+<script>
+  import { gsap } from '@/scripts/motion';
+
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+    document.querySelectorAll<HTMLElement>('[data-vaxis]').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { '--vaxis': 0 },
+        {
+          '--vaxis': 1,
+          ease: 'none',
+          scrollTrigger: { trigger: el, start: 'top 75%', end: 'bottom 60%', scrub: 0.6 },
+        },
+      );
+    });
+  });
+</script>

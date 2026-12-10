@@ -1,0 +1,70 @@
+---
+// Business Academy ("Training & Webinars"). Band rhythm: mist hero → ink why → mist audience →
+// paper curriculum → mist webinar (ink card) → ink gallery → mist investment → ink registration →
+// paper FAQ → ink closing CTA. Cards always sit on mist, card-less editorial sections on paper/ink.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Button from '@/components/Button.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import AcademyWhy from '@/components/academy/AcademyWhy.astro';
+import AcademyAudience from '@/components/academy/AcademyAudience.astro';
+import AcademyCurriculum from '@/components/academy/AcademyCurriculum.astro';
+import AcademyWebinar from '@/components/academy/AcademyWebinar.astro';
+import AcademyCarousel from '@/components/academy/AcademyCarousel.astro';
+import AcademyInvestment from '@/components/academy/AcademyInvestment.astro';
+import AcademyFaq from '@/components/academy/AcademyFaq.astro';
+import AcademyRegister from '@/components/academy/AcademyRegister.astro';
+import { academy, company } from '@/data/site';
+
+const { hero, closing } = academy;
+const siteUrl = `https://${company.domain}`;
+const pageUrl = `${siteUrl}/academy`;
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: academy.faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const courseLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: `${hero.eyebrow}: 30-Session Entrepreneurship Programme`,
+  description: hero.lead,
+  url: pageUrl,
+  provider: { '@type': 'Organization', name: company.name, url: siteUrl },
+  offers: {
+    '@type': 'Offer',
+    category: 'Paid',
+    price: 25000,
+    priceCurrency: 'INR',
+    url: `${pageUrl}#investment`,
+  },
+};
+---
+
+<BaseLayout title="Business Academy" description={hero.lead} jsonLd={[courseLd, faqLd]}>
+  <PageHero eyebrow={hero.eyebrow} title={hero.title} lead={hero.lead}>
+    <div slot="actions" class="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <Button href="#register" variant="primary" data-form-type="programme">{hero.primary.label}</Button>
+      <Button href="#webinar" variant="ghost" icon="arrow-down" class="max-w-full whitespace-normal text-left text-ink" data-form-type="webinar">
+        {hero.secondary.label}
+      </Button>
+    </div>
+  </PageHero>
+
+  <AcademyWhy />
+  <AcademyAudience />
+  <AcademyCurriculum />
+  <AcademyWebinar />
+  <AcademyCarousel />
+  <AcademyInvestment />
+  <AcademyRegister />
+  <AcademyFaq />
+
+  <CtaBanner title={closing.title} text={closing.text} primary={{ label: closing.cta.label, href: '#register' }} />
+</BaseLayout>

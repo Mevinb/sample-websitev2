@@ -1,0 +1,83 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/Button.astro';
+import LogoMark from '@/components/LogoMark.astro';
+import { company } from '@/data/site';
+---
+
+<BaseLayout title="Page not found" description={`The page you are looking for could not be found on the ${company.name} website.`}>
+  <section class="relative isolate flex min-h-[100dvh] items-center overflow-hidden bg-ink pt-28 pb-20 text-mist">
+    <div class="grid-backdrop pointer-events-none absolute inset-0 -z-10 text-mist" aria-hidden="true"></div>
+    <div
+      class="pointer-events-none absolute top-[58%] left-1/2 -z-10 h-[30rem] w-[60rem] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron/12 blur-[140px]"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div class="container-x relative">
+      <div class="flex items-center justify-between gap-6 font-mono text-[0.6875rem] tracking-[0.18em] text-fog uppercase">
+        <span class="inline-flex items-center gap-3">
+          <LogoMark size={22} class="text-mist" />
+          Error 404
+        </span>
+        <span class="hidden sm:inline">{company.coordinates.label}</span>
+      </div>
+
+      <div class="relative mt-10 md:mt-14">
+        <h1 class="relative">
+          <span class="sr-only">Page not found (error 404)</span>
+          <span
+            class="nf-figure block font-display text-[clamp(8.5rem,32vw,28rem)] leading-[0.78] font-extrabold tracking-[-0.065em] text-mist select-none"
+            aria-hidden="true">404</span
+          >
+        </h1>
+        <!-- Axis motif from the LogoMark: one saffron line crossing the figure -->
+        <span class="nf-axis pointer-events-none absolute top-[61%] h-[clamp(4px,0.55vw,8px)] rounded-full bg-saffron" aria-hidden="true"
+        ></span>
+      </div>
+
+      <div class="mt-14 flex flex-col gap-10 md:mt-20 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="font-display text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.05] font-bold tracking-[-0.025em]" data-reveal>
+            This page is off the axis.
+          </p>
+          <p class="mt-4 max-w-[46ch] text-fog" data-reveal style="--reveal-delay:100ms">
+            The link may be outdated or the address mistyped. Head back to the home page or get in touch with our team.
+          </p>
+        </div>
+        <div class="flex flex-col items-start gap-3 sm:flex-row" data-reveal style="--reveal-delay:180ms">
+          <Button href="/" variant="primary" icon="arrow-left">Back to Home</Button>
+          <Button href="/contact" variant="ghost" class="text-mist">Contact us</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf-axis {
+    left: calc(-1 * (var(--gutter) + max(0px, (100vw - var(--container)) / 2)));
+    right: calc(-1 * (var(--gutter) + max(0px, (100vw - var(--container)) / 2)));
+    transform-origin: left center;
+    box-shadow: 0 0 40px color-mix(in oklab, var(--color-saffron) 55%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nf-axis {
+      animation: nf-draw 1.6s var(--ease-out-expo) 0.25s both;
+    }
+    .nf-figure {
+      animation: nf-rise 1.4s var(--ease-out-expo) both;
+    }
+  }
+  @keyframes nf-draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes nf-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8%);
+    }
+  }
+</style>

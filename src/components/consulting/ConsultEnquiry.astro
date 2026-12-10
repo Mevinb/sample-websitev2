@@ -1,0 +1,54 @@
+---
+// Consultation enquiry: brief + office details (left, sticky on desktop) and the consulting form (right).
+import EnquiryForm from '@/components/EnquiryForm.astro';
+import Icon from '@/components/Icon.astro';
+import { company, consulting } from '@/data/site';
+
+const rows = [
+  { icon: 'clock', label: 'Office Hours', value: company.hours },
+  { icon: 'mail', label: 'Email', value: company.email.consulting, href: `mailto:${company.email.consulting}` },
+  { icon: 'map-pin', label: 'Office', value: company.location },
+];
+---
+
+<section id="enquiry" class="section-y relative bg-mist" aria-labelledby="enquiry-title">
+  <div class="container-x">
+    <div class="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
+        <p class="eyebrow text-ink" data-reveal>Consultation Enquiry</p>
+        <h2 id="enquiry-title" class="t-h2 mt-6 text-ink lg:text-[3.4rem]" data-split>{consulting.enquiry.title}</h2>
+        <p class="t-lead mt-7 text-slate" data-reveal style="--reveal-delay:120ms">{consulting.enquiry.text}</p>
+
+        <dl class="hairline mt-10 border-t" data-reveal-group="80">
+          {
+            rows.map((r) => (
+              <div class="hairline flex flex-col gap-1.5 border-b py-4 sm:flex-row sm:items-start sm:gap-4" data-reveal>
+                <dt class="flex shrink-0 sm:w-36 items-center gap-2.5 pt-0.5 font-mono text-[0.6875rem] tracking-[0.14em] text-slate uppercase">
+                  <Icon name={r.icon} size={16} class="text-saffron-ink" />
+                  {r.label}
+                </dt>
+                <dd class="min-w-0 text-[0.98rem] text-ink">
+                  {r.href ? (
+                    <a
+                      href={r.href}
+                      class="break-words underline decoration-ink/20 underline-offset-4 transition-colors duration-300 hover:text-saffron-ink hover:decoration-saffron-ink"
+                    >
+                      {r.value}
+                    </a>
+                  ) : (
+                    r.value
+                  )}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="mt-6 max-w-[48ch] text-[0.9rem] leading-relaxed text-slate" data-reveal>{company.appointmentNote}</p>
+      </div>
+
+      <div class="lg:col-span-7" data-reveal>
+        <EnquiryForm variant="consulting" id="consult-form" />
+      </div>
+    </div>
+  </div>
+</section>

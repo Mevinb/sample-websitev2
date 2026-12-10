@@ -1,0 +1,56 @@
+---
+// Stand-in photography helper. Looks up src/assets/images/<name>.(jpg|jpeg|png|webp) and renders an
+// optimised responsive <Picture>. If the file is missing, renders a labelled placeholder instead.
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+
+interface Props {
+  name: string;
+  alt: string;
+  class?: string;
+  imgClass?: string;
+  widths?: number[];
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  /** Apply the subtle site colour grade (default true). */
+  grade?: boolean;
+}
+
+const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/*.{jpg,jpeg,png,webp}', { eager: true });
+const {
+  name,
+  alt,
+  class: cls,
+  imgClass,
+  widths = [480, 800, 1200, 1600, 2000],
+  sizes = '(min-width: 1024px) 50vw, 100vw',
+  loading = 'lazy',
+  grade = true,
+} = Astro.props;
+const match = Object.entries(images).find(([p]) => p.split('/').pop()?.replace(/\.\w+$/, '') === name)?.[1]?.default;
+---
+
+{
+  match ? (
+    <Picture
+      src={match}
+      alt={alt}
+      widths={widths.filter((w) => w <= match.width)}
+      sizes={sizes}
+      formats={['avif', 'webp']}
+      loading={loading}
+      decoding="async"
+      pictureAttributes={{ class: cls }}
+      class:list={['h-full w-full object-cover', grade && 'img-grade', imgClass]}
+    />
+  ) : (
+    <div
+      class:list={['relative grid h-full min-h-48 w-full place-items-center overflow-hidden bg-ink-3 text-fog', cls]}
+      role="img"
+      aria-label={alt}
+    >
+      <div class="grid-backdrop absolute inset-0 text-mist" />
+      <span class="relative font-mono text-[0.65rem] tracking-[0.2em] uppercase">Image pending · {name}</span>
+    </div>
+  )
+}

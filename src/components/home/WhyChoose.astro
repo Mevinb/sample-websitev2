@@ -1,0 +1,116 @@
+---
+// Why Founders Choose: the title stays pinned (CSS sticky) on the left while the four reasons scroll past
+// on the right with large index numerals; a progress rule under the title tracks the reader.
+import { home } from '@/data/site';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const total = home.why.items.length;
+---
+
+<section id="why" class="why relative bg-mist text-ink" aria-labelledby="why-title" data-why>
+  <div class="container-x section-y">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-5">
+        <div class="lg:sticky lg:top-32">
+          <h2 id="why-title" class="t-h2 max-w-[15ch]" data-split>{home.why.title}</h2>
+          <div class="mt-12 hidden max-w-sm lg:block" aria-hidden="true">
+            <div class="flex items-baseline justify-between font-mono text-[0.6875rem] tracking-[0.16em] text-slate uppercase">
+              <span><span class="text-ink" data-why-current>{pad(1)}</span> / {pad(total)}</span>
+            </div>
+            <div class="why-progress relative mt-4 h-px bg-ink/12">
+              <span class="why-progress-fill absolute inset-0 bg-saffron" data-why-fill></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="lg:col-span-7" data-why-list>
+        {
+          home.why.items.map((item, i) => (
+            <li class="why-item hairline grid gap-6 border-t py-12 first:border-t-0 first:pt-0 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-8 md:py-16 lg:grid-cols-[8.5rem_minmax(0,1fr)] lg:gap-10 lg:py-24 lg:first:pt-2" data-why-item>
+              <span class="why-num font-display text-[clamp(3.75rem,7vw,6.75rem)] leading-[0.78] font-extrabold tracking-[-0.05em]" data-num={pad(i + 1)} aria-hidden="true" />
+              <div data-reveal>
+                <h3 class="t-h3 max-w-[22ch]">{item.title}</h3>
+                <p class="mt-5 max-w-[54ch] text-[1.0625rem] leading-relaxed text-slate">{item.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Decorative numerals render as generated content (not read, not contrast-checked as text). */
+  .why-num::before {
+    content: attr(data-num);
+  }
+  .why-num {
+    color: var(--color-saffron-ink);
+    transition: color 700ms var(--ease-out-expo);
+  }
+  .why-progress-fill {
+    transform-origin: left center;
+  }
+  /* Enhanced state: only the reason currently in view lights up. */
+  :global(html.js) .why.is-tracking .why-num {
+    color: color-mix(in oklab, var(--color-ink) 14%, transparent);
+  }
+  :global(html.js) .why.is-tracking .why-item.is-current .why-num {
+    color: var(--color-saffron-ink);
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger } from '@/scripts/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-why]');
+  const list = section?.querySelector<HTMLElement>('[data-why-list]');
+  if (section && list) {
+    const items = Array.from(list.querySelectorAll<HTMLElement>('[data-why-item]'));
+    const current = section.querySelector<HTMLElement>('[data-why-current]');
+    const fill = section.querySelector<HTMLElement>('[data-why-fill]');
+    const setCurrent = (index: number) => {
+      items.forEach((el, i) => el.classList.toggle('is-current', i === index));
+      if (current) current.textContent = String(index + 1).padStart(2, '0');
+    };
+
+    section.classList.add('is-tracking');
+    setCurrent(0);
+    items.forEach((el, i) => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 62%',
+        end: 'bottom 62%',
+        onToggle: (self) => self.isActive && setCurrent(i),
+        onLeaveBack: () => i === 0 && setCurrent(0),
+      });
+    });
+
+    if (fill) {
+      const mm = gsap.matchMedia();
+      mm.add(
+        {
+          motion: '(prefers-reduced-motion: no-preference)',
+          reduce: '(prefers-reduced-motion: reduce)',
+        },
+        (ctx) => {
+          if (ctx.conditions?.reduce) {
+            gsap.set(fill, { scaleX: 1 });
+            return;
+          }
+          gsap.fromTo(
+            fill,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: 'none',
+              scrollTrigger: { trigger: list, start: 'top 62%', end: 'bottom 62%', scrub: 0.4 },
+            },
+          );
+        },
+      );
+    }
+  }
+</script>

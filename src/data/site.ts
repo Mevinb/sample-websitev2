@@ -1,7 +1,9 @@
 // Single source of truth for site copy.
 // Source: "Prime Axis Solutions — Website Copy Blueprint" (client PDF) + client decisions
-// (₹199 introductory webinar, ₹1,000 / 30-minute consultations, visual-only forms).
+// (₹199 introductory webinar, ₹1,000 / 30-minute consultations, Gmail consultation drafts).
 // Anything not confirmed by the client is marked PENDING.
+
+const contactEmail = 'primeaxissolutions4@gmail.com';
 
 export const company = {
   name: 'Prime Axis Solutions',
@@ -14,10 +16,7 @@ export const company = {
   address: 'Prime Axis Solutions, Edappally, Kochi, Kerala',
   // Approximate locality coordinates for Edappally (decorative label + map). Exact pin PENDING.
   coordinates: { lat: 10.0261, lng: 76.3083, label: '10.0261° N · 76.3083° E' },
-  email: { consulting: 'info@primeaxisbiz.com', academy: 'academy@primeaxisbiz.com' },
-  // PENDING: client to supply the phone / WhatsApp number.
-  phone: null as null | { display: string; e164: string },
-  phonePendingLabel: 'Number to be confirmed',
+  email: { consulting: contactEmail, academy: contactEmail },
   hours: 'Monday – Saturday, 10:00 AM – 7:30 PM',
   hoursShort: 'Mon – Sat · 10:00 AM – 7:30 PM',
   appointmentNote:
@@ -296,6 +295,13 @@ export const consulting = {
     ],
     outlayOptions: ['₹50 Lakhs – ₹2 Crore', '₹2 Crore – ₹5 Crore', '₹5 Crore – ₹10 Crore', 'Above ₹10 Crore'],
     submit: 'Request Advisory Consultation',
+    emailDraft: {
+      notice: 'Opens a prepared email in Gmail. Review it and press Send to submit your request.',
+      title: 'Your consultation email draft is ready.',
+      text: 'Review your details in Gmail, then press Send to email our team. If Gmail did not open, use the link below.',
+      gmailAction: 'Open Gmail',
+      mailtoAction: 'Use another email app',
+    },
   },
 } as const;
 

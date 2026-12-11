@@ -9,6 +9,8 @@
   Headless Chromium uses SwiftShader, which drops the intro to the low tier (no bloom); that's expected.
 - All copy lives in `src/data/site.ts` (from the client PDF, which must stay out of git because the repo is public).
   Don't invent stats, testimonials, prices or dates.
+- Company contact email is `primeaxissolutions4@gmail.com` for all enquiries. Do not publish a company phone
+  placeholder or Call/WhatsApp actions; visitor phone fields in enquiry forms are separate.
 - Brand: the client's real logo (teal compass star + "PRIME AXIS / SOLUTIONS"). Cut-outs live in `src/assets/brand/`
   (`mark-color|light`, `wordmark-color|light`, `lockup-*`), generated from the supplied artwork; use `<Logo tone>` and
   `<LogoMark variant="color|light|mono">`. The intro samples `public/intro/mark-sample.png` so the particles form
@@ -23,7 +25,8 @@
 - Client logos: `src/assets/clients/*.jpg` (square, shown as circular coins), data in `site.ts` → `clients`. The
   testimonial quotes are DRAFTS (`clients.draft = true` is internal; the client requested no visible draft footnote);
   one brand name is unconfirmed (`name: null`).
-- Forms are visual-only by client decision (`EnquiryForm.astro` validates and shows a success state, never sends).
+- Consulting requests validate locally and open a prefilled Gmail draft to the company email; the visitor
+  reviews and sends it from their own account. Other forms remain visual-only previews. No server sends mail.
 - Intro modes are set by an inline script on `<html data-intro="cinematic|static">`; the section hook is
   `[data-intro-root]`. Don't select `[data-intro]`, because it also matches `<html>`.
 - Remote: https://github.com/Mevinb/sample-websitev2 (public).

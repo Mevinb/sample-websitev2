@@ -1,0 +1,37 @@
+/** Prepare an email the visitor can review and send from their own account. */
+export function prepareConsultingEmail(form: HTMLFormElement, recipient: string, fee: string) {
+  const data = new FormData(form);
+  const value = (name: string) => String(data.get(name) ?? '').trim();
+  const selectedLabel = (name: string) =>
+    form.querySelector<HTMLSelectElement>(`select[name="${name}"]`)?.selectedOptions[0]?.textContent?.trim() ?? value(name);
+
+  const subject = `Business consultation request: ${value('company') || value('name')}`;
+  const body = [
+    'Hello Prime Axis Solutions,',
+    '',
+    'I would like to request a business consultation.',
+    '',
+    `Full Name: ${value('name')}`,
+    `Phone / WhatsApp: ${value('phone')}`,
+    `Email: ${value('email')}`,
+    `Company / Venture: ${value('company') || 'Not provided'}`,
+    `Location: ${value('location')}`,
+    `Service Required: ${selectedLabel('service')}`,
+    `Estimated Project Outlay: ${selectedLabel('outlay')}`,
+    `Consultation Fee: ${fee}`,
+    '',
+    'Project Summary:',
+    value('summary') || 'Not provided',
+    '',
+    'Please let me know the next steps and available consultation times.',
+    '',
+    'Thank you,',
+    value('name'),
+  ].join('\r\n');
+
+  const gmail = new URL('https://mail.google.com/mail/');
+  gmail.search = new URLSearchParams({ view: 'cm', fs: '1', to: recipient, su: subject, body }).toString();
+  const mailto = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+  return { gmail: gmail.href, mailto };
+}

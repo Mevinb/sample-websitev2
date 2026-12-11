@@ -10,6 +10,29 @@ function trackErrors(page: Page) {
   return errors;
 }
 
+type ComposeCall = { url: string; target: string; features: string; userGesture: boolean };
+
+async function captureComposeCalls(page: Page) {
+  // Keep this test local: simulate a blocked popup and inspect the draft URL without contacting Gmail.
+  await page.addInitScript(() => {
+    const calls: ComposeCall[] = [];
+    Object.defineProperty(window, '__composeCalls', { value: calls });
+    window.open = (url, target, features) => {
+      calls.push({
+        url: String(url),
+        target: target ?? '',
+        features: features ?? '',
+        userGesture: navigator.userActivation.isActive,
+      });
+      return null;
+    };
+  });
+}
+
+async function composeCalls(page: Page): Promise<ComposeCall[]> {
+  return page.evaluate(() => (window as unknown as { __composeCalls: ComposeCall[] }).__composeCalls);
+}
+
 for (const route of routes) {
   test(`route ${route} renders cleanly`, async ({ page }) => {
     const errors = trackErrors(page);
@@ -85,25 +108,105 @@ test.describe('cinematic intro', () => {
   });
 });
 
-test.describe('forms (visual only)', () => {
-  test('consultation form validates and shows the preview success state without network calls', async ({ page }) => {
+test.describe('enquiry forms', () => {
+  test('consultation form validates and opens a complete Gmail draft with usable fallbacks', async ({ page }) => {
+    await captureComposeCalls(page);
     const posts: string[] = [];
     page.on('request', (r) => r.method() !== 'GET' && posts.push(r.url()));
     await page.goto('/consulting', { waitUntil: 'networkidle' });
     const form = page.locator('#consult-form');
+    const submit = form.getByRole('button', { name: /Request Advisory Consultation/ });
     await form.scrollIntoViewIfNeeded();
-    await form.getByRole('button', { name: /Request Advisory Consultation/ }).click();
+    await submit.click();
     await expect(form.locator('[aria-invalid="true"]').first()).toBeVisible();
+    expect(await composeCalls(page)).toEqual([]);
+
+    const summary = 'We need a DPR for “A&B”.\nExpansion budget: ₹2.5 crore + working capital.\nPlease include export planning & permits.';
+    await form.getByLabel('Full Name').fill('Anita Ménon');
+    await form.getByLabel('Phone / WhatsApp Number').fill('+91 98470 12345');
+    await form.getByLabel('Email Address').fill('anita+consulting@example.com');
+    await form.getByLabel('Company / Proposed Venture Name').fill('A&B Foods + Ventures');
+    await form.getByLabel('Location (City & State)').fill('Kochi, Kerala');
+    await form.getByLabel('Primary Service Required').selectOption('dpr');
+    await form.getByLabel('Estimated Project Outlay').selectOption('₹2 Crore – ₹5 Crore');
+    await form.getByLabel('Brief Project Summary').fill(summary);
+    await submit.click();
+
+    const success = form.locator('[data-enquiry-success]');
+    await expect(success).toBeVisible();
+    await expect(success).toContainText(/draft/i);
+    await expect(success).not.toContainText(/This is a preview build/);
+    await expect(form.locator('form')).toBeHidden();
+    const gmailFallback = success.locator('[data-gmail-compose]');
+    const mailtoFallback = success.locator('[data-mailto-compose]');
+    await expect(gmailFallback).toBeVisible();
+    await expect(mailtoFallback).toBeVisible();
+    const gmailHref = await gmailFallback.getAttribute('href');
+    const draft = new URL(gmailHref!);
+    expect(draft.origin).toBe('https://mail.google.com');
+    expect(draft.pathname).toBe('/mail/');
+    expect(draft.searchParams.get('view')).toBe('cm');
+    expect(draft.searchParams.get('fs')).toBe('1');
+    expect(draft.searchParams.get('to')).toBe('primeaxissolutions4@gmail.com');
+    expect(draft.searchParams.get('su')).toMatch(/consult/i);
+    const body = draft.searchParams.get('body')!;
+    for (const label of ['Full Name', 'Phone', 'Email', 'Company', 'Location', 'Service', 'Estimated Project Outlay', 'Consultation Fee', 'Project Summary']) {
+      expect(body.toLowerCase()).toContain(label.toLowerCase());
+    }
+    for (const value of [
+      'Anita Ménon', '+91 98470 12345', 'anita+consulting@example.com', 'A&B Foods + Ventures', 'Kochi, Kerala',
+      'Detailed Project Report & Market Study', '₹2 Crore – ₹5 Crore', '₹1,000 for 30 minutes', summary,
+    ]) {
+      expect(body).toContain(value);
+    }
+    const calls = await composeCalls(page);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe(gmailHref);
+    expect(calls[0].target).toBe('_blank');
+    expect(calls[0].features).toContain('noopener');
+    expect(calls[0].features).toContain('noreferrer');
+    expect(calls[0].userGesture).toBe(true);
+
+    const emailDraft = new URL((await mailtoFallback.getAttribute('href'))!);
+    expect(emailDraft.protocol).toBe('mailto:');
+    expect(emailDraft.pathname).toBe('primeaxissolutions4@gmail.com');
+    expect(emailDraft.searchParams.get('subject')).toBe(draft.searchParams.get('su'));
+    expect(emailDraft.searchParams.get('body')).toBe(body);
+
+    await form.getByRole('button', { name: 'Edit details' }).click();
+    await expect(form.getByLabel('Full Name')).toHaveValue('Anita Ménon');
+    await expect(form.getByLabel('Company / Proposed Venture Name')).toHaveValue('A&B Foods + Ventures');
+    await expect(form.getByLabel('Brief Project Summary')).toHaveValue(summary);
+    await expect(form.getByLabel('Primary Service Required')).toHaveValue('dpr');
+    await expect(form.getByLabel('Estimated Project Outlay')).toHaveValue('₹2 Crore – ₹5 Crore');
+    await form.getByLabel('Brief Project Summary').fill('Updated plan: add café equipment & ₹5 lakh inventory.');
+    await submit.click();
+    const updatedCalls = await composeCalls(page);
+    expect(updatedCalls).toHaveLength(2);
+    const updatedBody = new URL(updatedCalls[1].url).searchParams.get('body')!;
+    expect(updatedBody).toContain('Updated plan: add café equipment & ₹5 lakh inventory.');
+    expect(updatedBody).not.toContain(summary);
+    expect(posts).toEqual([]);
+  });
+
+  test('consultation draft clearly marks omitted optional information', async ({ page }) => {
+    await captureComposeCalls(page);
+    await page.goto('/consulting', { waitUntil: 'networkidle' });
+    const form = page.locator('#consult-form');
     await form.getByLabel('Full Name').fill('Anita Menon');
     await form.getByLabel('Phone / WhatsApp Number').fill('+91 98470 12345');
     await form.getByLabel('Email Address').fill('anita@example.com');
     await form.getByLabel('Location (City & State)').fill('Kochi, Kerala');
-    await form.getByLabel('Primary Service Required').selectOption('dpr');
-    await form.getByLabel('Estimated Project Outlay').selectOption({ index: 2 });
+    await form.getByLabel('Primary Service Required').selectOption('setup');
+    await form.getByLabel('Estimated Project Outlay').selectOption({ index: 1 });
     await form.getByRole('button', { name: /Request Advisory Consultation/ }).click();
-    await expect(form.getByText('Thank you, Anita.')).toBeVisible();
-    await expect(form.getByText(/This is a preview build/)).toBeVisible();
-    expect(posts).toEqual([]);
+    await expect(form.locator('[data-enquiry-success]')).toBeVisible();
+    const calls = await composeCalls(page);
+    expect(calls).toHaveLength(1);
+    const body = new URL(calls[0].url).searchParams.get('body')!;
+    expect(body).toMatch(/Company[^\n]*:\s*Not provided/i);
+    expect(body).toMatch(/Project Summary:\s*Not provided/i);
+    expect(body).toContain('Business Setup & Scaling');
   });
 
   test('academy webinar CTA preselects the ₹199 webinar', async ({ page }) => {

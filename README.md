@@ -11,8 +11,8 @@ subsidies, business setup) and its 30-session Business Academy, Edappally, Kochi
   logos for the "Client Compass" testimonials and the logo marquee are in `src/assets/clients/`.
 - **Copy source:** `src/data/site.ts` (from the client's website copy blueprint PDF, which is intentionally not
   committed). Client decisions applied: the introductory webinar is **₹199 per participant** and business
-  consulting is **₹1,000 for 30 minutes**; forms are **visual only**; 3D is used
-  in the intro only.
+  consulting is **₹1,000 for 30 minutes**. The consulting form opens a prepared Gmail draft for the visitor
+  to review and send; other forms remain **visual only**. 3D is used in the intro only.
 
 ## Run
 
@@ -57,16 +57,17 @@ pnpm build && pnpm test                      # Playwright: routes, intro modes, 
 
 Placeholders are clearly labelled in the UI:
 
-1. Phone / WhatsApp number (Call/WhatsApp buttons are disabled until `company.phone` is set in `src/data/site.ts`).
-2. Exact office address / map pin (the map currently searches "Edappally, Kochi, Kerala").
-3. Founder portrait and the firm's own photography (stand-ins are CC0, see `/credits`). A vector (SVG) version of
+The company publishes `primeaxissolutions4@gmail.com` for all enquiries and does not publish a phone number.
+
+1. Exact office address / map pin (the map currently searches "Edappally, Kochi, Kerala").
+2. Founder portrait and the firm's own photography (stand-ins are CC0, see `/credits`). A vector (SVG) version of
    the logo would sharpen it at very large sizes; the current cut-outs come from the 1600px PNG.
-4. Real testimonial quotes from each client (the current ones are drafts) and the brand name of the frozen-foods
+3. Real testimonial quotes from each client (the current ones are drafts) and the brand name of the frozen-foods
    client (snowflake-and-rooster shield logo).
-5. Webinar and batch dates, registration/payment links.
-6. Approval of the Government Subsidy (PMEGP · AIF · ESS) copy, which was written from the page brief.
-7. Privacy, Terms and Refund policy text.
-8. A decision on removing `noindex` at launch (`BaseLayout.astro`, `noindex` prop defaults to `true`).
+4. Webinar and batch dates, registration/payment links.
+5. Approval of the Government Subsidy (PMEGP · AIF · ESS) copy, which was written from the page brief.
+6. Privacy, Terms and Refund policy text.
+7. A decision on removing `noindex` at launch (`BaseLayout.astro`, `noindex` prop defaults to `true`).
 
 ## Deploy
 

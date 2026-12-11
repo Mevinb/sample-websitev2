@@ -1,33 +1,12 @@
 ---
-// Office & communication details (editorial definition grid) + quick actions.
-// Phone / WhatsApp are pending (company.phone === null): the quick actions render disabled until a number is set.
+// Office and communication details. The company publishes email only, without a phone number.
+import Button from '@/components/Button.astro';
 import Icon from '@/components/Icon.astro';
 import { company } from '@/data/site';
 
-const phone = company.phone;
 const site = `https://${company.domain}`;
 const [addrName, ...addrRest] = company.address.split(', ');
 const addrLocality = addrRest.join(', ');
-
-type Action = { label: string; icon: string; href: string | null; sub: string; external?: boolean };
-const actions: Action[] = [
-  { label: 'Call', icon: 'phone', href: phone ? `tel:${phone.e164}` : null, sub: phone ? phone.display : company.phonePendingLabel },
-  {
-    label: 'WhatsApp',
-    icon: 'brand-whatsapp',
-    href: phone ? `https://wa.me/${phone.e164.replace(/\D/g, '')}` : null,
-    sub: phone ? phone.display : company.phonePendingLabel,
-    external: true,
-  },
-  { label: 'Email Consulting', icon: 'mail', href: `mailto:${company.email.consulting}`, sub: company.email.consulting },
-  { label: 'Email Academy', icon: 'mail', href: `mailto:${company.email.academy}`, sub: company.email.academy },
-];
-
-const emails = [
-  { label: 'Consulting', address: company.email.consulting },
-  { label: 'Academy', address: company.email.academy },
-];
-
 const dt = 'flex items-center gap-2.5 font-mono text-[0.6875rem] tracking-[0.16em] text-slate uppercase';
 const value = 'font-display text-[1.35rem] leading-[1.15] font-bold tracking-[-0.015em] text-ink';
 ---
@@ -36,66 +15,32 @@ const value = 'font-display text-[1.35rem] leading-[1.15] font-bold tracking-[-0
   <h2 id="details-title" class="t-h2 max-w-[14ch] text-ink lg:text-[3.4rem]" data-split>Office &amp; Communication Details</h2>
 
   <address class="not-italic">
-    <dl class="hairline mt-12 grid grid-cols-1 border-t sm:grid-cols-2" data-reveal-group="80">
-      <div class="hairline border-b py-7 sm:col-span-2" data-reveal>
+    <dl class="hairline mt-12 border-t" data-reveal-group="80">
+      <div class="hairline border-b py-7" data-reveal>
         <dt class={dt}><Icon name="map-pin" size={16} class="text-accent-ink" />Office Address</dt>
         <dd class="mt-4 font-display text-[clamp(1.6rem,2.4vw,2.15rem)] leading-[1.08] font-bold tracking-[-0.02em] text-ink">
           {addrName},<br />{addrLocality}
         </dd>
       </div>
 
-      <div class="hairline border-b py-7 sm:pr-8" data-reveal>
-        <dt class={dt}><Icon name="phone" size={16} class="text-accent-ink" />Phone / WhatsApp</dt>
-        <dd class="mt-4">
-          {
-            phone ? (
-              <a href={`tel:${phone.e164}`} class:list={[value, 'transition-colors duration-300 hover:text-accent-ink']}>
-                {phone.display}
-              </a>
-            ) : (
-              <span class="inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-2 text-[0.92rem] text-slate ring-1 ring-ink/10">
-                <Icon name="clock" size={16} />
-                {company.phonePendingLabel}
-              </span>
-            )
-          }
-        </dd>
-      </div>
-
-      <div class="hairline border-b py-7 sm:border-l sm:pl-8" data-reveal>
+      <div class="hairline border-b py-7" data-reveal>
         <dt class={dt}><Icon name="world" size={16} class="text-accent-ink" />Website</dt>
         <dd class="mt-4">
           <a href={site} class:list={[value, 'break-words transition-colors duration-300 hover:text-accent-ink']}>{company.website}</a>
         </dd>
       </div>
 
-      <div class="hairline border-b py-7 sm:col-span-2" data-reveal>
-        <dt class={dt}><Icon name="mail" size={16} class="text-accent-ink" />Email Addresses</dt>
-        <dd class="mt-3">
-          <ul class="divide-y divide-ink/8">
-            {
-              emails.map((e) => (
-                <li>
-                  <a
-                    href={`mailto:${e.address}`}
-                    class="group flex min-h-14 flex-col items-start gap-1 py-3 sm:flex-row sm:items-center sm:gap-6"
-                  >
-                    <span class="w-28 shrink-0 font-mono text-[0.72rem] tracking-[0.12em] text-slate uppercase">{e.label}</span>
-                    <span class:list={[value, 'max-w-full min-w-0 break-words transition-colors duration-300 group-hover:text-accent-ink sm:flex-1']}>
-                      {e.address}
-                    </span>
-                    <span class="hidden h-9 w-9 shrink-0 place-items-center rounded-full ring-1 ring-ink/12 transition-all duration-500 ease-[var(--ease-spring)] group-hover:bg-brand group-hover:text-paper group-hover:ring-brand sm:grid">
-                      <Icon name="arrow-up-right" size={16} />
-                    </span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
+      <div class="hairline border-b py-7" data-reveal>
+        <dt class={dt}><Icon name="mail" size={16} class="text-accent-ink" />Email Address</dt>
+        <dd class="mt-4">
+          <a
+            href={`mailto:${company.email.consulting}`}
+            class:list={[value, 'break-all transition-colors duration-300 hover:text-accent-ink']}
+          >{company.email.consulting}</a>
         </dd>
       </div>
 
-      <div class="py-7 sm:col-span-2" data-reveal>
+      <div class="py-7" data-reveal>
         <dt class={dt}><Icon name="clock" size={16} class="text-accent-ink" />Official Consultation Hours</dt>
         <dd class="mt-4">
           <p class={value}>{company.hours}</p>
@@ -105,58 +50,7 @@ const value = 'font-display text-[1.35rem] leading-[1.15] font-bold tracking-[-0
     </dl>
   </address>
 
-  <!-- Quick actions -->
   <div class="mt-6" data-reveal>
-    <p class="field-label">Quick actions</p>
-    <ul class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-      {
-        actions.map((a) => (
-          <li>
-            {a.href ? (
-              <a
-                href={a.href}
-                class="qa group relative flex h-full min-h-[4.5rem] items-center gap-4 rounded-[1.4rem] bg-paper p-3 pr-12 ring-1 ring-ink/8 transition-[box-shadow,translate] duration-500 ease-[var(--ease-spring)] hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgb(6_19_23/0.35)] hover:ring-ink/20 active:translate-y-0 lg:flex-col lg:items-start lg:gap-5 lg:p-4 lg:pr-4"
-                {...(a.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              >
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-mist transition-colors duration-500 group-hover:bg-brand group-hover:text-paper">
-                  <Icon name={a.icon} size={20} />
-                </span>
-                <span class="min-w-0 flex-1 lg:w-full">
-                  <span class="block font-medium text-ink">{a.label}</span>
-                  <span class="mt-0.5 block truncate font-mono text-[0.72rem] tracking-[0.02em] text-slate">{a.sub}</span>
-                </span>
-                <Icon
-                  name={a.external ? 'external-link' : 'arrow-up-right'}
-                  size={16}
-                  class="absolute top-1/2 right-4 -translate-y-1/2 text-slate transition-colors duration-300 group-hover:text-ink lg:top-5 lg:right-5 lg:translate-y-0"
-                />
-              </a>
-            ) : (
-              <a
-                role="link"
-                aria-disabled="true"
-                class="flex h-full min-h-[4.5rem] cursor-not-allowed items-center gap-4 rounded-[1.4rem] border border-dashed border-ink/20 p-3 lg:flex-col lg:items-start lg:gap-5 lg:p-4"
-              >
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-mist-2 text-slate/70">
-                  <Icon name={a.icon} size={20} />
-                </span>
-                <span class="min-w-0 flex-1 lg:w-full">
-                  <span class="block font-medium text-slate">{a.label}</span>
-                  <span class="mt-0.5 block truncate font-mono text-[0.72rem] tracking-[0.02em] text-slate">{a.sub}</span>
-                </span>
-              </a>
-            )}
-          </li>
-        ))
-      }
-    </ul>
-    {
-      !phone && (
-        <p class="mt-4 flex items-start gap-2.5 text-[0.88rem] leading-snug text-slate">
-          <Icon name="info-circle" size={18} class="mt-px shrink-0 text-accent-ink" />
-          <span>Call and WhatsApp: {company.phonePendingLabel.toLowerCase()}. Please email us in the meantime.</span>
-        </p>
-      )
-    }
+    <Button href={`mailto:${company.email.consulting}`} icon="mail">Email Us</Button>
   </div>
 </div>

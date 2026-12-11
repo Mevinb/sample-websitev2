@@ -11,8 +11,9 @@ interface Props {
   href?: string | null;
   size?: 'sm' | 'md' | 'lg';
   tone?: 'color' | 'light';
+  loading?: 'eager' | 'lazy';
 }
-const { class: cls = '', href = '/', size = 'md', tone = 'color' } = Astro.props;
+const { class: cls = '', href = '/', size = 'md', tone = 'color', loading = 'eager' } = Astro.props;
 const markSize = { sm: 34, md: 42, lg: 56 }[size];
 const wordH = { sm: 24, md: 30, lg: 40 }[size];
 const wordW = Math.round((wordH * wordColor.width) / wordColor.height);
@@ -27,6 +28,7 @@ const Tag = href ? 'a' : 'span';
   <LogoMark
     size={markSize}
     variant={tone}
+    loading={loading}
     class="shrink-0 transition-transform duration-[900ms] ease-[var(--ease-spring)] group-hover:rotate-[22.5deg]"
   />
   <Image
@@ -35,7 +37,7 @@ const Tag = href ? 'a' : 'span';
     width={wordW}
     height={wordH}
     densities={[1, 2]}
-    loading="eager"
+    loading={loading}
     decoding="async"
     class="select-none"
   />

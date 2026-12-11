@@ -256,7 +256,10 @@ export class IntroScene {
     return 1;
   }
 
-  resize(width: number, height: number) {
+  resize(width: number, height: number, force = false) {
+    // ResizeObserver also reports the initial size, and browsers can repeat a size notification.
+    // Avoid clearing/reallocating the drawing buffers until the viewport or pixel ratio changes.
+    if (!force && this.keys && width === this.size.w && height === this.size.h) return;
     this.size = { w: width, h: height };
     const portrait = width / height < 0.85;
     if (!this.keys || portrait !== this.portrait) this.buildCurves(portrait);
@@ -320,13 +323,14 @@ export class IntroScene {
     this.watchPerformance(performance.now() - start);
   }
 
-  /** Measures real frame cadence for the first ~2 s and steps quality down if the device struggles. */
+  /** Samples bounded cadence windows and steps quality down when the device struggles. */
   private lastFrame = 0;
   private watchPerformance(_cpuMs: number) {
+    if (this.downgraded >= 2) return;
     const now = performance.now();
     if (this.lastFrame) this.frameTimes.push(now - this.lastFrame);
     this.lastFrame = now;
-    if (this.frameTimes.length < 90 || this.downgraded >= 2) return;
+    if (this.frameTimes.length < 90) return;
     const sorted = [...this.frameTimes].sort((a, b) => a - b);
     const median = sorted[Math.floor(sorted.length / 2)];
     this.frameTimes = [];
@@ -339,9 +343,8 @@ export class IntroScene {
         this.composer.dispose();
         this.composer = null;
       }
-      this.resize(this.size.w, this.size.h);
-    } else {
-      this.downgraded = 2; // stable: stop measuring
+      // setPixelRatio changes the buffer even though the CSS viewport size is unchanged.
+      this.resize(this.size.w, this.size.h, true);
     }
   }
 

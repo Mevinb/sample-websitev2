@@ -12,10 +12,12 @@ interface Props {
   variant?: 'color' | 'light' | 'mono';
   class?: string;
   alt?: string;
+  loading?: 'eager' | 'lazy';
 }
-const { size = 32, variant = 'color', class: cls, alt = '' } = Astro.props;
+const { size = 32, variant = 'color', class: cls, alt = '', loading = 'eager' } = Astro.props;
 const ratio = markColor.height / markColor.width;
-const mono = variant === 'mono' ? await getImage({ src: markColor, width: Math.min(640, Math.max(160, size * 2)), format: 'png' }) : null;
+// Only the alpha channel is used by the CSS mask; WebP keeps it sharp with fewer bytes.
+const mono = variant === 'mono' ? await getImage({ src: markColor, width: Math.min(640, Math.max(160, size * 2)), format: 'webp', quality: 100 }) : null;
 ---
 
 {
@@ -32,7 +34,7 @@ const mono = variant === 'mono' ? await getImage({ src: markColor, width: Math.m
       width={size}
       height={Math.round(size * ratio)}
       densities={[1, 2]}
-      loading="eager"
+      loading={loading}
       decoding="async"
       class:list={['select-none', cls]}
       aria-hidden={alt ? undefined : 'true'}

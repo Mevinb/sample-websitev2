@@ -241,7 +241,7 @@ test.describe('client stories', () => {
     await expect(page.locator(`#${panelId}`)).toBeVisible();
     await page.keyboard.press('ArrowRight');
     await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByText('Testimonial text is placeholder copy')).toBeVisible();
+    await expect(page.getByText('Testimonial text is placeholder copy', { exact: false })).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 

@@ -21,7 +21,8 @@
 - Shared motion attributes: `data-reveal`, `data-reveal-group`, `data-split`, `data-axis`, `data-scrub-words`;
   `<Disclosure>` is a details/summary accordion animated by `src/scripts/motion.ts`.
 - Client logos: `src/assets/clients/*.jpg` (square, shown as circular coins), data in `site.ts` → `clients`. The
-  testimonial quotes are DRAFTS (`clients.draft = true` shows a footnote); one brand name is unconfirmed (`name: null`).
+  testimonial quotes are DRAFTS (`clients.draft = true` is internal; the client requested no visible draft footnote);
+  one brand name is unconfirmed (`name: null`).
 - Forms are visual-only by client decision (`EnquiryForm.astro` validates and shows a success state, never sends).
 - Intro modes are set by an inline script on `<html data-intro="cinematic|static">`; the section hook is
   `[data-intro-root]`. Don't select `[data-intro]`, because it also matches `<html>`.

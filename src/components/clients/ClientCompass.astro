@@ -174,14 +174,6 @@ const tabLabel = (s: (typeof stories)[number]) => (s.name ? `${s.name}, ${s.cate
       </div>
     </div>
 
-    {
-      clients.draft && (
-        <p class="hairline-dark mt-14 flex items-start gap-2.5 border-t pt-6 font-mono text-[0.6875rem] leading-relaxed tracking-[0.06em] text-fog md:mt-20">
-          <Icon name="info-circle" size={14} class="mt-[0.15em] shrink-0 text-accent" />
-          <span>{clients.draftNote}</span>
-        </p>
-      )
-    }
   </div>
 </section>
 

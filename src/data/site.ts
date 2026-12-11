@@ -516,7 +516,6 @@ export interface ClientStory {
 
 export const clients = {
   draft: true,
-  draftNote: 'Testimonial text is placeholder copy pending each client’s approval.',
   eyebrow: 'Client Stories',
   title: 'Brands that found their direction with us.',
   lead: 'Food and beverage businesses we have helped plan, fund, set up and scale.',

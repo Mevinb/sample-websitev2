@@ -5,7 +5,16 @@ test('unrecognised enquiry URL values do not break validation or the email draft
   page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript(() => {
     const calls: { url: string; target: string }[] = [];
+    const appCalls: { href: string; userGesture: boolean }[] = [];
     Object.defineProperty(window, '__composeCalls', { value: calls });
+    Object.defineProperty(window, '__appComposeCalls', { value: appCalls });
+    document.addEventListener('click', (event) => {
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('[data-gmail-compose]');
+      if (!link) return;
+      const href = link.getAttribute('href') ?? '';
+      appCalls.push({ href, userGesture: navigator.userActivation.isActive });
+      if (href.startsWith('intent:') || href.startsWith('mailto:')) event.preventDefault();
+    }, true);
     window.open = (url, target) => {
       calls.push({ url: String(url), target: target ?? '' });
       return null;
@@ -33,12 +42,16 @@ test('unrecognised enquiry URL values do not break validation or the email draft
   expect(mailtoDraft.searchParams.get('body')).toContain('Detailed Project Report & Market Study');
   const primaryHref = await primary.getAttribute('href');
   const calls = await page.evaluate(() => (window as unknown as { __composeCalls: { url: string; target: string }[] }).__composeCalls);
-  expect(calls).toHaveLength(1);
+  const appCalls = await page.evaluate(() => (window as unknown as { __appComposeCalls: { href: string; userGesture: boolean }[] }).__appComposeCalls);
   if (info.project.name === 'mobile') {
-    expect(primaryHref).toBe(mailtoHref);
+    expect(calls).toEqual([]);
+    expect(appCalls).toEqual([{ href: primaryHref, userGesture: true }]);
+    expect(primaryHref).toBe(`intent:${mailtoHref!.slice('mailto:'.length)}#Intent;scheme=mailto;action=android.intent.action.SENDTO;package=com.google.android.gm;end`);
     expect(await primary.getAttribute('target')).toBeNull();
-    expect(calls[0]).toEqual({ url: mailtoHref, target: '_self' });
+    await expect(root.locator('[data-mailto-compose]')).toBeVisible();
   } else {
+    expect(appCalls).toEqual([]);
+    expect(calls).toHaveLength(1);
     const gmailDraft = new URL(primaryHref!);
     expect(gmailDraft.origin).toBe('https://mail.google.com');
     expect(gmailDraft.searchParams.get('to')).toBe('primeaxissolutions4@gmail.com');

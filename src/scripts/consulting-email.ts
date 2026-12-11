@@ -32,6 +32,8 @@ export function prepareConsultingEmail(form: HTMLFormElement, recipient: string,
   const gmail = new URL('https://mail.google.com/mail/');
   gmail.search = new URLSearchParams({ view: 'cm', fs: '1', to: recipient, su: subject, body }).toString();
   const mailto = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  // Chrome on Android converts this opaque intent URI back to the mailto data for Gmail.
+  const androidGmail = `intent:${mailto.slice('mailto:'.length)}#Intent;scheme=mailto;action=android.intent.action.SENDTO;package=com.google.android.gm;end`;
 
-  return { gmail: gmail.href, mailto };
+  return { gmail: gmail.href, mailto, androidGmail };
 }

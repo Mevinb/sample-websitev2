@@ -11,8 +11,9 @@ subsidies, business setup) and its 30-session Business Academy, Edappally, Kochi
   logos for the "Client Compass" testimonials and the logo marquee are in `src/assets/clients/`.
 - **Copy source:** `src/data/site.ts` (from the client's website copy blueprint PDF, which is intentionally not
   committed). Client decisions applied: the introductory webinar is **₹199 per participant** and business
-  consulting is **₹1,000 for 30 minutes**. The consulting form opens a prepared draft in the phone's email app
-  on mobile or Gmail web on desktop; the visitor reviews and sends it. Other forms remain **visual only**.
+  consulting is **₹1,000 for 30 minutes**. The consulting form opens a prepared Gmail app draft on Android
+  Chrome, with an email-app fallback; other phones use their email app and desktop uses Gmail web. The visitor
+  reviews and sends it. Other forms remain **visual only**.
   3D is used in the intro only.
 
 ## Run

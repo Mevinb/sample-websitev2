@@ -278,26 +278,27 @@ const gmailDraft = variant === 'consulting';
         invalid[0].focus();
         return;
       }
+      let launchDraft: (() => void) | undefined;
       if (variant === 'consulting') {
         const draft = prepareConsultingEmail(form, root.dataset.emailRecipient!, root.dataset.consultationFee!);
         const gmailLink = success.querySelector<HTMLAnchorElement>('[data-gmail-compose]');
         const mailtoLink = success.querySelector<HTMLAnchorElement>('[data-mailto-compose]');
-        const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        const android = /Android/i.test(navigator.userAgent);
+        const mobile = android || /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
           (matchMedia('(pointer: coarse)').matches && matchMedia('(max-width: 800px)').matches);
         if (gmailLink) {
-          gmailLink.href = mobile ? draft.mailto : draft.gmail;
+          gmailLink.href = android ? draft.androidGmail : mobile ? draft.mailto : draft.gmail;
           if (mobile) {
             gmailLink.removeAttribute('target');
-            gmailLink.querySelector('span')!.textContent = 'Open email app';
+            gmailLink.querySelector('span')!.textContent = android ? 'Open Gmail app' : 'Open email app';
           }
         }
         if (mailtoLink) {
           mailtoLink.href = draft.mailto;
-          mailtoLink.hidden = mobile;
+          mailtoLink.hidden = mobile && !android;
         }
-        // Keep this synchronous with the submit click so the phone can hand off to its email app.
-        if (mobile) window.open(draft.mailto, '_self');
-        else window.open(draft.gmail, '_blank', 'noopener,noreferrer');
+        // Launch during the user's submit gesture; Chrome requires it for Android app intents.
+        launchDraft = mobile ? () => gmailLink?.click() : () => window.open(draft.gmail, '_blank', 'noopener,noreferrer');
       } else {
         const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim().split(/\s+/)[0];
         const title = success.querySelector('[data-success-title]');
@@ -307,6 +308,7 @@ const gmailDraft = variant === 'consulting';
       success.classList.remove('hidden');
       success.classList.add('flex');
       success.focus({ preventScroll: true });
+      launchDraft?.();
     });
 
     root.querySelector('[data-enquiry-reset]')?.addEventListener('click', () => {

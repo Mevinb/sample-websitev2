@@ -1,79 +1,135 @@
 ---
-// Shared layout for the policy pages. The client has not supplied policy text yet, so this renders a
-// clear draft notice plus the topics the final policy is expected to cover — never actual legal terms.
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icon from '@/components/Icon.astro';
 import LegalHero from './LegalHero.astro';
 import LegalNav from './LegalNav.astro';
 import { company } from '@/data/site';
 
-interface Props {
-  /** Policy name, e.g. "Privacy Policy". */
-  title: string;
-  description: string;
-  /** Generic headings the final policy is expected to cover. */
-  topics: string[];
+interface Detail {
+  label: string;
+  value: string;
 }
 
-const { title, description, topics } = Astro.props;
+interface Section {
+  heading: string;
+  paragraphs?: string[];
+  bullets?: { label?: string; text: string }[];
+  closing?: string[];
+  details?: Detail[];
+  detailsHeadings?: [string, string];
+}
+
+interface Policy {
+  effectiveDate: string;
+  intro: string[];
+  details?: Detail[];
+  detailsHeadings?: [string, string];
+  sections: Section[];
+}
+
+interface Props {
+  title: string;
+  description: string;
+  policy: Policy;
+}
+
+const { title, description, policy } = Astro.props;
+const email = company.email.consulting;
+const sectionId = (heading: string) =>
+  'section-' + (heading.match(/^\d+(?:\.\d+)?/)?.[0]?.replace('.', '-') ?? heading.toLowerCase().replace(/\W+/g, '-'));
 ---
 
-<BaseLayout title={title} description={description} noindex>
-  <LegalHero eyebrow="Legal" title={title} />
+<BaseLayout title={title} description={description}>
+  <LegalHero eyebrow="Legal" title={title} lead={'Effective date: ' + policy.effectiveDate} />
 
   <section class="container-x pb-28 md:pb-40">
     <div class="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
-      <aside class="order-2 lg:order-1 lg:col-span-3">
-        <LegalNav />
-      </aside>
+      <aside class="order-2 lg:order-1 lg:col-span-3"><LegalNav /></aside>
 
-      <div class="order-1 max-w-3xl lg:order-2 lg:col-span-8 lg:col-start-5">
-        <div class="bezel" data-reveal role="note">
-          <div class="bezel-core flex flex-col gap-6 p-7 sm:flex-row sm:items-start md:p-9">
-            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-paper">
-              <Icon name="file-alert" size={22} />
-            </span>
-            <div>
-              <p class="font-mono text-[0.6875rem] font-medium tracking-[0.18em] text-accent-ink uppercase">Notice</p>
-              <p class="mt-3 font-display text-[clamp(1.25rem,1.8vw,1.6rem)] leading-[1.25] font-bold tracking-[-0.015em] text-ink">
-                Draft placeholder — the final {title} will be supplied and approved by {company.name} before launch.
-              </p>
-            </div>
+      <article class="order-1 min-w-0 max-w-3xl lg:order-2 lg:col-span-8 lg:col-start-5" aria-label={title}>
+        {policy.details && (
+          <div class="overflow-hidden rounded-[1.5rem] border border-ink/10 bg-paper" data-reveal>
+            {policy.detailsHeadings && (
+              <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-4 bg-ink px-5 py-3 font-mono text-[0.6875rem] tracking-[0.1em] text-mist uppercase sm:px-7">
+                <span>{policy.detailsHeadings[0]}</span><span>{policy.detailsHeadings[1]}</span>
+              </div>
+            )}
+            <dl>
+              {policy.details.map((detail) => (
+                <div class="grid grid-cols-1 gap-1 border-t border-ink/10 px-5 py-4 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] sm:gap-4 sm:px-7">
+                  <dt class="text-[0.875rem] font-semibold text-ink">{detail.label}</dt>
+                  <dd class="min-w-0 text-[0.95rem] leading-relaxed text-slate [overflow-wrap:anywhere]">{detail.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
+        )}
+
+        <div class:list={['space-y-5 text-[1rem] leading-[1.75] text-graphite sm:text-[1.0625rem]', policy.details ? 'mt-10' : '']}>
+          {policy.intro.map((paragraph) => <p>{paragraph}</p>)}
         </div>
 
-        <div class="mt-16 md:mt-20">
-          <h2 class="t-h3 text-ink" data-reveal>Topics the final policy is expected to cover</h2>
-          <ol class="mt-8 border-b hairline" data-reveal-group="70">
-            {
-              topics.map((topic, i) => (
-                <li class="flex items-baseline gap-5 border-t hairline py-5" data-reveal>
-                  <span class="w-7 shrink-0 font-mono text-[0.75rem] text-slate">{String(i + 1).padStart(2, '0')}</span>
-                  <span class="flex-1 text-[1.05rem] text-ink">{topic}</span>
-                  <span class="hidden shrink-0 font-mono text-[0.625rem] tracking-[0.16em] text-slate uppercase sm:inline">
-                    To be supplied
-                  </span>
-                </li>
-              ))
-            }
-          </ol>
+        <div class="mt-12 space-y-12 md:mt-16 md:space-y-16">
+          {policy.sections.map((section) => (
+            <section id={sectionId(section.heading)} class="scroll-mt-32 border-t hairline pt-8 md:pt-10">
+              <h2 class="font-display text-[clamp(1.35rem,2vw,1.8rem)] leading-tight font-bold tracking-[-0.02em] text-ink">
+                <span class="mr-2 text-brand-mid">{section.heading.match(/^\d+(?:\.\d+)?/)?.[0]}</span>{' '}
+                <span>{section.heading.replace(/^\d+(?:\.\d+)?\s*/, '')}</span>
+              </h2>
+              {section.paragraphs && (
+                <div class="mt-5 space-y-5 text-[1rem] leading-[1.75] text-graphite sm:text-[1.0625rem]">
+                  {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+                </div>
+              )}
+              {section.bullets && (
+                <ul class="mt-5 list-disc space-y-4 pl-5 text-[1rem] leading-[1.75] text-graphite marker:text-brand-mid sm:text-[1.0625rem]">
+                  {section.bullets.map((bullet) => (
+                    <li class="pl-1">
+                      {bullet.label && <strong class="font-semibold text-ink">{bullet.label}: </strong>}
+                      {bullet.text}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {section.closing && (
+                <div class="mt-5 space-y-5 text-[1rem] leading-[1.75] text-graphite sm:text-[1.0625rem]">
+                  {section.closing.map((paragraph) => <p>{paragraph}</p>)}
+                </div>
+              )}
+              {section.details && (
+                <div class="mt-6 overflow-hidden rounded-[1.5rem] border border-ink/10 bg-paper">
+                  {section.detailsHeadings && (
+                    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-4 bg-ink px-5 py-3 font-mono text-[0.6875rem] tracking-[0.1em] text-mist uppercase sm:px-7">
+                      <span>{section.detailsHeadings[0]}</span><span>{section.detailsHeadings[1]}</span>
+                    </div>
+                  )}
+                  <dl>
+                    {section.details.map((detail) => (
+                      <div class="grid grid-cols-1 gap-1 border-t border-ink/10 px-5 py-4 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] sm:gap-4 sm:px-7">
+                        <dt class="text-[0.875rem] font-semibold text-ink">{detail.label}</dt>
+                        <dd class="min-w-0 text-[0.95rem] leading-relaxed text-slate [overflow-wrap:anywhere]">
+                          {detail.value === email ? (
+                            <a class="text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-brand-mid" href={'mailto:' + email}>{email}</a>
+                          ) : detail.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+            </section>
+          ))}
         </div>
 
         <div class="mt-16 rounded-[1.75rem] bg-ink p-7 text-mist md:mt-20 md:p-9" data-reveal>
-          <h2 class="font-display text-xl font-bold">Questions in the meantime</h2>
-          <p class="mt-3 max-w-[56ch] text-[0.975rem] leading-relaxed text-fog">
-            For any question about this policy, write to our team. We respond during office hours
-            ({company.hoursShort}).
-          </p>
-          <a
-            href={`mailto:${company.email.consulting}`}
-            class="group mt-6 inline-flex min-h-11 max-w-full items-center gap-3 text-[1.05rem] text-mist underline decoration-white/25 underline-offset-[6px] transition-colors hover:decoration-accent"
-          >
+          <h2 class="font-display text-xl font-bold">Questions about this policy?</h2>
+          <p class="mt-3 max-w-[56ch] text-[0.975rem] leading-relaxed text-fog">Write to the Prime Axis Solutions team.</p>
+          <a href={'mailto:' + email} class="group mt-6 inline-flex min-h-11 max-w-full items-center gap-3 text-[1.05rem] text-mist underline decoration-white/25 underline-offset-[6px] transition-colors hover:decoration-accent">
             <Icon name="mail" size={19} class="shrink-0 text-accent" />
-            <span class="min-w-0 break-all">{company.email.consulting}</span>
+            <span class="min-w-0 break-all">{email}</span>
           </a>
         </div>
-      </div>
+      </article>
     </div>
   </section>
 </BaseLayout>

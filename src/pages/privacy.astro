@@ -1,20 +1,11 @@
 ---
 import LegalPage from '@/components/legal/LegalPage.astro';
 import { company } from '@/data/site';
-
-const topics = [
-  'Information collected through enquiry, contact and registration forms',
-  'How that information is used',
-  'Sharing of information with third parties',
-  'Retention of information',
-  'Security of information',
-  'Your rights and how to make a request',
-  'Updates to this policy',
-];
+import { legalPolicies } from '@/data/legal';
 ---
 
 <LegalPage
   title="Privacy Policy"
-  description={`Privacy Policy for ${company.name} (draft placeholder pending the final approved policy).`}
-  topics={topics}
+  description={`Read the ${company.name} Privacy Policy, including how personal and business data is used, shared and handled, and how to contact the Grievance Officer.`}
+  policy={legalPolicies.privacy}
 />

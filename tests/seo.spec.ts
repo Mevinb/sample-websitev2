@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 const origin = 'https://www.primeaxisbiz.com';
-const publicPages = ['/', '/consulting', '/webinar', '/academy', '/about', '/contact'];
-const draftPages = ['/privacy', '/terms', '/refund', '/credits'];
+const publicPages = ['/', '/consulting', '/webinar', '/academy', '/about', '/contact', '/privacy', '/terms', '/refund'];
+const draftPages = ['/credits'];
 
 test('public pages are indexable with distinct canonical metadata', async ({ page }) => {
   const titles = new Set<string>();

@@ -1,21 +1,11 @@
 ---
 import LegalPage from '@/components/legal/LegalPage.astro';
 import { company } from '@/data/site';
-
-const topics = [
-  'Use of this website',
-  'Consulting and advisory engagements',
-  'Business Academy enrolment and participation',
-  'Webinar registrations',
-  'Programme materials, templates and intellectual property',
-  'Limitation of liability',
-  'Governing law and jurisdiction',
-  'Changes to these terms',
-];
+import { legalPolicies } from '@/data/legal';
 ---
 
 <LegalPage
   title="Terms & Conditions"
-  description={`Terms & Conditions for ${company.name} (draft placeholder pending the final approved terms).`}
-  topics={topics}
+  description={`Read the Terms & Conditions for ${company.name} consulting, webinars and educational programmes, including client responsibilities and service terms.`}
+  policy={legalPolicies.terms}
 />

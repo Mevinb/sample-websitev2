@@ -1,9 +1,9 @@
 // Single source of truth for site copy.
 // Source: "Prime Axis Solutions — Website Copy Blueprint" (client PDF) + client decisions
-// (₹199 introductory webinar, ₹1,000 / 30-minute consultations, Gmail consultation drafts).
+// (₹199 introductory webinar, ₹1,000 / 30-minute consultations, prepared email drafts).
 // Anything not confirmed by the client is marked PENDING.
 
-const contactEmail = 'primeaxissolutions4@gmail.com';
+const contactEmail = 'Info@primeaxisbiz.com';
 
 export const company = {
   name: 'Prime Axis Solutions',

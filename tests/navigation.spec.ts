@@ -41,7 +41,7 @@ test.describe('mobile navigation accessibility', () => {
     const toggle = page.locator('[data-menu-toggle]');
     const menu = page.locator('#mobile-menu');
     await toggle.click();
-    const email = menu.getByRole('link', { name: 'primeaxissolutions4@gmail.com' });
+    const email = menu.getByRole('link', { name: 'Info@primeaxisbiz.com' });
     await email.focus();
     await expect(email).toBeInViewport();
     expect(await menu.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);

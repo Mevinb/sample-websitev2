@@ -38,7 +38,7 @@ test('unrecognised enquiry URL values do not break validation or the email draft
   const mailtoHref = await root.locator('[data-mailto-compose]').getAttribute('href');
   const mailtoDraft = new URL(mailtoHref!);
   expect(mailtoDraft.protocol).toBe('mailto:');
-  expect(mailtoDraft.pathname).toBe('primeaxissolutions4@gmail.com');
+  expect(mailtoDraft.pathname).toBe('Info@primeaxisbiz.com');
   expect(mailtoDraft.searchParams.get('body')).toContain('Detailed Project Report & Market Study');
   const primaryHref = await primary.getAttribute('href');
   const calls = await page.evaluate(() => (window as unknown as { __composeCalls: { url: string; target: string }[] }).__composeCalls);
@@ -54,7 +54,7 @@ test('unrecognised enquiry URL values do not break validation or the email draft
     expect(calls).toHaveLength(1);
     const gmailDraft = new URL(primaryHref!);
     expect(gmailDraft.origin).toBe('https://mail.google.com');
-    expect(gmailDraft.searchParams.get('to')).toBe('primeaxissolutions4@gmail.com');
+    expect(gmailDraft.searchParams.get('to')).toBe('Info@primeaxisbiz.com');
     expect(gmailDraft.searchParams.get('body')).toBe(mailtoDraft.searchParams.get('body'));
     expect(await primary.getAttribute('target')).toBe('_blank');
     expect(calls[0]).toEqual({ url: primaryHref, target: '_blank' });
@@ -88,7 +88,7 @@ test('forms offer email instead of native submission when JavaScript is unavaila
       const root = page.locator('[data-enquiry]');
       await expect(root.locator('form')).toHaveAttribute('inert', '');
       await expect(root.locator('button[type="submit"]')).toBeDisabled();
-      await expect(root.locator('[data-form-fallback] a')).toHaveAttribute('href', 'mailto:primeaxissolutions4@gmail.com');
+      await expect(root.locator('[data-form-fallback] a')).toHaveAttribute('href', 'mailto:Info@primeaxisbiz.com');
       await expect(root.locator('[data-form-fallback] a')).toBeVisible();
     }
   } finally {

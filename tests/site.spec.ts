@@ -70,7 +70,7 @@ async function expectPreparedEnquiryDraft(page: Page, root: ReturnType<Page['loc
   const mailtoHref = await fallback.getAttribute('href');
   const draft = new URL(mailtoHref!);
   expect(draft.protocol).toBe('mailto:');
-  expect(draft.pathname).toBe('primeaxissolutions4@gmail.com');
+  expect(draft.pathname).toBe('Info@primeaxisbiz.com');
   const subject = draft.searchParams.get('subject');
   const body = draft.searchParams.get('body');
   expect(subject).toBeTruthy();
@@ -219,7 +219,7 @@ test.describe('enquiry forms', () => {
     const mailtoHref = await mailtoFallback.getAttribute('href');
     const emailDraft = new URL(mailtoHref!);
     expect(emailDraft.protocol).toBe('mailto:');
-    expect(emailDraft.pathname).toBe('primeaxissolutions4@gmail.com');
+    expect(emailDraft.pathname).toBe('Info@primeaxisbiz.com');
     expect(emailDraft.searchParams.get('subject')).toMatch(/consult/i);
     const body = emailDraft.searchParams.get('body')!;
     for (const label of ['Full Name', 'Phone', 'Email', 'Company', 'Location', 'Service', 'Estimated Project Outlay', 'Consultation Fee', 'Project Summary']) {
@@ -248,7 +248,7 @@ test.describe('enquiry forms', () => {
       expect(gmailDraft.pathname).toBe('/mail/');
       expect(gmailDraft.searchParams.get('view')).toBe('cm');
       expect(gmailDraft.searchParams.get('fs')).toBe('1');
-      expect(gmailDraft.searchParams.get('to')).toBe('primeaxissolutions4@gmail.com');
+      expect(gmailDraft.searchParams.get('to')).toBe('Info@primeaxisbiz.com');
       expect(gmailDraft.searchParams.get('su')).toBe(emailDraft.searchParams.get('subject'));
       expect(gmailDraft.searchParams.get('body')).toBe(body);
       expect(await gmailFallback.getAttribute('target')).toBe('_blank');
@@ -329,7 +329,7 @@ test.describe('enquiry forms', () => {
       expect(await appComposeCalls(page)).toEqual([{ href: intentHref, userGesture: true, successVisible: true }]);
 
       const draft = new URL(mailtoHref!);
-      expect(draft.pathname).toBe('primeaxissolutions4@gmail.com');
+      expect(draft.pathname).toBe('Info@primeaxisbiz.com');
       expect(draft.searchParams.get('subject')).toBe('Business consultation request: Maple Foods');
       const body = draft.searchParams.get('body')!;
       for (const detail of [
@@ -402,7 +402,7 @@ test.describe('enquiry forms', () => {
     const mailtoHref = await fallback.getAttribute('href');
     const draft = new URL(mailtoHref!);
     expect(draft.protocol).toBe('mailto:');
-    expect(draft.pathname).toBe('primeaxissolutions4@gmail.com');
+    expect(draft.pathname).toBe('Info@primeaxisbiz.com');
     expect(draft.searchParams.get('subject')).toMatch(/contact|inquiry/i);
     expect(draft.searchParams.get('subject')).toContain('Business Consulting & Loan Facilitation');
     const body = draft.searchParams.get('body')!;
@@ -430,7 +430,7 @@ test.describe('enquiry forms', () => {
       expect(gmailDraft.origin).toBe('https://mail.google.com');
       expect(gmailDraft.pathname).toBe('/mail/');
       expect(gmailDraft.searchParams.get('view')).toBe('cm');
-      expect(gmailDraft.searchParams.get('to')).toBe('primeaxissolutions4@gmail.com');
+      expect(gmailDraft.searchParams.get('to')).toBe('Info@primeaxisbiz.com');
       expect(gmailDraft.searchParams.get('su')).toBe(draft.searchParams.get('subject'));
       expect(gmailDraft.searchParams.get('body')).toBe(body);
     }

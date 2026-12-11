@@ -9,7 +9,7 @@
   Headless Chromium uses SwiftShader, which drops the intro to the low tier (no bloom); that's expected.
 - All copy lives in `src/data/site.ts` (from the client PDF, which must stay out of git because the repo is public).
   Don't invent stats, testimonials, prices or dates.
-- Company contact email is `primeaxissolutions4@gmail.com` for all enquiries. Do not publish a company phone
+- Company contact email is `Info@primeaxisbiz.com` for all enquiries. Do not publish a company phone
   placeholder or Call/WhatsApp actions; visitor phone fields in enquiry forms are separate.
 - Brand: the client's real logo (teal compass star + "PRIME AXIS / SOLUTIONS"). Cut-outs live in `src/assets/brand/`
   (`mark-color|light`, `wordmark-color|light`, `lockup-*`), generated from the supplied artwork; use `<Logo tone>` and

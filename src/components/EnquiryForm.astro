@@ -40,7 +40,11 @@ const gmailDraft = variant === 'consulting';
   id={id}
 >
   <div class="bezel-core relative p-6 [--accent-ui:var(--color-brand-mid)] sm:p-8 md:p-10">
-    <form novalidate data-enquiry-form class="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-2" aria-label="Enquiry form">
+    <p class="mb-6 text-slate" data-form-fallback>
+      For enquiries, email{' '}
+      <a href={`mailto:${company.email.consulting}`} class="break-all text-ink underline underline-offset-4">{company.email.consulting}</a>.
+    </p>
+    <form inert novalidate data-enquiry-form class="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-2" aria-label="Enquiry form">
       {
         toggle && (
           <fieldset class="md:col-span-2">
@@ -159,7 +163,7 @@ const gmailDraft = variant === 'consulting';
           <Icon name="alert-circle" size={16} class="shrink-0 text-accent-ink" />
           {gmailDraft ? consulting.enquiry.emailDraft.notice : formNotice}
         </p>
-        <Button type="submit" variant="dark" data-submit-label>{submitLabel}</Button>
+        <Button type="submit" variant="dark" disabled data-submit-label>{submitLabel}</Button>
       </div>
     </form>
 
@@ -245,7 +249,7 @@ const gmailDraft = variant === 'consulting';
     });
 
     const setType = (value: string) => {
-      const radio = form.querySelector<HTMLInputElement>(`input[name=type][value="${value}"]`);
+      const radio = [...form.querySelectorAll<HTMLInputElement>('input[name=type]')].find((input) => input.value === value);
       if (radio) {
         radio.checked = true;
         syncAcademy();
@@ -256,7 +260,7 @@ const gmailDraft = variant === 'consulting';
     if (params.get('type')) setType(params.get('type')!);
     const service = params.get('service');
     const select = form.querySelector<HTMLSelectElement>('select[name=service]');
-    if (service && select?.querySelector(`option[value="${service}"]`)) select.value = service;
+    if (service && select && [...select.options].some((option) => option.value === service)) select.value = service;
     document.querySelectorAll<HTMLElement>('[data-form-type]').forEach((link) =>
       link.addEventListener('click', () => setType(link.dataset.formType!)),
     );
@@ -299,5 +303,13 @@ const gmailDraft = variant === 'consulting';
       form.hidden = false;
       form.querySelector<HTMLInputElement>('input:not([type=radio])')?.focus();
     });
+
+    // Enable inputs only after submission is handled locally. A script/network failure must not
+    // fall back to a native GET that puts the visitor's contact details in the page URL.
+    form.inert = false;
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = false;
+    const fallback = root.querySelector<HTMLElement>('[data-form-fallback]');
+    if (fallback) fallback.hidden = true;
   });
 </script>

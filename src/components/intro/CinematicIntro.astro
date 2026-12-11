@@ -20,18 +20,25 @@ const chapterStarts = [8, 30, 52, 74];
     var reason = '';
     try {
       var q = new URLSearchParams(location.search).get('intro');
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) mode = 'static';
-      if (!('WebGLRenderingContext' in window)) mode = 'static';
-      if (location.hash.length > 1) mode = 'static';
       if (sessionStorage.getItem('pa-intro-seen') === '1') {
         mode = 'static';
         reason = 'seen';
       }
-      if (q === '1' && 'WebGLRenderingContext' in window) {
+      if (q === '1') {
         mode = 'cinematic';
         reason = '';
       }
       if (q === '0') mode = 'static';
+      // Replay may override a previous visit, but never accessibility or a deep link.
+      if (location.hash.length > 1) mode = 'static';
+      if (!('WebGLRenderingContext' in window)) {
+        mode = 'static';
+        reason = 'webgl';
+      }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        mode = 'static';
+        reason = 'motion';
+      }
     } catch (e) {
       mode = 'static';
     }
@@ -145,8 +152,7 @@ const chapterStarts = [8, 30, 52, 74];
   }
   .intro-stage {
     position: relative;
-    height: 100svh;
-    min-height: 34rem;
+    min-height: max(100svh, 34rem);
     overflow: hidden;
     isolation: isolate;
   }
@@ -317,7 +323,7 @@ const chapterStarts = [8, 30, 52, 74];
     z-index: 4;
     left: 0;
     right: 0;
-    bottom: 12svh;
+    bottom: calc(100% - 88svh);
     text-align: center;
     padding-inline: var(--gutter);
   }
@@ -385,23 +391,23 @@ const chapterStarts = [8, 30, 52, 74];
   }
   .intro-act-1 {
     left: var(--gutter);
-    bottom: 13svh;
+    bottom: calc(100% - 87svh);
   }
   .intro-act-2 {
     right: calc(var(--gutter) + 9rem);
-    top: 50%;
+    top: 50svh;
     translate: 0 -50%;
     max-width: min(36rem, calc(100vw - 2 * var(--gutter)));
   }
   .intro-act-3 {
     left: var(--gutter);
-    top: 50%;
+    top: 50svh;
     translate: 0 -50%;
     max-width: min(34rem, calc(100vw - 2 * var(--gutter)));
   }
   .intro-act-4 {
     left: 50%;
-    bottom: 10svh;
+    bottom: calc(100% - 90svh);
     translate: -50% 0;
     text-align: center;
     width: min(52rem, calc(100vw - 2 * var(--gutter)));
@@ -418,7 +424,7 @@ const chapterStarts = [8, 30, 52, 74];
       left: var(--gutter);
       right: var(--gutter);
       top: auto;
-      bottom: 11svh;
+      bottom: calc(100% - 89svh);
       translate: none;
       width: auto;
       max-width: none;
@@ -475,12 +481,13 @@ const chapterStarts = [8, 30, 52, 74];
 
   /* ---------- hero ---------- */
   .intro-hero {
-    position: absolute;
+    position: relative;
     z-index: 4;
-    inset: 0;
+    min-height: max(100svh, 34rem);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
+    padding-top: 6.5rem;
     padding-bottom: 6.5rem;
   }
   :global(html[data-intro='cinematic']) .intro-hero {
@@ -524,6 +531,10 @@ const chapterStarts = [8, 30, 52, 74];
   }
   .replay-btn:hover {
     color: var(--color-accent);
+  }
+  :global(html[data-intro-reason='motion']) .replay-btn,
+  :global(html[data-intro-reason='webgl']) .replay-btn {
+    display: none;
   }
   @media (max-width: 767px) {
     .intro-hero {

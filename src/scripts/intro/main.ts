@@ -59,14 +59,21 @@ function initCinematic(root: HTMLElement, html: HTMLElement) {
   };
 
   /* ------------------------------------------------ narration helpers */
-  const splitWords = (el: HTMLElement) => SplitText.create(el, { type: 'words', mask: 'words' }).words as HTMLElement[];
+  const splits: SplitText[] = [];
+  const splitWords = (el: HTMLElement) => {
+    const split = SplitText.create(el, { type: 'words', mask: 'words' });
+    splits.push(split);
+    return split.words as HTMLElement[];
+  };
 
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
       trigger: root,
       start: 'top top',
-      end: 'bottom bottom',
+      // A short screen can need a taller hero. Finish before the stage scrolls away,
+      // leaving the rest of that hero reachable with ordinary document scrolling.
+      end: () => `+=${Math.max(1, root.offsetHeight - stage.offsetHeight)}`,
       scrub: 0.8,
       invalidateOnRefresh: true,
     },
@@ -189,12 +196,41 @@ function initCinematic(root: HTMLElement, html: HTMLElement) {
   let scene: IntroScene | null = null;
   let visible = true;
   let running = false;
+  let failed = false;
+  let resizeObserver: ResizeObserver | null = null;
+  let intersectionObserver: IntersectionObserver | null = null;
   const clock = { start: performance.now() };
 
   const fail = () => {
+    if (failed) return;
+    failed = true;
+    const previousHeight = root.offsetHeight;
+    const introTop = root.getBoundingClientRect().top + window.scrollY;
+    const previousScroll = window.scrollY;
     root.classList.add('intro-no-gl');
     root.classList.remove('intro-gl-ready');
     running = false;
+    gsap.ticker.remove(tick);
+    gsap.killTweensOf(state);
+    resizeObserver?.disconnect();
+    intersectionObserver?.disconnect();
+    scene?.dispose();
+    scene = null;
+    // Complete and remove the narration so a failed renderer cannot leave a long,
+    // empty introduction with its only useful links hidden.
+    tl.progress(1);
+    tl.scrollTrigger?.kill();
+    tl.kill();
+    splits.forEach((split) => split.revert());
+    gsap.set([hero, ...heroItems], { clearProps: 'opacity,visibility,transform' });
+    html.dataset.intro = 'static';
+    html.dataset.introReason = 'webgl';
+    html.removeAttribute('data-intro-active');
+    ScrollTrigger.refresh();
+    const target = previousScroll >= introTop + previousHeight
+      ? previousScroll - (previousHeight - root.offsetHeight)
+      : Math.min(previousScroll, introTop);
+    scrollToTarget(target, { immediate: true });
   };
 
   const resize = () => {
@@ -221,12 +257,13 @@ function initCinematic(root: HTMLElement, html: HTMLElement) {
       }
       scene.onContextLost = fail;
       resize();
-      new ResizeObserver(resize).observe(stage);
+      resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(stage);
       running = true;
       gsap.ticker.add(tick);
       // Ignition: draw the axis out of the point (time-based, before any scroll).
       gsap.to(state, { axisDraw: 1, duration: 2.4, ease: 'expo.inOut', delay: 0.15 });
-      requestAnimationFrame(() => root.classList.add('intro-gl-ready'));
+      requestAnimationFrame(() => !failed && root.classList.add('intro-gl-ready'));
 
       if (matchMedia('(pointer: fine)').matches) {
         window.addEventListener(
@@ -235,10 +272,11 @@ function initCinematic(root: HTMLElement, html: HTMLElement) {
           { passive: true },
         );
       }
-      new IntersectionObserver(([entry]) => {
+      intersectionObserver = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         if (visible) scene?.resetTiming();
-      }).observe(root);
+      });
+      intersectionObserver.observe(root);
       document.addEventListener('visibilitychange', () => !document.hidden && scene?.resetTiming());
     })
     .catch((err) => {

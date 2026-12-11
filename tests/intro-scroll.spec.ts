@@ -63,3 +63,79 @@ test('desktop intro keeps its existing scroll distance', async ({ page }, info) 
   expect(geometry.screens).toBeLessThanOrEqual(6.1);
   expect(errors).toEqual([]);
 });
+
+test('replay query respects reduced motion and avoids loading the scene', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const sceneRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/intro/mark-sample.png')) sceneRequests.push(request.url());
+  });
+  await page.goto('/?intro=1', { waitUntil: 'networkidle' });
+  await expect(page.locator('html')).toHaveAttribute('data-intro', 'static');
+  await expect(page.locator('html')).not.toHaveAttribute('data-intro-active');
+  await expect(page.locator('[data-intro-hero]')).toBeVisible();
+  await expect(page.locator('[data-intro-replay]')).toBeHidden();
+  expect(sceneRequests).toEqual([]);
+});
+
+for (const failure of ['unavailable', 'lost'] as const) {
+  test(`WebGL ${failure} reveals the usable static hero`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    if (failure === 'unavailable') {
+      await page.addInitScript(() => {
+        const original = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+          if (type === 'webgl' || type === 'webgl2') return null;
+          return original.call(this, type, ...args);
+        } as typeof original;
+      });
+    }
+    await page.goto('/?intro=1&q=low', { waitUntil: 'networkidle' });
+    if (failure === 'lost') {
+      await expect(page.locator('[data-intro-root]')).toHaveClass(/intro-gl-ready/, { timeout: 30_000 });
+      await scrollIntroTo(page, 0.62);
+      await expect(page.locator('[data-intro-act="3"]')).toHaveCSS('opacity', '1');
+      await page.locator('[data-intro-canvas]').evaluate((canvas) => {
+        canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+      });
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-intro', 'static');
+    await expect(page.locator('html')).not.toHaveAttribute('data-intro-active');
+    await expect(page.locator('[data-intro-root]')).toHaveClass(/intro-no-gl/);
+    await expect(page.locator('[data-intro-replay]')).toBeHidden();
+    await expect(page.getByRole('link', { name: /Explore Consulting Services/ })).toBeVisible();
+    await expect(page.locator('[data-hero-title]')).toHaveCSS('visibility', 'visible');
+    expect((await introGeometry(page)).travel).toBe(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const cinematic of [false, true]) {
+  test(`short phone shows the complete ${cinematic ? 'cinematic' : 'static'} hero`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'short phone viewport');
+    await page.setViewportSize({ width: 360, height: 640 });
+    if (cinematic) {
+      await openIntro(page);
+      for (const [index, progress] of [0.21, 0.41, 0.62, 0.83].entries()) {
+        await scrollIntroTo(page, progress);
+        const act = page.locator('[data-intro-act]').nth(index);
+        await expect(act).toHaveCSS('opacity', '1');
+        await expect(act.locator('.act-title')).toBeInViewport({ ratio: 1 });
+        await expect(act.locator('.act-text')).toBeInViewport({ ratio: 1 });
+      }
+      await scrollIntroTo(page, 1);
+    } else await page.goto('/?intro=0', { waitUntil: 'networkidle' });
+
+    const hero = page.locator('[data-intro-hero]');
+    await expect(hero).toHaveCSS('visibility', 'visible');
+    await expect(hero.locator('[data-hero-item]').first()).toBeInViewport({ ratio: 1 });
+    const eyebrow = await hero.locator('[data-hero-item]').first().boundingBox();
+    const header = await page.locator('header').boundingBox();
+    expect(eyebrow!.y).toBeGreaterThanOrEqual(header!.height);
+    const lastLink = hero.getByRole('link', { name: /Join the Business Academy/ });
+    await lastLink.scrollIntoViewIfNeeded();
+    await expect(lastLink).toBeInViewport({ ratio: 1 });
+    await expect(hero.getByRole('link', { name: /Explore Consulting Services/ })).toBeInViewport({ ratio: 1 });
+  });
+}

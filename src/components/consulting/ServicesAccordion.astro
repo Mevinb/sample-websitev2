@@ -248,8 +248,12 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
     };
 
     const idFromHash = (hash: string) => {
-      const id = decodeURIComponent(hash.replace(/^#/, ''));
-      return ids.has(id) ? id : null;
+      try {
+        const id = decodeURIComponent(hash.replace(/^#/, ''));
+        return ids.has(id) ? id : null;
+      } catch {
+        return null;
+      }
     };
 
     // Same-page links to a service (index links, footer advisory links while on /consulting).

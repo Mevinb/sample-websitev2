@@ -4,7 +4,7 @@ import Button from './Button.astro';
 import Icon from './Icon.astro';
 import { nav, headerCta, company } from '@/data/site';
 
-const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const path = Astro.url.pathname.replace(/(?:\/index)?\.html$/, '').replace(/\/$/, '') || '/';
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 
@@ -60,6 +60,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     class="mobile-menu surface-dark pointer-events-auto fixed inset-0 -z-10 flex flex-col overflow-y-auto overscroll-contain bg-ink/96 text-mist backdrop-blur-2xl xl:hidden"
     data-menu
     data-lenis-prevent
+    inert
     hidden
   >
     <div class="container-x flex flex-1 flex-col justify-between pt-28 pb-10">
@@ -174,21 +175,51 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
   if (header && toggle && menu) {
     const label = toggle.querySelector('.sr-only');
+    let isOpen = false;
+    let previousOverflow = '';
+    let openFrame = 0;
+    let closeTimer = 0;
+    let background: HTMLElement[] = [];
+    const focusable = () => Array.from(header.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex="0"]'))
+      .filter((element) => !element.closest('[inert]') && element.getClientRects().length > 0);
+
     const setOpen = (open: boolean) => {
+      if (open === isOpen) return;
+      isOpen = open;
+      cancelAnimationFrame(openFrame);
+      window.clearTimeout(closeTimer);
       toggle.setAttribute('aria-expanded', String(open));
       if (label) label.textContent = open ? 'Close menu' : 'Open menu';
+      menu.inert = !open;
       if (open) {
+        previousOverflow = document.documentElement.style.overflow;
+        background = Array.from(document.body.children)
+          .filter((element): element is HTMLElement => element instanceof HTMLElement && element !== header && !element.inert);
+        background.forEach((element) => { element.inert = true; });
+        header.setAttribute('role', 'dialog');
+        header.setAttribute('aria-modal', 'true');
+        header.setAttribute('aria-label', 'Navigation menu');
         menu.hidden = false;
-        requestAnimationFrame(() => header.classList.add('menu-open'));
+        menu.scrollTop = 0;
+        openFrame = requestAnimationFrame(() => header.classList.add('menu-open'));
         getLenis()?.stop();
         document.documentElement.style.overflow = 'hidden';
         menu.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
       } else {
         header.classList.remove('menu-open');
+        header.removeAttribute('role');
+        header.removeAttribute('aria-modal');
+        header.removeAttribute('aria-label');
+        background.forEach((element) => { element.inert = false; });
+        background = [];
         getLenis()?.start();
-        document.documentElement.style.overflow = '';
-        window.setTimeout(() => {
-          if (!header.classList.contains('menu-open')) menu.hidden = true;
+        document.documentElement.style.overflow = previousOverflow;
+        const returnFocus = toggle.getClientRects().length > 0
+          ? toggle
+          : header.querySelector<HTMLElement>('.nav-link[aria-current="page"]') ?? header.querySelector<HTMLElement>('.nav-link');
+        returnFocus?.focus({ preventScroll: true });
+        closeTimer = window.setTimeout(() => {
+          if (!isOpen) menu.hidden = true;
         }, 500);
       }
     };
@@ -197,9 +228,21 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       if ((e.target as HTMLElement).closest('a')) setOpen(false);
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      if (!isOpen) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
         setOpen(false);
-        toggle.focus();
+      } else if (e.key === 'Tab') {
+        const controls = focusable();
+        const first = controls[0];
+        const last = controls.at(-1);
+        if (e.shiftKey && (document.activeElement === first || !header.contains(document.activeElement))) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !header.contains(document.activeElement))) {
+          e.preventDefault();
+          first?.focus();
+        }
       }
     });
     matchMedia('(min-width: 1280px)').addEventListener('change', (e) => e.matches && setOpen(false));

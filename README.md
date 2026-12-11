@@ -49,9 +49,15 @@ pnpm build && pnpm test                      # Playwright: routes, intro modes, 
 - Three.js loads lazily after the narration is interactive. Quality tiers (particle count, pixel ratio, bloom)
   come from device hints, and a frame-time watchdog steps down on slow devices. Force a tier with `?q=low|mid|high`.
 - **Static mode** (plain hero, no WebGL) is used for reduced motion, missing WebGL, deep links, and repeat visits
-  within a session (`sessionStorage pa-intro-seen`). Force with `?intro=0`; force the cinematic with `?intro=1`.
+  within a session (`sessionStorage pa-intro-seen`). Force static with `?intro=0`; replay with `?intro=1`
+  when motion and WebGL are available. Reduced-motion preferences and deep links always take precedence.
   The hero has a "Replay intro" control.
 - "Skip intro" fast-scrolls to the hero; the chapter rail jumps between acts.
+- If WebGL fails or its context is lost, the intro switches to the usable static hero. Short screens
+  can scroll through the complete hero content without clipping its heading or buttons.
+
+Enquiry forms become interactive after their local handlers are ready. If JavaScript is unavailable,
+the direct email link remains available and the form does not submit contact details into the page URL.
 
 ## Content still needed from the client
 

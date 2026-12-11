@@ -1,4 +1,5 @@
-// Transcribed from the client-supplied "Prime Axis Solutions - Website Legal Policies" PDF.
+// Adapted from the client-supplied "Prime Axis Solutions - Website Legal Policies" PDF.
+// Payment wording reflects the owner's enquiry-first process; the website has no checkout or payment gateway.
 // The source PDF is private and must not be committed to the public repository.
 
 export interface LegalDetail {
@@ -118,7 +119,7 @@ export const legalPolicies: Record<'terms' | 'refund' | 'privacy', LegalPolicy> 
   refund: {
     effectiveDate: 'December 11, 2026',
     intro: [
-      'Prime Axis Solutions maintains a strict, transparent refund policy to protect the time, intellectual property, and consulting resources committed upon your enrolment or engagement. By making a payment on primeaxisbiz.com or via our authorised payment links, you acknowledge and agree to the following terms:',
+      'Prime Axis Solutions maintains a strict, transparent refund policy to protect the time, intellectual property, and consulting resources committed upon your enrolment or engagement. Registration and payment are arranged directly with our team after an enquiry. Once you pay for a service or programme, you acknowledge and agree to the following terms:',
     ],
     sections: [
       {
@@ -162,7 +163,7 @@ export const legalPolicies: Record<'terms' | 'refund' | 'privacy', LegalPolicy> 
         bullets: [
           {
             label: 'Duplicate Payment',
-            text: 'If you were accidentally charged twice for the exact same order due to a technical gateway error.',
+            text: 'If you were accidentally charged twice for the same service or programme.',
           },
           {
             label: 'Cancellation by Prime Axis Solutions',
@@ -170,7 +171,7 @@ export const legalPolicies: Record<'terms' | 'refund' | 'privacy', LegalPolicy> 
           },
         ],
         closing: [
-          'Approved refunds (if any) will be processed back to the original payment method within 7 to 14 business days, after deducting applicable payment gateway charges and taxes.',
+          'Approved refunds (if any) will be processed back to the original payment method within 7 to 14 business days, after deducting applicable taxes.',
         ],
       },
       {
@@ -201,7 +202,7 @@ export const legalPolicies: Record<'terms' | 'refund' | 'privacy', LegalPolicy> 
           },
           {
             label: 'Technical & Payment Data',
-            text: 'IP address, browser type, cookies, and transaction reference IDs. We do not store your credit/debit card numbers, CVV, or UPI PINs; all payments are processed directly through PCI-DSS compliant third-party payment gateways.',
+            text: 'Technical data such as IP address, browser type, and cookies. Transaction reference IDs may be provided when payment is arranged directly with our team. This website does not collect credit/debit card numbers, CVV, or UPI PINs.',
           },
         ],
       },
@@ -227,7 +228,7 @@ export const legalPolicies: Record<'terms' | 'refund' | 'privacy', LegalPolicy> 
             text: 'Banks, NBFCs, government portals, and chartered accountants/legal associates involved in your loan or compliance filing.',
           },
           {
-            text: 'Authorised third-party technology providers (payment gateways, EMI partners, CRM tools, and video conferencing platforms).',
+            text: 'Authorised third-party technology providers (EMI partners, CRM tools, and video conferencing platforms).',
           },
           { text: 'Law enforcement or regulatory authorities if mandated by Indian law or court order.' },
         ],
@@ -235,7 +236,7 @@ export const legalPolicies: Record<'terms' | 'refund' | 'privacy', LegalPolicy> 
       {
         heading: '3.4 Data Security & Disclaimer',
         paragraphs: [
-          'We implement reasonable administrative and technical safeguards to protect your data. However, no electronic transmission over the internet or third-party bank/government portal is 100% secure. Prime Axis Solutions shall not be held liable for any data breach occurring on third-party platforms, payment gateways, or external networks outside our direct control.',
+          'We implement reasonable administrative and technical safeguards to protect your data. However, no electronic transmission over the internet or third-party bank/government portal is 100% secure. Prime Axis Solutions shall not be held liable for any data breach occurring on third-party platforms or external networks outside our direct control.',
         ],
       },
       {

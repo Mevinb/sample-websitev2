@@ -40,6 +40,10 @@ for (const policy of policies) {
     await expect(sections.last()).toHaveText(policy.ending);
     await expect(page.locator('main article')).toContainText(policy.keyText);
     await expect(page.locator('main article')).not.toContainText('Draft placeholder');
+    await expect(page.locator('main article')).not.toContainText(/payment gateway|payment links|payment on primeaxisbiz\.com|PCI-DSS/i);
+    if (policy.path === '/refund') {
+      await expect(page.locator('main article')).toContainText('Registration and payment are arranged directly with our team after an enquiry.');
+    }
     await expect(page.locator('main article a[href="mailto:Info@primeaxisbiz.com"]')).toHaveCount(
       policy.path === '/privacy' ? 2 : 1,
     );

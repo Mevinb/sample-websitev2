@@ -74,7 +74,7 @@ The company publishes `Info@primeaxisbiz.com` for all enquiries and does not pub
    client (snowflake-and-rooster shield logo).
 4. Webinar and batch dates. Registration and payment are arranged with the team after an enquiry, so the site does not need payment links.
 5. Client-approved details before naming specific government schemes in service copy.
-6. Confirmation that `Info@primeaxisbiz.com` is an active receiving mailbox, and review of the legal PDF's website-payment, payment-gateway, technical-data and learning-portal statements against the actual service workflow.
+6. Confirmation that `Info@primeaxisbiz.com` is an active receiving mailbox, and review of the legal policy's technical-data, learning-portal and EMI statements against the actual service workflow. The published payment wording follows the enquiry-first process.
 
 ## Search indexing
 

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const routes = ['/', '/consulting', '/academy', '/about', '/contact', '/privacy', '/terms', '/refund', '/credits'];
+const routes = ['/', '/consulting', '/webinar', '/academy', '/about', '/contact', '/privacy', '/terms', '/refund', '/credits'];
 
 function trackErrors(page: Page) {
   const errors: string[] = [];
@@ -34,7 +34,7 @@ test('unknown route serves the 404 page', async ({ page }) => {
 });
 
 test.describe('accessibility', () => {
-  for (const route of routes.slice(0, 5)) {
+  for (const route of routes.slice(0, 6)) {
     test(`axe ${route}`, async ({ browser }, info) => {
       test.skip(info.project.name !== 'desktop', 'desktop only');
       // Reduced motion = resting styles (no mid-animation opacity), so contrast is measured on final colours.
@@ -106,8 +106,11 @@ test.describe('forms (visual only)', () => {
     expect(posts).toEqual([]);
   });
 
-  test('academy webinar CTA preselects the free webinar', async ({ page }) => {
+  test('academy webinar CTA preselects the ₹199 webinar', async ({ page }) => {
     await page.goto('/academy', { waitUntil: 'networkidle' });
+    await expect(page.locator('#webinar')).toContainText('₹199');
+    await expect(page.locator('main')).not.toContainText(/free\s+(?:introductory\s+)?webinar|(?:introductory\s+)?webinar\s+is\s+free/i);
+    await expect(page.locator('#academy-form')).not.toContainText(/free/i);
     await page.locator('[data-form-type="webinar"]').first().click();
     await expect(page.locator('#academy-form input[value="webinar"]')).toBeChecked();
     await expect(page.locator('#academy-form [data-submit-label]')).toContainText('Register for the Webinar');
@@ -116,6 +119,89 @@ test.describe('forms (visual only)', () => {
     await expect(page.locator('#academy-form input[value="programme"]')).toBeChecked();
     await expect(page.locator('#academy-form [data-programme-only]')).toBeVisible();
   });
+
+  test('webinar registration validates and shows the preview success state without network calls', async ({ page }) => {
+    const posts: string[] = [];
+    page.on('request', (request) => request.method() !== 'GET' && posts.push(request.url()));
+    await page.goto('/webinar', { waitUntil: 'networkidle' });
+    const form = page.locator('#webinar-form');
+    const submit = form.getByRole('button', { name: /Register for the Webinar/ });
+    await form.scrollIntoViewIfNeeded();
+    await submit.click();
+    await expect(form.getByLabel('Full Name')).toHaveAttribute('aria-invalid', 'true');
+    await expect(form.getByText('Please enter your full name.')).toBeVisible();
+    await form.getByLabel('Full Name').fill('Anita Menon');
+    await form.getByLabel('Phone / WhatsApp Number').fill('+91 98470 12345');
+    await form.getByLabel('Email Address').fill('anita@example.com');
+    await submit.click();
+    await expect(form.getByRole('status')).toBeVisible();
+    await expect(form.getByText('Thank you, Anita.')).toBeVisible();
+    await expect(form.getByText(/This is a preview build/)).toBeVisible();
+    expect(posts).toEqual([]);
+  });
+});
+
+test('Webinar follows Consulting in navigation and opens the webinar page', async ({ page }, info) => {
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  const mobile = info.project.name === 'mobile';
+  if (mobile) await page.locator('[data-menu-toggle]').click();
+  const links = mobile
+    ? page.locator('#mobile-menu > div > ul a')
+    : page.getByRole('navigation', { name: 'Primary' }).locator('ul a');
+  expect(await links.evaluateAll((items) => items.map((item) => item.getAttribute('href')))).toEqual([
+    '/', '/consulting', '/webinar', '/academy', '/about', '/contact',
+  ]);
+  await links.filter({ hasText: /^Webinar$/ }).click();
+  await expect(page).toHaveURL(/\/webinar\/?$/);
+  await expect(page.locator('h1')).toContainText(/webinar/i);
+  const activeLink = mobile
+    ? page.locator('#mobile-menu a[href="/webinar"]')
+    : page.getByRole('navigation', { name: 'Primary' }).locator('ul a[href="/webinar"]');
+  await expect(activeLink).toHaveAttribute('aria-current', 'page');
+});
+
+for (const width of [1024, 1280, 1440]) {
+  test(`header navigation fits at ${width}px`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'desktop viewport coverage');
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/webinar', { waitUntil: 'networkidle' });
+    const nav = page.getByRole('navigation', { name: 'Primary' });
+    const list = nav.locator('ul');
+    const toggle = page.locator('[data-menu-toggle]');
+    if (width < 1280) {
+      await expect(list).toBeHidden();
+      await expect(toggle).toBeVisible();
+    } else {
+      await expect(list).toBeVisible();
+      await expect(toggle).toBeHidden();
+      const logoBounds = await nav.locator(':scope > a').boundingBox();
+      const listBounds = await list.boundingBox();
+      const actionsBounds = await nav.locator(':scope > div').boundingBox();
+      expect(logoBounds).not.toBeNull();
+      expect(listBounds).not.toBeNull();
+      expect(actionsBounds).not.toBeNull();
+      expect(logoBounds!.x + logoBounds!.width).toBeLessThanOrEqual(listBounds!.x + 1);
+      expect(listBounds!.x + listBounds!.width).toBeLessThanOrEqual(actionsBounds!.x + 1);
+    }
+    const navBounds = await nav.boundingBox();
+    expect(navBounds).not.toBeNull();
+    expect(navBounds!.x).toBeGreaterThanOrEqual(0);
+    expect(navBounds!.x + navBounds!.width).toBeLessThanOrEqual(width);
+  });
+}
+
+test('webinar page shows the ₹199 admission fee without free webinar claims', async ({ page }) => {
+  await page.goto('/webinar', { waitUntil: 'networkidle' });
+  const main = page.locator('main');
+  await expect(main).toContainText('₹199');
+  await expect(main).not.toContainText(/free\s+(?:introductory\s+)?webinar|(?:introductory\s+)?webinar\s+is\s+free/i);
+});
+
+test('consulting enquiry states ₹1,000 for a 30-minute consultation', async ({ page }) => {
+  await page.goto('/consulting', { waitUntil: 'networkidle' });
+  const enquiry = page.locator('#enquiry');
+  const consultation = enquiry.locator('dd').filter({ hasText: '₹1,000' });
+  await expect(consultation).toHaveText('₹1,000 for 30 minutes');
 });
 
 test('consulting deep link opens the matching service', async ({ page }) => {

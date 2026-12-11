@@ -5,6 +5,7 @@ import Icon from '@/components/Icon.astro';
 import { company, consulting } from '@/data/site';
 
 const rows = [
+  { icon: 'clock', label: consulting.session.title, value: `${consulting.session.price} for ${consulting.session.duration}` },
   { icon: 'clock', label: 'Office Hours', value: company.hours },
   { icon: 'mail', label: 'Email', value: company.email.consulting, href: `mailto:${company.email.consulting}` },
   { icon: 'map-pin', label: 'Office', value: company.location },

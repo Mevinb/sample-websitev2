@@ -1,6 +1,7 @@
 // Single source of truth for site copy.
 // Source: "Prime Axis Solutions — Website Copy Blueprint" (client PDF) + client decisions
-// (free introductory webinar, visual-only forms). Anything not in the PDF is marked PENDING.
+// (₹199 introductory webinar, ₹1,000 / 30-minute consultations, visual-only forms).
+// Anything not confirmed by the client is marked PENDING.
 
 export const company = {
   name: 'Prime Axis Solutions',
@@ -27,6 +28,7 @@ export const company = {
 export const nav = [
   { label: 'Home', href: '/' },
   { label: 'Consulting', href: '/consulting' },
+  { label: 'Webinar', href: '/webinar' },
   { label: 'Business Academy', href: '/academy' },
   { label: 'About Us', href: '/about' },
   { label: 'Contact', href: '/contact' },
@@ -47,7 +49,7 @@ export const footer = {
   academy: [
     { label: '30-Session Business Programme', href: '/academy' },
     { label: 'Curriculum Overview', href: '/academy#curriculum' },
-    { label: 'Live Introductory Webinars', href: '/academy#webinar' },
+    { label: 'Live Introductory Webinars', href: '/webinar' },
     { label: 'EMI & Enrollment Options', href: '/academy#investment' },
   ],
   copyright: '© 2026 Prime Axis Solutions (primeaxisbiz.com). All Rights Reserved.',
@@ -185,6 +187,12 @@ export const intro = {
 export type ServiceId = 'loans' | 'dpr' | 'subsidies' | 'setup' | 'distribution' | 'accounting';
 
 export const consulting = {
+  session: {
+    title: 'Business Consulting',
+    price: '₹1,000',
+    priceAmount: 1000,
+    duration: '30 minutes',
+  },
   hero: {
     eyebrow: 'Corporate & MSME Advisory',
     title: 'Strategic Capital & Operational Execution for High-Growth Businesses.',
@@ -299,7 +307,7 @@ export const academy = {
     title: 'Master the Real-World Mechanics of Building a Profitable Business.',
     lead: 'A structured 30-session executive entrepreneurship programme designed to take you from business formation and legal compliance to loss control, team management, and retail and export scaling.',
     primary: { label: 'Enroll for the Upcoming Batch', href: '/academy#register' },
-    secondary: { label: 'Register for Free Introductory Webinar', href: '/academy#webinar' },
+    secondary: { label: 'Explore the ₹199 Introductory Webinar', href: '/academy#webinar' },
   },
   why: {
     title: 'Why This Programme Exists',
@@ -355,13 +363,16 @@ export const academy = {
     ],
   },
   webinar: {
-    // Client decision: the introductory webinar is FREE. Date PENDING.
-    title: 'Free Introductory Webinar',
+    // Client-confirmed fee. Date PENDING.
+    title: 'Introductory Business Webinar',
     text: 'A live introductory session on the programme: how the 30 sessions are structured, who it is for, and how to apply the frameworks to your own venture. Open to aspiring founders and existing business owners.',
-    price: 'Free',
+    price: '₹199',
+    priceAmount: 199,
+    priceNote: 'per participant',
     date: 'Next session date to be announced',
     format: 'Live online · Q&A included',
-    cta: { label: 'Register for Free Introductory Webinar', href: '/academy#register' },
+    cta: { label: 'Register for the Webinar', href: '/webinar#register' },
+    registrationOption: 'Join the Introductory Webinar · ₹199',
   },
   investment: {
     title: 'Programme Investment & Easy Financing',
@@ -398,6 +409,33 @@ export const academy = {
     title: 'Stop Guessing. Start Building With a Proven System.',
     text: 'Seats per batch are strictly limited to maintain interactive quality. Secure your spot in our next cohort today.',
     cta: { label: 'Apply for the Next Batch', href: '/academy#register' },
+  },
+} as const;
+
+/* --------------------------------------------------------------- WEBINAR */
+
+export const webinarPage = {
+  metaDescription:
+    'Join the Prime Axis introductory business webinar for ₹199. Explore the Business Academy programme, ask questions live, and understand how it fits your venture.',
+  hero: {
+    eyebrow: 'Prime Axis Webinars',
+    title: 'Practical Business Webinars.',
+    lead: 'Explore practical entrepreneurship learning in a live introductory webinar with Prime Axis Business Academy.',
+    cta: { label: 'View the Upcoming Webinar', href: '#webinar' },
+  },
+  overview: {
+    title: 'A closer look at the Business Academy',
+    items: [
+      { icon: 'presentation', title: 'Explore the programme', text: 'See how the 30-session Business Academy is structured and what the curriculum covers.' },
+      { icon: 'users', title: 'Find your fit', text: 'Understand who the programme is for and how its frameworks relate to your business idea or existing venture.' },
+      { icon: 'messages', title: 'Ask questions live', text: 'Use the live Q&A to ask about the programme and how to take the next step.' },
+    ],
+  },
+  registration: {
+    title: 'Register your interest',
+    text: 'Interested in the next introductory webinar? Share your details below.',
+    feeLabel: 'Webinar admission',
+    contactLabel: 'Webinar enquiries',
   },
 } as const;
 

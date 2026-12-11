@@ -5,12 +5,13 @@ subsidies, business setup) and its 30-session Business Academy, Edappally, Kochi
 
 - **Stack:** Astro 7 (static output) · TypeScript · Tailwind CSS 4 · Three.js (cinematic intro only) · GSAP 3
   (ScrollTrigger, SplitText) · Lenis smooth scroll.
-- **Pages:** `/` (scroll-driven 3D intro → home), `/consulting`, `/academy`, `/about`, `/contact`, `/privacy`,
+- **Pages:** `/` (scroll-driven 3D intro → home), `/consulting`, `/webinar`, `/academy`, `/about`, `/contact`, `/privacy`,
   `/terms`, `/refund`, `/credits`, 404.
 - **Brand:** the client's compass logo and its teal palette. The logo cut-outs are in `src/assets/brand/`; client
   logos for the "Client Compass" testimonials and the logo marquee are in `src/assets/clients/`.
 - **Copy source:** `src/data/site.ts` (from the client's website copy blueprint PDF, which is intentionally not
-  committed). Client decisions applied: the introductory webinar is **free**; forms are **visual only**; 3D is used
+  committed). Client decisions applied: the introductory webinar is **₹199 per participant** and business
+  consulting is **₹1,000 for 30 minutes**; forms are **visual only**; 3D is used
   in the intro only.
 
 ## Run

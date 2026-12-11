@@ -3,9 +3,9 @@
 // Validates locally and shows a success panel; nothing is sent or stored.
 import Button from './Button.astro';
 import Icon from './Icon.astro';
-import { consulting, contact, formNotice } from '@/data/site';
+import { academy, consulting, contact, formNotice } from '@/data/site';
 
-type Variant = 'consulting' | 'contact' | 'academy';
+type Variant = 'consulting' | 'contact' | 'academy' | 'webinar';
 interface Props {
   variant: Variant;
   id: string;
@@ -16,18 +16,19 @@ const f = (name: string) => `${id}-${name}`;
 
 const toggles: Record<Variant, { name: string; legend: string; options: { value: string; label: string }[] } | null> = {
   consulting: null,
+  webinar: null,
   contact: { name: 'type', legend: 'Inquiry type', options: [...contact.form.types] },
   academy: {
     name: 'type',
     legend: 'I want to',
     options: [
-      { value: 'webinar', label: 'Join the Free Introductory Webinar' },
+      { value: 'webinar', label: academy.webinar.registrationOption },
       { value: 'programme', label: 'Enroll in the 30-Session Programme' },
     ],
   },
 };
 const toggle = toggles[variant];
-const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : variant === 'contact' ? contact.form.submit : 'Register for the Webinar';
+const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : variant === 'contact' ? contact.form.submit : academy.webinar.cta.label;
 ---
 
 <div class:list={['bezel', cls]} data-enquiry={variant} id={id}>
@@ -127,7 +128,7 @@ const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : varia
       }
 
       {
-        variant === 'academy' && (
+        (variant === 'academy' || variant === 'webinar') && (
           <>
             <div class="field">
               <label class="field-label" for={f('city')}>City / Location</label>
@@ -138,10 +139,10 @@ const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : varia
               <label class="field-label" for={f('venture')}>Your business idea or current venture (optional)</label>
               <textarea class="field-input" id={f('venture')} name="venture" rows="4" />
             </div>
-            <label class="emi-option flex items-start gap-3 rounded-2xl bg-mist p-4 text-[0.92rem] text-slate md:col-span-2" hidden data-programme-only>
+            {variant === 'academy' && <label class="emi-option flex items-start gap-3 rounded-2xl bg-mist p-4 text-[0.92rem] text-slate md:col-span-2" hidden data-programme-only>
               <input type="checkbox" name="emi" class="mt-1 h-4 w-4 accent-[#134B5B]" />
               <span>I’d like help with the Bajaj Finserv EMI option for the ₹25,000 programme fee.</span>
-            </label>
+            </label>}
           </>
         )
       }

@@ -14,16 +14,16 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       aria-label="Primary"
       class="nav-pill pointer-events-auto mx-auto flex h-[3.9rem] max-w-[1180px] items-center justify-between gap-4 rounded-full bg-paper/95 pr-2 pl-3 text-graphite shadow-[0_22px_50px_-28px_rgba(6,19,23,0.45)] ring-1 ring-ink/[0.07] backdrop-blur-xl"
     >
-      <Logo size="sm" tone="color" />
+      <Logo size="sm" tone="color" class="shrink-0" />
 
-      <ul class="hidden items-center gap-1 lg:flex">
+      <ul class="hidden items-center gap-1 xl:flex">
         {
           nav.map((item) => (
             <li>
               <a
                 href={item.href}
                 class:list={[
-                  'nav-link relative rounded-full px-3.5 py-2 text-[0.9rem] transition-colors duration-300',
+                  'nav-link relative rounded-full px-3.5 py-2 text-[0.9rem] whitespace-nowrap transition-colors duration-300',
                   isActive(item.href) ? 'text-ink' : 'text-slate hover:text-ink',
                 ]}
                 aria-current={isActive(item.href) ? 'page' : undefined}
@@ -38,11 +38,11 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
         }
       </ul>
 
-      <div class="flex items-center gap-2">
+      <div class="flex shrink-0 items-center gap-2">
         <Button href={headerCta.href} size="sm" class="hidden sm:inline-flex">{headerCta.label}</Button>
         <button
           type="button"
-          class="menu-toggle relative grid h-11 w-11 place-items-center rounded-full bg-ink/[0.06] lg:hidden"
+          class="menu-toggle relative grid h-11 w-11 place-items-center rounded-full bg-ink/[0.06] xl:hidden"
           aria-expanded="false"
           aria-controls="mobile-menu"
           data-menu-toggle
@@ -57,8 +57,9 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
   <div
     id="mobile-menu"
-    class="mobile-menu surface-dark pointer-events-auto fixed inset-0 -z-10 flex flex-col bg-ink/96 text-mist backdrop-blur-2xl lg:hidden"
+    class="mobile-menu surface-dark pointer-events-auto fixed inset-0 -z-10 flex flex-col overflow-y-auto overscroll-contain bg-ink/96 text-mist backdrop-blur-2xl xl:hidden"
     data-menu
+    data-lenis-prevent
     hidden
   >
     <div class="container-x flex flex-1 flex-col justify-between pt-28 pb-10">
@@ -68,7 +69,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
             <li class="menu-item overflow-hidden" style={`--i:${i}`}>
               <a
                 href={item.href}
-                class="flex items-baseline justify-between border-b border-white/8 py-4 font-display text-[2.4rem] leading-none font-extrabold tracking-tight"
+                class="flex items-baseline justify-between gap-4 border-b border-white/8 py-4 font-display text-[clamp(1.65rem,6.4vw,2.4rem)] leading-none font-extrabold tracking-tight"
                 aria-current={isActive(item.href) ? 'page' : undefined}
               >
                 <span>{item.label}</span>
@@ -201,7 +202,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
         toggle.focus();
       }
     });
-    matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && setOpen(false));
+    matchMedia('(min-width: 1280px)').addEventListener('change', (e) => e.matches && setOpen(false));
 
     // Hide on scroll down, reveal on scroll up.
     let lastY = window.scrollY;

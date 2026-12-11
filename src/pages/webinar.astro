@@ -1,0 +1,59 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import EnquiryForm from '@/components/EnquiryForm.astro';
+import AcademyWebinar from '@/components/academy/AcademyWebinar.astro';
+import { academy, company, webinarPage } from '@/data/site';
+
+const { hero, overview, registration } = webinarPage;
+const { webinar } = academy;
+---
+
+<BaseLayout title="Webinar" description={webinarPage.metaDescription}>
+  <PageHero eyebrow={hero.eyebrow} title={hero.title} lead={hero.lead}>
+    <Button slot="actions" href={hero.cta.href} icon="arrow-down">{hero.cta.label}</Button>
+  </PageHero>
+
+  <AcademyWebinar />
+
+  <section class="bg-paper text-ink" aria-labelledby="webinar-overview-title">
+    <div class="container-x section-y">
+      <h2 id="webinar-overview-title" class="t-h2 max-w-[20ch]" data-split>{overview.title}</h2>
+      <div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-10">
+        {overview.items.map((item) => (
+          <div class="hairline border-t pt-7">
+            <Icon name={item.icon} size={28} class="text-accent-ink" />
+            <h3 class="t-h3 mt-6">{item.title}</h3>
+            <p class="mt-4 max-w-[42ch] text-slate">{item.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="register" class="bg-mist text-ink" aria-labelledby="webinar-register-title">
+    <div class="container-x section-y grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <h2 id="webinar-register-title" class="t-h2 max-w-[12ch]" data-split>{registration.title}</h2>
+        <p class="t-lead mt-6 text-slate">{registration.text}</p>
+        <dl class="hairline mt-9 border-t">
+          <div class="hairline border-b py-5">
+            <dt class="text-sm text-slate">{registration.feeLabel}</dt>
+            <dd class="mt-2 text-xl font-semibold">{webinar.price} <span class="text-base font-normal text-slate">{webinar.priceNote}</span></dd>
+          </div>
+          <div class="hairline border-b py-5">
+            <dt class="text-sm text-slate">{registration.contactLabel}</dt>
+            <dd class="mt-2 break-words">
+              <a href={`mailto:${company.email.academy}`} class="underline decoration-brand-mid/40 underline-offset-4 hover:text-accent-ink">{company.email.academy}</a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <div class="lg:col-span-7">
+        <EnquiryForm variant="webinar" id="webinar-form" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

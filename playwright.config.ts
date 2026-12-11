@@ -11,7 +11,7 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: 'http://127.0.0.1:4329', trace: 'retain-on-failure' },
   webServer: {
-    command: 'pnpm preview --port 4329 --host 127.0.0.1',
+    command: 'pnpm preview --port 4329 --host 127.0.0.1 --ignore-lock',
     url: 'http://127.0.0.1:4329',
     reuseExistingServer: true,
     timeout: 60_000,

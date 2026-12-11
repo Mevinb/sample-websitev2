@@ -33,7 +33,12 @@ const jsonLd: Record<string, unknown>[] = [
 
 <BaseLayout title="Corporate & MSME Consulting" description={consulting.hero.lead} jsonLd={jsonLd}>
   <PageHero eyebrow={consulting.hero.eyebrow} title={consulting.hero.title} lead={consulting.hero.lead}>
-    <Button slot="actions" href="#enquiry" icon="arrow-down-right">Discuss Your Project</Button>
+    <div slot="actions" class="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
+      <Button href="#enquiry" icon="arrow-down-right">Discuss Your Project</Button>
+      <p class="text-lg font-medium text-ink">
+        <span class="font-display text-2xl font-bold">{consulting.session.price}</span> for {consulting.session.duration}
+      </p>
+    </div>
   </PageHero>
   <ServicesAccordion />
   <NarrativeBand />

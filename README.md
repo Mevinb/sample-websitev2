@@ -40,8 +40,8 @@ pnpm build && pnpm test                      # Playwright: routes, intro modes, 
 
 `src/components/intro/CinematicIntro.astro` + `src/scripts/intro/*`.
 
-- A 700svh section (560svh on phones) with a sticky stage. One GSAP timeline (0–100 "units") is scrubbed by
-  scroll and drives both the DOM narration and the Three.js scene.
+- A 700svh section (320svh on phones, about 2.2 screens of scrolling) with a sticky stage. One GSAP
+  timeline (0–100 "units") is scrubbed by scroll and drives both the DOM narration and the Three.js scene.
 - One particle system (custom shaders) morphs through four states, mirroring "How We Work": **field** (terrain)
   → **blueprint** (lattice, unit wireframe, report sheets) → **capital** (growth columns, ₹ counter) →
   **direction** (the real Prime Axis compass mark, sampled pixel-by-pixel from the logo, assembling from the centre

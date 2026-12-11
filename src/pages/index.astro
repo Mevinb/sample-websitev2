@@ -10,10 +10,10 @@ import Sectors from '@/components/home/Sectors.astro';
 import Process from '@/components/home/Process.astro';
 import ClientMarquee from '@/components/clients/ClientMarquee.astro';
 import ClientCompass from '@/components/clients/ClientCompass.astro';
-import { company, home } from '@/data/site';
+import { home } from '@/data/site';
 ---
 
-<BaseLayout title={company.name} description={home.hero.lead}>
+<BaseLayout title={home.seo.title} description={home.seo.description}>
   <CinematicIntro />
   <Authority />
   <ClientMarquee sheet />

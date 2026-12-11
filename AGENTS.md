@@ -23,7 +23,7 @@
 - Shared motion attributes: `data-reveal`, `data-reveal-group`, `data-split`, `data-axis`, `data-scrub-words`;
   `<Disclosure>` is a details/summary accordion animated by `src/scripts/motion.ts`.
 - Client logos: `src/assets/clients/*.jpg` (square, shown as circular coins), data in `site.ts` → `clients`. The
-  testimonial quotes are DRAFTS (`clients.draft = true` is internal; the client requested no visible draft footnote);
+  testimonial quotes are DRAFTS (`clients.draft = true`) and are not rendered until approved;
   one brand name is unconfirmed (`name: null`).
 - Consulting, Contact, Academy and Webinar requests validate locally and open a prefilled draft to the company email. Android
   Chrome uses a Gmail package intent with a visible `mailto:` fallback; other phones use their email app, and

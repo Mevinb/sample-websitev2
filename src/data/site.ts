@@ -37,7 +37,7 @@ export const headerCta = { label: 'Book a Consultation', href: '/consulting#enqu
 
 export const footer = {
   about:
-    'A premier business management consultancy and executive entrepreneurship academy headquartered in Edappally, Kochi. We partner with ambitious founders to structure high-value capital, build resilient operations, and scale profitable enterprises.',
+    'Prime Axis Solutions is a business consultancy and entrepreneurship academy based in Edappally, Kochi. We help founders and growing businesses plan project finance, prepare detailed project reports, and build stronger operations.',
   advisory: [
     { label: 'MSME & Agricultural Loans (₹2 Cr+)', href: '/consulting#loans' },
     { label: 'Detailed Project Reports (DPR)', href: '/consulting#dpr' },
@@ -62,10 +62,15 @@ export const footer = {
 /* ------------------------------------------------------------------ HOME */
 
 export const home = {
+  seo: {
+    title: 'Business Consultants in Kochi, Kerala',
+    description:
+      'Prime Axis Solutions offers business consulting in Kochi, Kerala for MSME loan proposals, detailed project reports, market studies and business setup.',
+  },
   hero: {
-    eyebrow: 'Strategic Advisory & Executive Entrepreneurship',
+    eyebrow: 'Business Consulting & Entrepreneurship · Kochi, Kerala',
     title: 'Turning Ambition Into Bankable, Scalable Enterprises.',
-    lead: 'Empowering Efficiency, Driving Innovation. From structuring ₹2 Crore+ MSME and agricultural project financing to equipping founders with practical, real-world business mastery, Prime Axis Solutions builds enterprises designed to last.',
+    lead: 'Based in Edappally, Kochi, we help founders and growing businesses across Kerala prepare detailed project reports, structure ₹2 crore+ MSME and agricultural loan proposals, and build disciplined operations.',
     primary: { label: 'Explore Consulting Services', href: '/consulting' },
     secondary: { label: 'Join the Business Academy', href: '/academy' },
   },
@@ -102,7 +107,7 @@ export const home = {
       },
       {
         title: 'Precision That Institutions Trust',
-        text: 'Banks and financial institutions fund clarity. Our Detailed Project Reports and market feasibility studies are engineered to answer institutional scrutiny, streamlining approvals for high-value MSME and agricultural projects.',
+        text: 'Banks and financial institutions need clear project information. Our Detailed Project Reports and market feasibility studies bring financial assumptions, market evidence, and project risks together for lender review.',
       },
       {
         title: 'End-to-End Lifecycle Execution',
@@ -186,6 +191,11 @@ export const intro = {
 export type ServiceId = 'loans' | 'dpr' | 'subsidies' | 'setup' | 'distribution' | 'accounting';
 
 export const consulting = {
+  seo: {
+    title: 'Business Consulting in Kochi',
+    description:
+      'Explore business consulting in Kochi for Kerala MSMEs: detailed project reports (DPR), ₹2 crore+ loan proposal support, market studies and business setup advice.',
+  },
   session: {
     title: 'Business Consulting',
     price: '₹1,000',
@@ -193,9 +203,9 @@ export const consulting = {
     duration: '30 minutes',
   },
   hero: {
-    eyebrow: 'Corporate & MSME Advisory',
-    title: 'Strategic Capital & Operational Execution for High-Growth Businesses.',
-    lead: 'We partner with serious entrepreneurs, industrialists, and agricultural enterprises to structure capital, validate markets, and build scalable business operations.',
+    eyebrow: 'Corporate & MSME Advisory · Edappally, Kochi',
+    title: 'Business Consulting in Kochi for Growing Businesses.',
+    lead: 'From Edappally, Kochi, we help businesses across Kerala prepare detailed project reports (DPR), plan ₹2 crore+ MSME and agricultural loan proposals, assess markets, and strengthen their operations.',
   },
   services: [
     {
@@ -203,7 +213,7 @@ export const consulting = {
       icon: 'building-bank',
       title: 'MSME & Agricultural Loan Facilitation',
       badge: '₹2 Crore & Above',
-      text: 'Securing high-value institutional funding demands far more than an application—it requires a watertight financial narrative. We specialise in structuring and facilitating MSME and agricultural project loans of ₹2 Crore and above, ensuring your proposal meets the exact parameters of leading banks and financial institutions.',
+      text: 'High-value institutional funding requires more than an application. We help Kerala businesses structure MSME and agricultural project loan proposals of ₹2 crore and above, prepare supporting financial information, and coordinate with banks and financial institutions. Each lender decides eligibility, approval, and terms.',
       deliver: [
         'End-to-end loan structuring',
         'Bank and institutional coordination',
@@ -217,7 +227,7 @@ export const consulting = {
       icon: 'report-analytics',
       title: 'Detailed Project Reports (DPR) & Market Studies',
       badge: 'Bank-grade',
-      text: 'A strong Detailed Project Report is the foundation of both funding approval and commercial survival. We develop comprehensive, custom-researched DPRs backed by ground-level market intelligence—never generic templates.',
+      text: 'A Detailed Project Report (DPR) helps lenders assess a proposal and founders evaluate the business case. We prepare project-specific reports and market studies that bring together demand, costs, financial projections, and risks.',
       deliver: [
         'Demand-supply gap analysis',
         'Competitor benchmarking',
@@ -228,17 +238,14 @@ export const consulting = {
       ],
     },
     {
-      // PENDING client approval: named-scheme copy (requested in the client's page brief; PDF only mentions subsidies in passing).
       id: 'subsidies' as ServiceId,
       icon: 'rosette-discount-check',
       title: 'Government Subsidy Alignment',
-      badge: 'PMEGP · AIF · ESS',
-      text: 'The right subsidy can materially change a project’s viability. We assess eligibility early and align your project structure and documentation with the central and state schemes it qualifies for, so incentives are built into the plan rather than chased afterwards.',
+      badge: 'Eligibility review',
+      text: 'Government support may affect how a project is financed. We review relevant central and Kerala state incentives, assess eligibility against scheme criteria, and help organise the required documents alongside your project proposal. The administering authority decides eligibility and sanction.',
       deliver: [
-        'PMEGP — the Prime Minister’s Employment Generation Programme for new micro-enterprises',
-        'AIF — the Agriculture Infrastructure Fund for post-harvest and agri-infrastructure projects',
-        'ESS — the Government of Kerala’s Entrepreneur Support Scheme for MSMEs',
-        'Eligibility assessment and documentation readiness',
+        'Central and state scheme eligibility review',
+        'Documentation readiness and proposal alignment',
         'Coordination alongside your loan application',
       ],
     },
@@ -247,7 +254,7 @@ export const consulting = {
       icon: 'building-factory-2',
       title: 'Turnkey Business Setup & Scaling',
       badge: 'Blueprint to launch',
-      text: 'The transition from a sanctioned project to a running commercial unit is where most cost overruns happen. We guide founders through every operational milestone so your venture launches on schedule and within budget.',
+      text: 'Moving from a financed project to a running commercial unit calls for careful planning. We guide founders through operational milestones, vendor coordination, and cost controls to help reduce avoidable delays and overruns.',
       deliver: [
         'Unit setup roadmaps',
         'Machinery and vendor coordination guidance',
@@ -281,6 +288,28 @@ export const consulting = {
         'Working capital monitoring frameworks',
         'Periodic financial review systems',
       ],
+    },
+  ],
+  faq: [
+    {
+      question: 'What can a business consultant help with before a loan application?',
+      answer:
+        'We help test project assumptions, prepare a Detailed Project Report and financial projections, and organise the information needed for conversations with lenders. The bank or financial institution makes its own credit decision.',
+    },
+    {
+      question: 'What goes into a Detailed Project Report for an MSME?',
+      answer:
+        'Depending on the project, a DPR can cover market demand, competitors, machinery or plant capacity, cash-flow projections, break-even analysis, and key risks. We agree the scope after reviewing your project.',
+    },
+    {
+      question: 'Can you help with business setup in Kochi and elsewhere in Kerala?',
+      answer:
+        'Yes. From Edappally, Kochi, we advise businesses across Kerala on setup plans, vendor coordination, compliance checklists, accounting systems, and distribution strategy.',
+    },
+    {
+      question: 'How do I start a business consultation?',
+      answer:
+        'Share your project details in the enquiry form. It opens a prepared email draft for you to send to our team. We review the request before scheduling a 30-minute consultation, priced at ₹1,000.',
     },
   ],
   enquiry: {

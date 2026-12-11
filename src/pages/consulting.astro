@@ -13,7 +13,7 @@ const jsonLd: Record<string, unknown>[] = [
   {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Corporate & MSME Advisory Services',
+    name: 'Business consulting services in Kochi',
     url: pageUrl,
     itemListElement: consulting.services.map((s, i) => ({
       '@type': 'ListItem',
@@ -31,7 +31,7 @@ const jsonLd: Record<string, unknown>[] = [
 ];
 ---
 
-<BaseLayout title="Corporate & MSME Consulting" description={consulting.hero.lead} jsonLd={jsonLd}>
+<BaseLayout title={consulting.seo.title} description={consulting.seo.description} jsonLd={jsonLd}>
   <PageHero eyebrow={consulting.hero.eyebrow} title={consulting.hero.title} lead={consulting.hero.lead}>
     <div slot="actions" class="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
       <Button href="#enquiry" icon="arrow-down-right">Discuss Your Project</Button>
@@ -44,4 +44,22 @@ const jsonLd: Record<string, unknown>[] = [
   <NarrativeBand />
   <ClientMarquee />
   <ConsultEnquiry />
+  <section class="section-y bg-paper text-ink" aria-labelledby="consulting-faq-title">
+    <div class="container-x grid gap-10 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-4">
+        <p class="eyebrow text-ink">Project planning</p>
+        <h2 id="consulting-faq-title" class="t-h2 mt-6">Questions before you begin</h2>
+      </div>
+      <dl class="hairline border-t lg:col-span-8">
+        {
+          consulting.faq.map(({ question, answer }) => (
+            <div class="hairline grid gap-3 border-b py-6 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:gap-8 sm:py-8">
+              <dt class="font-display text-xl font-bold leading-snug tracking-tight">{question}</dt>
+              <dd class="text-[1.02rem] leading-relaxed text-slate">{answer}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
 </BaseLayout>

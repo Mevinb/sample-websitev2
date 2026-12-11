@@ -63,19 +63,27 @@ the direct email link remains available and the form does not submit contact det
 
 ## Content still needed from the client
 
-Placeholders are clearly labelled in the UI:
+The unfinished legal pages and stand-in imagery are labelled in the UI. Draft testimonial quotes are hidden until approved.
 
 The company publishes `primeaxissolutions4@gmail.com` for all enquiries and does not publish a phone number.
 
 1. Exact office address / map pin (the map currently searches "Edappally, Kochi, Kerala").
 2. Founder portrait and the firm's own photography (stand-ins are CC0, see `/credits`). A vector (SVG) version of
    the logo would sharpen it at very large sizes; the current cut-outs come from the 1600px PNG.
-3. Real testimonial quotes from each client (the current ones are drafts) and the brand name of the frozen-foods
+3. Approved testimonial quotes from each client (draft quotes are not rendered) and the brand name of the frozen-foods
    client (snowflake-and-rooster shield logo).
 4. Webinar and batch dates, registration/payment links.
-5. Approval of the Government Subsidy (PMEGP · AIF · ESS) copy, which was written from the page brief.
+5. Client-approved details before naming specific government schemes in service copy.
 6. Privacy, Terms and Refund policy text.
-7. A decision on removing `noindex` at launch (`BaseLayout.astro`, `noindex` prop defaults to `true`).
+
+## Search indexing
+
+The six public marketing routes (`/`, `/consulting`, `/webinar`, `/academy`, `/about`, and `/contact`)
+are indexable and listed at `https://www.primeaxisbiz.com/sitemap.xml`. Draft legal pages, image credits,
+and the 404 page use `noindex` and are excluded from the sitemap. `robots.txt` allows crawlers to read
+those pages so the `noindex` rule is visible. Canonical URLs use `https://www.primeaxisbiz.com`.
+The domain owner must verify the domain in Google Search Console and submit the sitemap there; the
+repository cannot complete ownership verification. Indexing and ranking are decided by search engines.
 
 ## Deploy
 

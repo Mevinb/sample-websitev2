@@ -8,16 +8,17 @@ import { company } from '@/data/site';
 interface Props {
   title: string;
   description: string;
-  /** Client-review build: keep out of search until launch is approved. */
+  /** Exclude draft or utility pages from search results. */
   noindex?: boolean;
   jsonLd?: Record<string, unknown>[];
   ogImage?: string;
 }
 
-const { title, description, noindex = true, jsonLd = [], ogImage = '/og.png' } = Astro.props;
+const { title, description, noindex = false, jsonLd = [], ogImage = '/og.png' } = Astro.props;
 const pageTitle = title === company.name ? `${company.name} — ${company.tagline}` : `${title} — ${company.name}`;
 const canonicalPath = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
 const canonical = new URL(canonicalPath, Astro.site);
+const socialImage = new URL(ogImage, Astro.site);
 
 const orgLd = {
   '@context': 'https://schema.org',
@@ -25,6 +26,7 @@ const orgLd = {
   name: company.name,
   slogan: company.tagline,
   url: `https://${company.website}`,
+  logo: new URL('/icon-512.png', Astro.site).href,
   email: company.email.consulting,
   address: {
     '@type': 'PostalAddress',
@@ -32,7 +34,6 @@ const orgLd = {
     addressRegion: 'Kerala',
     addressCountry: 'IN',
   },
-  geo: { '@type': 'GeoCoordinates', latitude: company.coordinates.lat, longitude: company.coordinates.lng },
   openingHoursSpecification: {
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -51,17 +52,24 @@ const orgLd = {
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#061317" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:site_name" content={company.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={company.name} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>

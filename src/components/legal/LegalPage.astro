@@ -18,7 +18,7 @@ interface Props {
 const { title, description, topics } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} noindex>
   <LegalHero eyebrow="Legal" title={title} />
 
   <section class="container-x pb-28 md:pb-40">

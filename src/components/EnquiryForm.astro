@@ -1,6 +1,6 @@
 ---
-// Consultation requests open a prefilled Gmail draft. Other forms remain previews.
-// There is no server submission; the visitor sends the consultation email from Gmail.
+// Consultation requests open a prefilled email draft. Other forms remain previews.
+// There is no server submission; the visitor sends the consultation email from their email app.
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 import { academy, company, consulting, contact, formNotice } from '@/data/site';
@@ -282,10 +282,22 @@ const gmailDraft = variant === 'consulting';
         const draft = prepareConsultingEmail(form, root.dataset.emailRecipient!, root.dataset.consultationFee!);
         const gmailLink = success.querySelector<HTMLAnchorElement>('[data-gmail-compose]');
         const mailtoLink = success.querySelector<HTMLAnchorElement>('[data-mailto-compose]');
-        if (gmailLink) gmailLink.href = draft.gmail;
-        if (mailtoLink) mailtoLink.href = draft.mailto;
-        // Keep this synchronous with the submit click so browsers can open the new tab.
-        window.open(draft.gmail, '_blank', 'noopener,noreferrer');
+        const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          (matchMedia('(pointer: coarse)').matches && matchMedia('(max-width: 800px)').matches);
+        if (gmailLink) {
+          gmailLink.href = mobile ? draft.mailto : draft.gmail;
+          if (mobile) {
+            gmailLink.removeAttribute('target');
+            gmailLink.querySelector('span')!.textContent = 'Open email app';
+          }
+        }
+        if (mailtoLink) {
+          mailtoLink.href = draft.mailto;
+          mailtoLink.hidden = mobile;
+        }
+        // Keep this synchronous with the submit click so the phone can hand off to its email app.
+        if (mobile) window.open(draft.mailto, '_self');
+        else window.open(draft.gmail, '_blank', 'noopener,noreferrer');
       } else {
         const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim().split(/\s+/)[0];
         const title = success.querySelector('[data-success-title]');

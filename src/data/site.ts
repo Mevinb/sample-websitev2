@@ -296,9 +296,9 @@ export const consulting = {
     outlayOptions: ['₹50 Lakhs – ₹2 Crore', '₹2 Crore – ₹5 Crore', '₹5 Crore – ₹10 Crore', 'Above ₹10 Crore'],
     submit: 'Request Advisory Consultation',
     emailDraft: {
-      notice: 'Opens a prepared email in Gmail. Review it and press Send to submit your request.',
+      notice: 'Opens a prepared email draft. Review it and press Send to submit your request.',
       title: 'Your consultation email draft is ready.',
-      text: 'Review your details in Gmail, then press Send to email our team. If Gmail did not open, use the link below.',
+      text: 'Review your details in Gmail or your email app, then press Send to email our team. If the draft did not open, use the link below.',
       gmailAction: 'Open Gmail',
       mailtoAction: 'Use another email app',
     },

@@ -109,7 +109,8 @@ test.describe('cinematic intro', () => {
 });
 
 test.describe('enquiry forms', () => {
-  test('consultation form validates and opens a complete Gmail draft with usable fallbacks', async ({ page }) => {
+  test('consultation form validates and opens a complete email draft with usable fallbacks', async ({ page }, info) => {
+    const mobile = info.project.name === 'mobile';
     await captureComposeCalls(page);
     const posts: string[] = [];
     page.on('request', (r) => r.method() !== 'GET' && posts.push(r.url()));
@@ -140,16 +141,19 @@ test.describe('enquiry forms', () => {
     const gmailFallback = success.locator('[data-gmail-compose]');
     const mailtoFallback = success.locator('[data-mailto-compose]');
     await expect(gmailFallback).toBeVisible();
-    await expect(mailtoFallback).toBeVisible();
-    const gmailHref = await gmailFallback.getAttribute('href');
-    const draft = new URL(gmailHref!);
-    expect(draft.origin).toBe('https://mail.google.com');
-    expect(draft.pathname).toBe('/mail/');
-    expect(draft.searchParams.get('view')).toBe('cm');
-    expect(draft.searchParams.get('fs')).toBe('1');
-    expect(draft.searchParams.get('to')).toBe('primeaxissolutions4@gmail.com');
-    expect(draft.searchParams.get('su')).toMatch(/consult/i);
-    const body = draft.searchParams.get('body')!;
+    if (mobile) {
+      await expect(gmailFallback).toContainText('Open email app');
+      await expect(mailtoFallback).toBeHidden();
+    } else {
+      await expect(mailtoFallback).toBeVisible();
+    }
+    const primaryHref = await gmailFallback.getAttribute('href');
+    const mailtoHref = await mailtoFallback.getAttribute('href');
+    const emailDraft = new URL(mailtoHref!);
+    expect(emailDraft.protocol).toBe('mailto:');
+    expect(emailDraft.pathname).toBe('primeaxissolutions4@gmail.com');
+    expect(emailDraft.searchParams.get('subject')).toMatch(/consult/i);
+    const body = emailDraft.searchParams.get('body')!;
     for (const label of ['Full Name', 'Phone', 'Email', 'Company', 'Location', 'Service', 'Estimated Project Outlay', 'Consultation Fee', 'Project Summary']) {
       expect(body.toLowerCase()).toContain(label.toLowerCase());
     }
@@ -161,17 +165,28 @@ test.describe('enquiry forms', () => {
     }
     const calls = await composeCalls(page);
     expect(calls).toHaveLength(1);
-    expect(calls[0].url).toBe(gmailHref);
-    expect(calls[0].target).toBe('_blank');
-    expect(calls[0].features).toContain('noopener');
-    expect(calls[0].features).toContain('noreferrer');
     expect(calls[0].userGesture).toBe(true);
-
-    const emailDraft = new URL((await mailtoFallback.getAttribute('href'))!);
-    expect(emailDraft.protocol).toBe('mailto:');
-    expect(emailDraft.pathname).toBe('primeaxissolutions4@gmail.com');
-    expect(emailDraft.searchParams.get('subject')).toBe(draft.searchParams.get('su'));
-    expect(emailDraft.searchParams.get('body')).toBe(body);
+    if (mobile) {
+      expect(primaryHref).toBe(mailtoHref);
+      expect(await gmailFallback.getAttribute('target')).toBeNull();
+      expect(calls[0].url).toBe(mailtoHref);
+      expect(calls[0].target).toBe('_self');
+      expect(calls[0].features).toBe('');
+    } else {
+      const gmailDraft = new URL(primaryHref!);
+      expect(gmailDraft.origin).toBe('https://mail.google.com');
+      expect(gmailDraft.pathname).toBe('/mail/');
+      expect(gmailDraft.searchParams.get('view')).toBe('cm');
+      expect(gmailDraft.searchParams.get('fs')).toBe('1');
+      expect(gmailDraft.searchParams.get('to')).toBe('primeaxissolutions4@gmail.com');
+      expect(gmailDraft.searchParams.get('su')).toBe(emailDraft.searchParams.get('subject'));
+      expect(gmailDraft.searchParams.get('body')).toBe(body);
+      expect(await gmailFallback.getAttribute('target')).toBe('_blank');
+      expect(calls[0].url).toBe(primaryHref);
+      expect(calls[0].target).toBe('_blank');
+      expect(calls[0].features).toContain('noopener');
+      expect(calls[0].features).toContain('noreferrer');
+    }
 
     await form.getByRole('button', { name: 'Edit details' }).click();
     await expect(form.getByLabel('Full Name')).toHaveValue('Anita Ménon');

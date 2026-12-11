@@ -1,9 +1,16 @@
 import { test, expect } from '@playwright/test';
 
-test('unrecognised enquiry URL values do not break validation or the Gmail draft', async ({ page }) => {
+test('unrecognised enquiry URL values do not break validation or the email draft', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.addInitScript(() => { window.open = () => null; });
+  await page.addInitScript(() => {
+    const calls: { url: string; target: string }[] = [];
+    Object.defineProperty(window, '__composeCalls', { value: calls });
+    window.open = (url, target) => {
+      calls.push({ url: String(url), target: target ?? '' });
+      return null;
+    };
+  });
   await page.goto(`/consulting?${new URLSearchParams({ service: '"]', type: '\"' })}`, { waitUntil: 'networkidle' });
   const root = page.locator('#consult-form');
   await expect(root.locator('form')).not.toHaveAttribute('inert');
@@ -18,9 +25,27 @@ test('unrecognised enquiry URL values do not break validation or the Gmail draft
   await root.getByLabel('Estimated Project Outlay').selectOption({ index: 1 });
   await root.getByRole('button', { name: 'Request Advisory Consultation' }).click();
   await expect(root.locator('[data-enquiry-success]')).toBeVisible();
-  const draft = new URL((await root.locator('[data-gmail-compose]').getAttribute('href'))!);
-  expect(draft.searchParams.get('to')).toBe('primeaxissolutions4@gmail.com');
-  expect(draft.searchParams.get('body')).toContain('Detailed Project Report & Market Study');
+  const primary = root.locator('[data-gmail-compose]');
+  const mailtoHref = await root.locator('[data-mailto-compose]').getAttribute('href');
+  const mailtoDraft = new URL(mailtoHref!);
+  expect(mailtoDraft.protocol).toBe('mailto:');
+  expect(mailtoDraft.pathname).toBe('primeaxissolutions4@gmail.com');
+  expect(mailtoDraft.searchParams.get('body')).toContain('Detailed Project Report & Market Study');
+  const primaryHref = await primary.getAttribute('href');
+  const calls = await page.evaluate(() => (window as unknown as { __composeCalls: { url: string; target: string }[] }).__composeCalls);
+  expect(calls).toHaveLength(1);
+  if (info.project.name === 'mobile') {
+    expect(primaryHref).toBe(mailtoHref);
+    expect(await primary.getAttribute('target')).toBeNull();
+    expect(calls[0]).toEqual({ url: mailtoHref, target: '_self' });
+  } else {
+    const gmailDraft = new URL(primaryHref!);
+    expect(gmailDraft.origin).toBe('https://mail.google.com');
+    expect(gmailDraft.searchParams.get('to')).toBe('primeaxissolutions4@gmail.com');
+    expect(gmailDraft.searchParams.get('body')).toBe(mailtoDraft.searchParams.get('body'));
+    expect(await primary.getAttribute('target')).toBe('_blank');
+    expect(calls[0]).toEqual({ url: primaryHref, target: '_blank' });
+  }
   expect(errors).toEqual([]);
 });
 

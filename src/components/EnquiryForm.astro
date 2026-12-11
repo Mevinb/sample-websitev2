@@ -283,9 +283,12 @@ const gmailDraft = variant === 'consulting';
         const draft = prepareConsultingEmail(form, root.dataset.emailRecipient!, root.dataset.consultationFee!);
         const gmailLink = success.querySelector<HTMLAnchorElement>('[data-gmail-compose]');
         const mailtoLink = success.querySelector<HTMLAnchorElement>('[data-mailto-compose]');
-        const android = /Android/i.test(navigator.userAgent);
-        const mobile = android || /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-          (matchMedia('(pointer: coarse)').matches && matchMedia('(max-width: 800px)').matches);
+        // Chrome's "Desktop site" on Android can report a Linux user agent and a 980px viewport.
+        // A touch-first Linux device still needs the Android Gmail app route.
+        const touchFirst = navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches;
+        const android = /Android/i.test(navigator.userAgent) ||
+          (touchFirst && /Linux/i.test(navigator.platform));
+        const mobile = android || /iPhone|iPad|iPod/i.test(navigator.userAgent) || touchFirst;
         if (gmailLink) {
           gmailLink.href = android ? draft.androidGmail : mobile ? draft.mailto : draft.gmail;
           if (mobile) {

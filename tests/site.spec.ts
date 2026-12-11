@@ -240,6 +240,64 @@ test.describe('enquiry forms', () => {
     expect(posts).toEqual([]);
   });
 
+  test('Android Chrome Desktop site mode still opens a fully prepared Gmail app draft', async ({ browser }, info) => {
+    test.skip(info.project.name !== 'desktop', 'custom Android Desktop site context runs once');
+    const context = await browser.newContext({
+      viewport: { width: 980, height: 1740 },
+      userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await context.newPage();
+    await captureComposeCalls(page);
+    try {
+      await page.goto('/consulting', { waitUntil: 'networkidle' });
+      const device = await page.evaluate(() => ({
+        userAgent: navigator.userAgent,
+        platform: navigator.platform,
+        touchPoints: navigator.maxTouchPoints,
+        coarse: matchMedia('(pointer: coarse)').matches,
+      }));
+      expect(device.userAgent).not.toMatch(/Android/i);
+      expect(device.platform).toMatch(/Linux/i);
+      expect(device.touchPoints).toBeGreaterThan(0);
+      expect(device.coarse).toBe(true);
+
+      const form = page.locator('#consult-form');
+      await form.getByLabel('Full Name').fill('Priya Shah');
+      await form.getByLabel('Phone / WhatsApp Number').fill('9876543210');
+      await form.getByLabel('Email Address').fill('priya@example.com');
+      await form.getByLabel('Company / Proposed Venture Name').fill('Maple Foods');
+      await form.getByLabel('Location (City & State)').fill('Pune, Maharashtra');
+      await form.getByLabel('Primary Service Required').selectOption('dpr');
+      await form.getByLabel('Estimated Project Outlay').selectOption('₹2 Crore – ₹5 Crore');
+      await form.getByLabel('Brief Project Summary').fill('Prepare a DPR for a new packaged foods plant.');
+      await form.getByRole('button', { name: /Request Advisory Consultation/ }).click();
+
+      const success = form.locator('[data-enquiry-success]');
+      await expect(success).toBeVisible();
+      const primary = success.locator('[data-gmail-compose]');
+      await expect(primary).toContainText('Open Gmail app');
+      const intentHref = await primary.getAttribute('href');
+      const mailtoHref = await success.locator('[data-mailto-compose]').getAttribute('href');
+      expect(mailtoFromAndroidGmailIntent(intentHref!)).toBe(mailtoHref);
+      expect(await composeCalls(page)).toEqual([]);
+      expect(await appComposeCalls(page)).toEqual([{ href: intentHref, userGesture: true, successVisible: true }]);
+
+      const draft = new URL(mailtoHref!);
+      expect(draft.pathname).toBe('primeaxissolutions4@gmail.com');
+      expect(draft.searchParams.get('subject')).toBe('Business consultation request: Maple Foods');
+      const body = draft.searchParams.get('body')!;
+      for (const detail of [
+        'Priya Shah', '9876543210', 'priya@example.com', 'Maple Foods', 'Pune, Maharashtra',
+        'Detailed Project Report & Market Study', '₹2 Crore – ₹5 Crore', '₹1,000 for 30 minutes',
+        'Prepare a DPR for a new packaged foods plant.',
+      ]) expect(body).toContain(detail);
+    } finally {
+      await context.close();
+    }
+  });
+
   test('consultation draft clearly marks omitted optional information', async ({ page }) => {
     await captureComposeCalls(page);
     await page.goto('/consulting', { waitUntil: 'networkidle' });

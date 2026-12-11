@@ -73,5 +73,7 @@ Placeholders are clearly labelled in the UI:
 `pnpm build` outputs a static `dist/` that works on any static host (Netlify, Vercel, Cloudflare Pages, S3/CloudFront).
 `site` in `astro.config.mjs` is set to `https://primeaxisbiz.com`.
 
-For Vercel, `vercel.json` serves `dist/` with clean URLs and no trailing slash, matching Astro's
-file-based output and the navigation links (for example, `/webinar` serves `webinar.html`).
+For Vercel, `vercel.json` serves `dist/` and rewrites extensionless page URLs to Astro's HTML files
+(for example, `/webinar` serves `webinar.html`). `cleanUrls` stays disabled because the project's
+existing dashboard rewrite targets `.html` files; enabling its redirects would create a loop.
+The repository rewrite also covers new pages without extending the dashboard's manual page list.

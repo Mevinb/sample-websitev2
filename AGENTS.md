@@ -23,8 +23,8 @@
 - Shared motion attributes: `data-reveal`, `data-reveal-group`, `data-split`, `data-axis`, `data-scrub-words`;
   `<Disclosure>` is a details/summary accordion animated by `src/scripts/motion.ts`.
 - Client logos: `src/assets/clients/*.jpg` (square, shown as circular coins), data in `site.ts` → `clients`. The
-  testimonial quotes are DRAFTS (`clients.draft = true`) and are not rendered until approved;
-  one brand name is unconfirmed (`name: null`).
+  existing review copy is displayed at the owner's request while the clients' exact final wording is collected.
+  Logos and listed names are approved; one frozen-food brand name is still missing (`name: null`).
 - Consulting, Contact, Academy and Webinar requests validate locally and open a prefilled draft to the company email. Android
   Chrome uses a Gmail package intent with a visible `mailto:` fallback; other phones use their email app, and
   desktop uses Gmail web. The visitor reviews and sends it from their own account. No server sends mail.

@@ -471,7 +471,7 @@ test.describe('enquiry forms', () => {
     await expect(page.locator('#academy-form input[value="webinar"]')).toBeChecked();
     await expect(page.locator('#academy-form [data-submit-label]')).toContainText('Open Email Draft');
     await page.waitForTimeout(2200); // let the smooth anchor scroll settle
-    await page.locator('#academy-form label').filter({ hasText: 'Enroll in the 30-Session Programme' }).click();
+    await page.locator('#academy-form label').filter({ hasText: 'Enquire About the 30-Session Programme' }).click();
     await expect(page.locator('#academy-form input[value="programme"]')).toBeChecked();
     await expect(page.locator('#academy-form [data-programme-only]')).toBeVisible();
     await expect(page.locator('#academy-form [data-submit-label]')).toContainText('Open Email Draft');
@@ -499,7 +499,7 @@ test.describe('enquiry forms', () => {
     const { subject, body } = await expectPreparedEnquiryDraft(page, form, info.project.name === 'mobile');
     expect(subject).toBe('Introductory webinar inquiry: Anita Ménon');
     for (const detail of [
-      'Admission Type: Introductory Business Webinar', 'Listed Fee: ₹199 per participant',
+      'Enquiry Type: Introductory Business Webinar', 'Listed Fee: ₹199 per participant',
       'Full Name: Anita Ménon', 'Phone / WhatsApp: +91 98470 12345',
       'Email: anita+webinar@example.com', 'City / Location: Thrissur, Kerala',
       'Business Idea / Current Venture:', 'A&B Foods: exports + local stores.',
@@ -532,7 +532,7 @@ test.describe('enquiry forms', () => {
     const webinarDraft = await expectPreparedEnquiryDraft(page, form, info.project.name === 'mobile');
     expect(webinarDraft.subject).toBe('Introductory webinar inquiry: Nikhil Thomas');
     for (const detail of [
-      'Admission Type:', 'Join the Introductory Webinar · ₹199', 'Listed Fee: ₹199 per participant',
+      'Enquiry Type:', 'Enquire About the Introductory Webinar · ₹199', 'Listed Fee: ₹199 per participant',
       'Full Name: Nikhil Thomas', 'Phone / WhatsApp: 9876543210',
       'Email: nikhil+academy@example.com', 'City / Location: Kochi',
       'Business Idea / Current Venture:', 'Bakery & café venture.',
@@ -551,7 +551,7 @@ test.describe('enquiry forms', () => {
     const programmeDraft = await expectPreparedEnquiryDraft(page, form, info.project.name === 'mobile');
     expect(programmeDraft.subject).toBe('Business Academy programme inquiry: Nikhil Thomas');
     for (const detail of [
-      'Admission Type:', 'Enroll in the 30-Session Programme', 'Listed Fee: ₹25,000 for the programme',
+      'Enquiry Type:', 'Enquire About the 30-Session Programme', 'Listed Fee: ₹25,000 for the programme',
       'Full Name: Nikhil Thomas', 'Phone / WhatsApp: 9876543210',
       'Email: nikhil+academy@example.com', 'City / Location: Kochi',
       'Business Idea / Current Venture:', 'A 30-session plan for a new café.',
@@ -695,8 +695,11 @@ test.describe('client stories', () => {
     await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
     const panelId = await tabs.nth(3).getAttribute('aria-controls');
     await expect(page.locator(`#${panelId}`)).toBeVisible();
+    await expect(page.locator(`#${panelId}`)).toContainText('The market study changed which blends we launched first.');
     await page.keyboard.press('ArrowRight');
     await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
+    const nextPanelId = await tabs.nth(4).getAttribute('aria-controls');
+    await expect(page.locator(`#${nextPanelId}`)).toContainText('The Academy sessions gave us a costing system');
     await expect(page.getByText('Testimonial text is placeholder copy', { exact: false })).toHaveCount(0);
     expect(errors).toEqual([]);
   });

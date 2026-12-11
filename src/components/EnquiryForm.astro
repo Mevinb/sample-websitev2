@@ -23,7 +23,7 @@ const toggles: Record<Variant, { name: string; legend: string; options: { value:
     legend: 'I want to',
     options: [
       { value: 'webinar', label: academy.webinar.registrationOption },
-      { value: 'programme', label: 'Enroll in the 30-Session Programme' },
+      { value: 'programme', label: 'Enquire About the 30-Session Programme' },
     ],
   },
 };
@@ -155,7 +155,7 @@ const recipient = variant === 'academy' || variant === 'webinar' ? company.email
             </div>
             {variant === 'academy' && <label class="emi-option flex items-start gap-3 rounded-2xl bg-mist p-4 text-[0.92rem] text-slate md:col-span-2" hidden data-programme-only>
               <input type="checkbox" name="emi" class="mt-1 h-4 w-4 accent-[#134B5B]" />
-              <span>I’d like help with the Bajaj Finserv EMI option for the ₹25,000 programme fee.</span>
+              <span>Please contact me about the Bajaj Finserv EMI option for the ₹25,000 programme fee.</span>
             </label>}
           </>
         )

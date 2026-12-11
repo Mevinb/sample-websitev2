@@ -33,7 +33,7 @@ export const nav = [
   { label: 'Contact', href: '/contact' },
 ] as const;
 
-export const headerCta = { label: 'Book a Consultation', href: '/consulting#enquiry' } as const;
+export const headerCta = { label: 'Enquire About Consulting', href: '/consulting#enquiry' } as const;
 
 export const footer = {
   about:
@@ -49,7 +49,7 @@ export const footer = {
     { label: '30-Session Business Programme', href: '/academy' },
     { label: 'Curriculum Overview', href: '/academy#curriculum' },
     { label: 'Live Introductory Webinars', href: '/webinar' },
-    { label: 'EMI & Enrollment Options', href: '/academy#investment' },
+    { label: 'Programme Fee & EMI Options', href: '/academy#investment' },
   ],
   copyright: '© 2026 Prime Axis Solutions (primeaxisbiz.com). All Rights Reserved.',
   legal: [
@@ -72,7 +72,7 @@ export const home = {
     title: 'Turning Ambition Into Bankable, Scalable Enterprises.',
     lead: 'Based in Edappally, Kochi, we help founders and growing businesses across Kerala prepare detailed project reports, structure ₹2 crore+ MSME and agricultural loan proposals, and build disciplined operations.',
     primary: { label: 'Explore Consulting Services', href: '/consulting' },
-    secondary: { label: 'Join the Business Academy', href: '/academy' },
+    secondary: { label: 'Explore the Business Academy', href: '/academy' },
   },
   authority: [
     { figure: '₹2 Cr+', title: 'Capital Focus', text: 'Specialised MSME & Agricultural Loan Facilitation' },
@@ -153,7 +153,7 @@ export const home = {
   closing: {
     title: 'Ready to Build With Clarity and Confidence?',
     text: 'Ask our Kochi advisory team about a private consultation or enquire about the next live Business Academy programme.',
-    primary: { label: 'Book a Consultation', href: '/consulting#enquiry' },
+    primary: { label: 'Enquire About a Consultation', href: '/consulting#enquiry' },
     secondary: { label: 'Enquire About the Business Academy', href: '/academy?type=programme#register' },
   },
 } as const;
@@ -309,12 +309,12 @@ export const consulting = {
     {
       question: 'How do I start a business consultation?',
       answer:
-        'Share your project details in the enquiry form. It opens a prepared email draft for you to send to our team. We review the request before scheduling a 30-minute consultation, priced at ₹1,000.',
+        'Contact us through the enquiry form, then send the prepared email draft to our team. We review your request before arranging a 30-minute consultation, priced at ₹1,000, and discuss payment with you directly.',
     },
   ],
   enquiry: {
     title: 'Discuss Your Project With Our Advisory Team',
-    text: 'To ensure dedicated attention to every mandate, we review project requirements prior to scheduling an in-depth consultation. Complete the brief below, and our team will respond during business hours (10:00 AM – 7:30 PM).',
+    text: 'To request a consulting service, contact us first. Complete the brief below and send the prepared email draft. Our team will review your requirements and respond during business hours (10:00 AM – 7:30 PM) to discuss scheduling and payment.',
     serviceOptions: [
       { value: 'loans', label: 'MSME / Agri Loan ₹2 Cr+' },
       { value: 'dpr', label: 'Detailed Project Report & Market Study' },
@@ -407,21 +407,21 @@ export const academy = {
     date: 'Next session date to be announced',
     format: 'Live online · Q&A included',
     cta: { label: 'Enquire About the Webinar', href: '/webinar#register' },
-    registrationOption: 'Join the Introductory Webinar · ₹199',
+    registrationOption: 'Enquire About the Introductory Webinar · ₹199',
   },
   investment: {
-    title: 'Programme Investment & Easy Financing',
+    title: 'Programme Fee & Financing Options',
     format: '30 Structured Live Interactive Sessions + Q&A + Actionable Business Templates',
     fee: '₹25,000',
-    emi: 'Easy monthly instalments available via Bajaj Finserv EMI for eligible applicants.',
+    emi: 'Bajaj Finserv EMI may be available to eligible applicants. Contact us first; our team can explain this option after your enquiry.',
     referral:
       'Enrolled participants and alumni can unlock special referral incentives when recommending fellow entrepreneurs to future batches.',
-    cta: { label: 'Enquire About a Seat', href: '/academy?type=programme#register' },
+    cta: { label: 'Enquire About the Programme', href: '/academy?type=programme#register' },
   },
   emailDraft: {
     notice: 'Opens a prepared email draft. Press Send in your email app to submit your inquiry.',
-    title: 'Your admission email draft is ready.',
-    text: 'Review your details in Gmail or your email app and press Send. Your inquiry has not been sent yet.',
+    title: 'Your enquiry email draft is ready.',
+    text: 'Review your details in Gmail or your email app and press Send. Our team will discuss registration and payment after receiving your enquiry; nothing has been sent yet.',
     gmailAction: 'Open Gmail',
     mailtoAction: 'Use another email app',
   },
@@ -436,7 +436,7 @@ export const academy = {
     },
     {
       q: 'How can I avail the EMI option?',
-      a: 'Select the EMI assistance option in your programme inquiry and send the prepared email. Our admissions coordinator can then explain Bajaj Finserv EMI verification and onboarding.',
+      a: 'Select the EMI assistance option in your programme enquiry and send the prepared email. Our team can then discuss eligibility and any Bajaj Finserv EMI steps with you directly.',
     },
     {
       q: 'Will I receive practical formats and checklists?',
@@ -444,12 +444,12 @@ export const academy = {
     },
     {
       q: 'When will the team contact me after I send my inquiry?',
-      a: 'After you send the prepared email, our office team can respond during business hours (10:00 AM – 7:30 PM) with batch dates, orientation details, and payment steps.',
+      a: 'After you send the prepared email, our team can respond during business hours (10:00 AM – 7:30 PM) with dates and next steps. Registration and payment are arranged directly with the team after your enquiry.',
     },
   ],
   closing: {
     title: 'Stop Guessing. Start Building With a Proven System.',
-    text: 'Seats per batch are limited to maintain interactive quality. Ask our admissions team about the next cohort today.',
+    text: 'Seats per batch are limited to maintain interactive quality. Contact our team first to ask about the next cohort; we will explain registration and payment after your enquiry.',
     cta: { label: 'Enquire About the Next Batch', href: '/academy?type=programme#register' },
   },
 } as const;
@@ -458,7 +458,7 @@ export const academy = {
 
 export const webinarPage = {
   metaDescription:
-    'Join the Prime Axis introductory business webinar for ₹199. Explore the Business Academy programme, ask questions live, and understand how it fits your venture.',
+    'Enquire about the ₹199 Prime Axis introductory business webinar. Contact our team to discuss upcoming dates, registration and payment.',
   hero: {
     eyebrow: 'Prime Axis Webinars',
     title: 'Practical Business Webinars.',
@@ -474,9 +474,9 @@ export const webinarPage = {
     ],
   },
   registration: {
-    title: 'Register your interest',
-    text: 'Interested in the next introductory webinar? Fill in your details, open the prepared email draft, and press Send in your email app.',
-    feeLabel: 'Webinar admission',
+    title: 'Enquire about the next webinar',
+    text: 'To attend the next introductory webinar, contact us first. Fill in your details and send the prepared email draft from your email app. Our team will discuss the date, registration and payment with you afterward.',
+    feeLabel: 'Webinar fee',
     contactLabel: 'Webinar enquiries',
   },
 } as const;
@@ -526,7 +526,7 @@ export const contact = {
   hero: {
     eyebrow: 'Get in Touch',
     title: 'Let’s Discuss Your Business Goals.',
-    lead: 'Connect with our team in Edappally, Kochi for project consulting, ₹2 Crore+ loan advisory, or Business Academy admissions.',
+    lead: 'To request consulting, a webinar or Business Academy place, contact our team in Edappally, Kochi first. We will discuss the next steps and any payment arrangements after your enquiry.',
   },
   form: {
     title: 'Send Us a Message',
@@ -547,8 +547,8 @@ export const contact = {
 
 /* --------------------------------------------------------------- CLIENTS */
 // Client logos supplied by Prime Axis (src/assets/clients/<logo>.jpg).
-// DRAFT: the quotes below are placeholder copy written for layout, based on the services in the brief.
-// They must be replaced with each client's own approved words before launch (set `draft: false` then).
+// DRAFT: the owner requested that the existing review copy be shown while clients provide their exact wording.
+// Replace each quote with the client's final words when received, then set `draft: false`.
 export interface ClientStory {
   id: string;
   /** Brand name as shown on the logo. null = name not yet confirmed by Prime Axis. */

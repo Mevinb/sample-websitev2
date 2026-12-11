@@ -133,7 +133,7 @@ for (const cinematic of [false, true]) {
     const eyebrow = await hero.locator('[data-hero-item]').first().boundingBox();
     const header = await page.locator('header').boundingBox();
     expect(eyebrow!.y).toBeGreaterThanOrEqual(header!.height);
-    const lastLink = hero.getByRole('link', { name: /Join the Business Academy/ });
+    const lastLink = hero.getByRole('link', { name: /Explore the Business Academy/ });
     await lastLink.scrollIntoViewIfNeeded();
     await expect(lastLink).toBeInViewport({ ratio: 1 });
     await expect(hero.getByRole('link', { name: /Explore Consulting Services/ })).toBeInViewport({ ratio: 1 });

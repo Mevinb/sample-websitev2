@@ -320,6 +320,104 @@ test.describe('enquiry forms', () => {
     expect(body).toContain('Business Setup & Scaling');
   });
 
+  test('contact form validates and opens a complete email draft for both inquiry types', async ({ page }, info) => {
+    const mobile = info.project.name === 'mobile';
+    await captureComposeCalls(page);
+    const posts: string[] = [];
+    page.on('request', (request) => request.method() !== 'GET' && posts.push(request.url()));
+    await page.goto('/contact', { waitUntil: 'networkidle' });
+    const root = page.locator('#contact-form');
+    const submit = root.locator('[data-submit-label]');
+    await expect(submit).toContainText('Open Email Draft');
+
+    await root.scrollIntoViewIfNeeded();
+    await submit.click();
+    await expect(root.getByLabel('Full Name')).toHaveAttribute('aria-invalid', 'true');
+    await expect(root.locator('[data-enquiry-success]')).toBeHidden();
+    expect(await composeCalls(page)).toEqual([]);
+    expect(await appComposeCalls(page)).toEqual([]);
+
+    const message = 'Please advise on an A&B expansion.\nBudget: ₹2.5 crore + working capital.';
+    await root.getByLabel('Full Name').fill('Anita Ménon');
+    await root.getByLabel('Phone / WhatsApp Number').fill('+91 98470 12345');
+    await root.getByLabel('Email Address').fill('anita+contact@example.com');
+    await root.getByLabel('City / Location').fill('Thrissur, Kerala');
+    await root.getByLabel('Your Message / Inquiry Details').fill(message);
+    await submit.click();
+
+    const success = root.locator('[data-enquiry-success]');
+    await expect(success).toBeVisible();
+    await expect(success).toContainText(/draft/i);
+    await expect(success).not.toContainText(/preview build|not sent or stored/i);
+    await expect(root.locator('form')).toBeHidden();
+    const primary = success.locator('[data-gmail-compose]');
+    const fallback = success.locator('[data-mailto-compose]');
+    await expect(primary).toBeVisible();
+    await expect(fallback).toBeVisible();
+    const primaryHref = await primary.getAttribute('href');
+    const mailtoHref = await fallback.getAttribute('href');
+    const draft = new URL(mailtoHref!);
+    expect(draft.protocol).toBe('mailto:');
+    expect(draft.pathname).toBe('primeaxissolutions4@gmail.com');
+    expect(draft.searchParams.get('subject')).toMatch(/contact|inquiry/i);
+    expect(draft.searchParams.get('subject')).toContain('Business Consulting & Loan Facilitation');
+    const body = draft.searchParams.get('body')!;
+    for (const label of ['Inquiry Type', 'Full Name', 'Phone', 'Email', 'City', 'Message']) {
+      expect(body.toLowerCase()).toContain(label.toLowerCase());
+    }
+    for (const value of [
+      'Business Consulting & Loan Facilitation', 'Anita Ménon', '+91 98470 12345',
+      'anita+contact@example.com', 'Thrissur, Kerala', message,
+    ]) expect(body).toContain(value);
+
+    const calls = await composeCalls(page);
+    const appCalls = await appComposeCalls(page);
+    if (mobile) {
+      expect(calls).toEqual([]);
+      expect(appCalls).toEqual([{ href: primaryHref, userGesture: true, successVisible: true }]);
+      expect(mailtoFromAndroidGmailIntent(primaryHref!)).toBe(mailtoHref);
+      await expect(primary).toContainText('Open Gmail app');
+      expect(await primary.getAttribute('target')).toBeNull();
+    } else {
+      expect(appCalls).toEqual([]);
+      expect(calls).toHaveLength(1);
+      expect(calls[0]).toMatchObject({ url: primaryHref, target: '_blank', userGesture: true });
+      const gmailDraft = new URL(primaryHref!);
+      expect(gmailDraft.origin).toBe('https://mail.google.com');
+      expect(gmailDraft.pathname).toBe('/mail/');
+      expect(gmailDraft.searchParams.get('view')).toBe('cm');
+      expect(gmailDraft.searchParams.get('to')).toBe('primeaxissolutions4@gmail.com');
+      expect(gmailDraft.searchParams.get('su')).toBe(draft.searchParams.get('subject'));
+      expect(gmailDraft.searchParams.get('body')).toBe(body);
+    }
+
+    await root.getByRole('button', { name: 'Edit details' }).click();
+    await expect(root.getByLabel('Full Name')).toHaveValue('Anita Ménon');
+    await root.locator('input[name="type"][value="academy"]').check({ force: true });
+    await root.getByLabel('Your Message / Inquiry Details').fill('Please send the next webinar dates.');
+    await submit.click();
+    await expect(success).toBeVisible();
+    const updatedHref = await fallback.getAttribute('href');
+    const updatedDraft = new URL(updatedHref!);
+    expect(updatedDraft.searchParams.get('subject')).toContain('30-Session Business Academy & Webinars');
+    const updatedBody = updatedDraft.searchParams.get('body')!;
+    expect(updatedBody).toContain('30-Session Business Academy & Webinars');
+    expect(updatedBody).toContain('Please send the next webinar dates.');
+    expect(updatedBody).not.toContain(message);
+    if (mobile) {
+      const updatedAppCalls = await appComposeCalls(page);
+      expect(updatedAppCalls).toHaveLength(2);
+      expect(updatedAppCalls[1]).toEqual({ href: await primary.getAttribute('href'), userGesture: true, successVisible: true });
+      expect(mailtoFromAndroidGmailIntent(updatedAppCalls[1].href)).toBe(updatedHref);
+    } else {
+      const updatedCalls = await composeCalls(page);
+      expect(updatedCalls).toHaveLength(2);
+      expect(updatedCalls[1].userGesture).toBe(true);
+      expect(new URL(updatedCalls[1].url).searchParams.get('body')).toBe(updatedBody);
+    }
+    expect(posts).toEqual([]);
+  });
+
   test('academy webinar CTA preselects the ₹199 webinar', async ({ page }) => {
     await page.goto('/academy', { waitUntil: 'networkidle' });
     await expect(page.locator('#webinar')).toContainText('₹199');

@@ -498,7 +498,14 @@ export const contact = {
       { value: 'consulting', label: 'Business Consulting & Loan Facilitation' },
       { value: 'academy', label: '30-Session Business Academy & Webinars' },
     ],
-    submit: 'Send Inquiry',
+    submit: 'Open Email Draft',
+    emailDraft: {
+      notice: 'Opens a prepared email draft. Press Send in your email app to deliver your inquiry.',
+      title: 'Your email draft is ready.',
+      text: 'Your details are filled in. Review the draft in Gmail or your email app and press Send. Your inquiry has not been sent yet.',
+      gmailAction: 'Open Gmail',
+      mailtoAction: 'Use another email app',
+    },
   },
 } as const;
 

@@ -1,6 +1,6 @@
 ---
-// Consultation requests open a prefilled email draft. Other forms remain previews.
-// There is no server submission; the visitor sends the consultation email from their email app.
+// Consulting and Contact requests open a prefilled email draft. Academy and Webinar remain previews.
+// There is no server submission; the visitor sends the email from their email app.
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 import { academy, company, consulting, contact, formNotice } from '@/data/site';
@@ -29,14 +29,15 @@ const toggles: Record<Variant, { name: string; legend: string; options: { value:
 };
 const toggle = toggles[variant];
 const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : variant === 'contact' ? contact.form.submit : academy.webinar.cta.label;
-const gmailDraft = variant === 'consulting';
+const emailDraftCopy = variant === 'consulting' ? consulting.enquiry.emailDraft : variant === 'contact' ? contact.form.emailDraft : null;
+const gmailDraft = emailDraftCopy !== null;
 ---
 
 <div
   class:list={['bezel', cls]}
   data-enquiry={variant}
   data-email-recipient={gmailDraft ? company.email.consulting : undefined}
-  data-consultation-fee={gmailDraft ? `${consulting.session.price} for ${consulting.session.duration}` : undefined}
+  data-consultation-fee={variant === 'consulting' ? `${consulting.session.price} for ${consulting.session.duration}` : undefined}
   id={id}
 >
   <div class="bezel-core relative p-6 [--accent-ui:var(--color-brand-mid)] sm:p-8 md:p-10">
@@ -161,7 +162,7 @@ const gmailDraft = variant === 'consulting';
       <div class="flex flex-col gap-4 pt-2 md:col-span-2 md:flex-row md:items-center md:justify-between">
         <p class="flex items-center gap-2 font-mono text-[0.72rem] tracking-wide text-slate">
           <Icon name="alert-circle" size={16} class="shrink-0 text-accent-ink" />
-          {gmailDraft ? consulting.enquiry.emailDraft.notice : formNotice}
+          {emailDraftCopy?.notice ?? formNotice}
         </p>
         <Button type="submit" variant="dark" disabled data-submit-label>{submitLabel}</Button>
       </div>
@@ -172,9 +173,9 @@ const gmailDraft = variant === 'consulting';
         <Icon name="check" size={26} stroke={2} />
       </span>
       <div>
-        <p class="t-h3 text-ink" data-success-title>{gmailDraft ? consulting.enquiry.emailDraft.title : 'Thank you.'}</p>
+        <p class="t-h3 text-ink" data-success-title>{emailDraftCopy?.title ?? 'Thank you.'}</p>
         <p class="mt-3 max-w-[52ch] text-slate">
-          {gmailDraft ? consulting.enquiry.emailDraft.text : (
+          {emailDraftCopy ? emailDraftCopy.text : (
             <>This is a preview build, so your details were <strong class="font-semibold text-ink">not sent or stored</strong>. On the live site, our team will respond during business hours (10:00 AM – 7:30 PM).</>
           )}
         </p>
@@ -182,10 +183,10 @@ const gmailDraft = variant === 'consulting';
       {gmailDraft && (
         <div class="flex flex-wrap items-center gap-4">
           <Button href={`mailto:${company.email.consulting}`} target="_blank" rel="noopener noreferrer" data-gmail-compose>
-            {consulting.enquiry.emailDraft.gmailAction}
+            {emailDraftCopy?.gmailAction}
           </Button>
           <a href={`mailto:${company.email.consulting}`} class="text-ink underline decoration-ink/25 underline-offset-4 hover:text-accent-ink" data-mailto-compose>
-            {consulting.enquiry.emailDraft.mailtoAction}
+            {emailDraftCopy?.mailtoAction}
           </a>
         </div>
       )}
@@ -195,7 +196,7 @@ const gmailDraft = variant === 'consulting';
 </div>
 
 <script>
-  import { prepareConsultingEmail } from '@/scripts/consulting-email';
+  import { prepareConsultingEmail, prepareContactEmail } from '@/scripts/enquiry-email';
 
   const rules: Record<string, (v: string) => string> = {
     name: (v) => (v.trim().length >= 2 ? '' : 'Please enter your full name.'),
@@ -279,8 +280,10 @@ const gmailDraft = variant === 'consulting';
         return;
       }
       let launchDraft: (() => void) | undefined;
-      if (variant === 'consulting') {
-        const draft = prepareConsultingEmail(form, root.dataset.emailRecipient!, root.dataset.consultationFee!);
+      if (variant === 'consulting' || variant === 'contact') {
+        const draft = variant === 'consulting'
+          ? prepareConsultingEmail(form, root.dataset.emailRecipient!, root.dataset.consultationFee!)
+          : prepareContactEmail(form, root.dataset.emailRecipient!);
         const gmailLink = success.querySelector<HTMLAnchorElement>('[data-gmail-compose]');
         const mailtoLink = success.querySelector<HTMLAnchorElement>('[data-mailto-compose]');
         // Chrome's "Desktop site" on Android can report a Linux user agent and a 980px viewport.

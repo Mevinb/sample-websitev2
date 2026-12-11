@@ -32,6 +32,16 @@ const value = 'font-display text-[1.35rem] leading-[1.15] font-bold tracking-[-0
         </dd>
       </div>
 
+      <div class="hairline border-b py-7" data-reveal>
+        <dt class={dt}><Icon name="external-link" size={16} class="text-accent-ink" />Website</dt>
+        <dd class="mt-4">
+          <a
+            href={`https://${company.website}`}
+            class:list={[value, 'break-all transition-colors duration-300 hover:text-accent-ink']}
+          >{company.website}</a>
+        </dd>
+      </div>
+
       <div class="py-7" data-reveal>
         <dt class={dt}><Icon name="clock" size={16} class="text-accent-ink" />Official Consultation Hours</dt>
         <dd class="mt-4">

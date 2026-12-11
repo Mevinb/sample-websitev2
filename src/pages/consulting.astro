@@ -23,7 +23,7 @@ const jsonLd: Record<string, unknown>[] = [
         name: s.title,
         description: s.text,
         url: `${pageUrl}#${s.id}`,
-        provider: { '@type': 'ProfessionalService', name: company.name, url: `https://${company.domain}` },
+        provider: { '@type': 'ProfessionalService', name: company.name, url: `https://${company.website}` },
         areaServed: ['Kerala', 'India'],
       },
     })),

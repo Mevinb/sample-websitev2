@@ -3,7 +3,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://primeaxisbiz.com',
+  site: 'https://www.primeaxisbiz.com',
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'file' },

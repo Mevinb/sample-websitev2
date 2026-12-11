@@ -4,7 +4,6 @@ import Button from '@/components/Button.astro';
 import Icon from '@/components/Icon.astro';
 import { company } from '@/data/site';
 
-const site = `https://${company.domain}`;
 const [addrName, ...addrRest] = company.address.split(', ');
 const addrLocality = addrRest.join(', ');
 const dt = 'flex items-center gap-2.5 font-mono text-[0.6875rem] tracking-[0.16em] text-slate uppercase';
@@ -20,13 +19,6 @@ const value = 'font-display text-[1.35rem] leading-[1.15] font-bold tracking-[-0
         <dt class={dt}><Icon name="map-pin" size={16} class="text-accent-ink" />Office Address</dt>
         <dd class="mt-4 font-display text-[clamp(1.6rem,2.4vw,2.15rem)] leading-[1.08] font-bold tracking-[-0.02em] text-ink">
           {addrName},<br />{addrLocality}
-        </dd>
-      </div>
-
-      <div class="hairline border-b py-7" data-reveal>
-        <dt class={dt}><Icon name="world" size={16} class="text-accent-ink" />Website</dt>
-        <dd class="mt-4">
-          <a href={site} class:list={[value, 'break-words transition-colors duration-300 hover:text-accent-ink']}>{company.website}</a>
         </dd>
       </div>
 

@@ -147,9 +147,9 @@ export const home = {
   },
   closing: {
     title: 'Ready to Build With Clarity and Confidence?',
-    text: 'Schedule a private consultation with our Kochi advisory team, or reserve your seat for our upcoming live entrepreneurship webinar.',
+    text: 'Ask our Kochi advisory team about a private consultation or enquire about the next live Business Academy programme.',
     primary: { label: 'Book a Consultation', href: '/consulting#enquiry' },
-    secondary: { label: 'Register for the Business Class', href: '/academy#register' },
+    secondary: { label: 'Enquire About the Business Academy', href: '/academy?type=programme#register' },
   },
 } as const;
 
@@ -312,7 +312,7 @@ export const academy = {
     eyebrow: 'Prime Axis Business Academy',
     title: 'Master the Real-World Mechanics of Building a Profitable Business.',
     lead: 'A structured 30-session executive entrepreneurship programme designed to take you from business formation and legal compliance to loss control, team management, and retail and export scaling.',
-    primary: { label: 'Enroll for the Upcoming Batch', href: '/academy#register' },
+    primary: { label: 'Enquire About the Upcoming Batch', href: '/academy?type=programme#register' },
     secondary: { label: 'Explore the ₹199 Introductory Webinar', href: '/academy#webinar' },
   },
   why: {
@@ -377,7 +377,7 @@ export const academy = {
     priceNote: 'per participant',
     date: 'Next session date to be announced',
     format: 'Live online · Q&A included',
-    cta: { label: 'Register for the Webinar', href: '/webinar#register' },
+    cta: { label: 'Enquire About the Webinar', href: '/webinar#register' },
     registrationOption: 'Join the Introductory Webinar · ₹199',
   },
   investment: {
@@ -387,7 +387,14 @@ export const academy = {
     emi: 'Easy monthly instalments available via Bajaj Finserv EMI for eligible applicants.',
     referral:
       'Enrolled participants and alumni can unlock special referral incentives when recommending fellow entrepreneurs to future batches.',
-    cta: { label: 'Reserve Your Seat Now', href: '/academy#register' },
+    cta: { label: 'Enquire About a Seat', href: '/academy?type=programme#register' },
+  },
+  emailDraft: {
+    notice: 'Opens a prepared email draft. Press Send in your email app to submit your inquiry.',
+    title: 'Your admission email draft is ready.',
+    text: 'Review your details in Gmail or your email app and press Send. Your inquiry has not been sent yet.',
+    gmailAction: 'Open Gmail',
+    mailtoAction: 'Use another email app',
   },
   faq: [
     {
@@ -400,21 +407,21 @@ export const academy = {
     },
     {
       q: 'How can I avail the EMI option?',
-      a: 'Once you submit your registration, our admissions coordinator will assist you with the seamless Bajaj Finserv EMI verification and onboarding process.',
+      a: 'Select the EMI assistance option in your programme inquiry and send the prepared email. Our admissions coordinator can then explain Bajaj Finserv EMI verification and onboarding.',
     },
     {
       q: 'Will I receive practical formats and checklists?',
       a: 'Yes. Participants receive structured compliance checklists, operational templates, and financial planning frameworks used in real businesses.',
     },
     {
-      q: 'When will the team contact me after registration?',
-      a: 'Our office team will connect with you between 10:00 AM and 7:30 PM with your batch dates, orientation details, and payment confirmation.',
+      q: 'When will the team contact me after I send my inquiry?',
+      a: 'After you send the prepared email, our office team can respond during business hours (10:00 AM – 7:30 PM) with batch dates, orientation details, and payment steps.',
     },
   ],
   closing: {
     title: 'Stop Guessing. Start Building With a Proven System.',
-    text: 'Seats per batch are strictly limited to maintain interactive quality. Secure your spot in our next cohort today.',
-    cta: { label: 'Apply for the Next Batch', href: '/academy#register' },
+    text: 'Seats per batch are limited to maintain interactive quality. Ask our admissions team about the next cohort today.',
+    cta: { label: 'Enquire About the Next Batch', href: '/academy?type=programme#register' },
   },
 } as const;
 
@@ -439,7 +446,7 @@ export const webinarPage = {
   },
   registration: {
     title: 'Register your interest',
-    text: 'Interested in the next introductory webinar? Share your details below.',
+    text: 'Interested in the next introductory webinar? Fill in your details, open the prepared email draft, and press Send in your email app.',
     feeLabel: 'Webinar admission',
     contactLabel: 'Webinar enquiries',
   },
@@ -508,8 +515,6 @@ export const contact = {
     },
   },
 } as const;
-
-export const formNotice = 'Preview only — submissions are not sent or stored yet.';
 
 /* --------------------------------------------------------------- CLIENTS */
 // Client logos supplied by Prime Axis (src/assets/clients/<logo>.jpg).

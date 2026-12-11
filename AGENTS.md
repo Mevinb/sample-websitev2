@@ -25,10 +25,9 @@
 - Client logos: `src/assets/clients/*.jpg` (square, shown as circular coins), data in `site.ts` → `clients`. The
   testimonial quotes are DRAFTS (`clients.draft = true` is internal; the client requested no visible draft footnote);
   one brand name is unconfirmed (`name: null`).
-- Consulting and Contact requests validate locally and open a prefilled draft to the company email. Android
+- Consulting, Contact, Academy and Webinar requests validate locally and open a prefilled draft to the company email. Android
   Chrome uses a Gmail package intent with a visible `mailto:` fallback; other phones use their email app, and
-  desktop uses Gmail web. The visitor reviews and sends it from their own account. Academy and Webinar forms
-  remain visual-only previews. No server sends mail.
+  desktop uses Gmail web. The visitor reviews and sends it from their own account. No server sends mail.
 - Intro modes are set by an inline script on `<html data-intro="cinematic|static">`; the section hook is
   `[data-intro-root]`. Don't select `[data-intro]`, because it also matches `<html>`.
 - Remote: https://github.com/Mevinb/sample-websitev2 (public).

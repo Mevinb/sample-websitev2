@@ -57,6 +57,50 @@ function mailtoFromAndroidGmailIntent(href: string): string {
   return `mailto:${match![1]}`;
 }
 
+async function expectPreparedEnquiryDraft(page: Page, root: ReturnType<Page['locator']>, mobile: boolean) {
+  const result = root.locator('[data-enquiry-success]');
+  await expect(result).toBeVisible();
+  await expect(result).toContainText(/draft/i);
+  await expect(result).not.toContainText(/This is a preview build|Thank you, /i);
+  await expect(root.locator('form')).toBeHidden();
+  const primary = result.locator('[data-gmail-compose]');
+  const fallback = result.locator('[data-mailto-compose]');
+  await expect(primary).toBeVisible();
+  await expect(fallback).toBeVisible();
+  const mailtoHref = await fallback.getAttribute('href');
+  const draft = new URL(mailtoHref!);
+  expect(draft.protocol).toBe('mailto:');
+  expect(draft.pathname).toBe('primeaxissolutions4@gmail.com');
+  const subject = draft.searchParams.get('subject');
+  const body = draft.searchParams.get('body');
+  expect(subject).toBeTruthy();
+  expect(body).toBeTruthy();
+
+  const primaryHref = await primary.getAttribute('href');
+  if (mobile) {
+    await expect(primary).toContainText('Open Gmail app');
+    expect(await primary.getAttribute('target')).toBeNull();
+    expect(mailtoFromAndroidGmailIntent(primaryHref!)).toBe(mailtoHref);
+    expect(await composeCalls(page)).toEqual([]);
+    const calls = await appComposeCalls(page);
+    expect(calls.at(-1)).toEqual({ href: primaryHref, userGesture: true, successVisible: true });
+  } else {
+    expect(await appComposeCalls(page)).toEqual([]);
+    const gmail = new URL(primaryHref!);
+    expect(gmail.origin).toBe('https://mail.google.com');
+    expect(gmail.pathname).toBe('/mail/');
+    expect(gmail.searchParams.get('view')).toBe('cm');
+    expect(gmail.searchParams.get('fs')).toBe('1');
+    expect(gmail.searchParams.get('to')).toBe(draft.pathname);
+    expect(gmail.searchParams.get('su')).toBe(subject);
+    expect(gmail.searchParams.get('body')).toBe(body);
+    expect(await primary.getAttribute('target')).toBe('_blank');
+    const calls = await composeCalls(page);
+    expect(calls.at(-1)).toEqual({ url: primaryHref, target: '_blank', features: 'noopener,noreferrer', userGesture: true });
+  }
+  return { subject: subject!, body: body! };
+}
+
 for (const route of routes) {
   test(`route ${route} renders cleanly`, async ({ page }) => {
     const errors = trackErrors(page);
@@ -425,32 +469,132 @@ test.describe('enquiry forms', () => {
     await expect(page.locator('#academy-form')).not.toContainText(/free/i);
     await page.locator('[data-form-type="webinar"]').first().click();
     await expect(page.locator('#academy-form input[value="webinar"]')).toBeChecked();
-    await expect(page.locator('#academy-form [data-submit-label]')).toContainText('Register for the Webinar');
+    await expect(page.locator('#academy-form [data-submit-label]')).toContainText('Open Email Draft');
     await page.waitForTimeout(2200); // let the smooth anchor scroll settle
     await page.locator('#academy-form label').filter({ hasText: 'Enroll in the 30-Session Programme' }).click();
     await expect(page.locator('#academy-form input[value="programme"]')).toBeChecked();
     await expect(page.locator('#academy-form [data-programme-only]')).toBeVisible();
+    await expect(page.locator('#academy-form [data-submit-label]')).toContainText('Open Email Draft');
   });
 
-  test('webinar registration validates and shows the preview success state without network calls', async ({ page }) => {
+  test('webinar registration validates and opens a complete ₹199 email draft', async ({ page }, info) => {
+    await captureComposeCalls(page);
     const posts: string[] = [];
     page.on('request', (request) => request.method() !== 'GET' && posts.push(request.url()));
     await page.goto('/webinar', { waitUntil: 'networkidle' });
     const form = page.locator('#webinar-form');
-    const submit = form.getByRole('button', { name: /Register for the Webinar/ });
+    const submit = form.getByRole('button', { name: 'Open Email Draft' });
     await form.scrollIntoViewIfNeeded();
     await submit.click();
     await expect(form.getByLabel('Full Name')).toHaveAttribute('aria-invalid', 'true');
     await expect(form.getByText('Please enter your full name.')).toBeVisible();
-    await form.getByLabel('Full Name').fill('Anita Menon');
+    expect(await composeCalls(page)).toEqual([]);
+    expect(await appComposeCalls(page)).toEqual([]);
+    await form.getByLabel('Full Name').fill('Anita Ménon');
     await form.getByLabel('Phone / WhatsApp Number').fill('+91 98470 12345');
-    await form.getByLabel('Email Address').fill('anita@example.com');
+    await form.getByLabel('Email Address').fill('anita+webinar@example.com');
+    await form.getByLabel('City / Location').fill('Thrissur, Kerala');
+    await form.getByLabel('Your business idea or current venture (optional)').fill('A&B Foods: exports + local stores.');
     await submit.click();
-    await expect(form.getByRole('status')).toBeVisible();
-    await expect(form.getByText('Thank you, Anita.')).toBeVisible();
-    await expect(form.getByText(/This is a preview build/)).toBeVisible();
+    const { subject, body } = await expectPreparedEnquiryDraft(page, form, info.project.name === 'mobile');
+    expect(subject).toBe('Introductory webinar inquiry: Anita Ménon');
+    for (const detail of [
+      'Admission Type: Introductory Business Webinar', 'Listed Fee: ₹199 per participant',
+      'Full Name: Anita Ménon', 'Phone / WhatsApp: +91 98470 12345',
+      'Email: anita+webinar@example.com', 'City / Location: Thrissur, Kerala',
+      'Business Idea / Current Venture:', 'A&B Foods: exports + local stores.',
+    ]) expect(body).toContain(detail);
+    expect(body).not.toContain('Bajaj Finserv EMI assistance requested');
+    expect((await composeCalls(page)).length + (await appComposeCalls(page)).length).toBe(1);
     expect(posts).toEqual([]);
   });
+
+  test('academy form prepares distinct webinar and programme drafts including EMI choice', async ({ page }, info) => {
+    await captureComposeCalls(page);
+    const posts: string[] = [];
+    page.on('request', (request) => request.method() !== 'GET' && posts.push(request.url()));
+    await page.goto('/academy?type=webinar', { waitUntil: 'networkidle' });
+    const form = page.locator('#academy-form');
+    const submit = form.getByRole('button', { name: 'Open Email Draft' });
+    await expect(form.locator('input[name="type"][value="webinar"]')).toBeChecked();
+    await expect(form.locator('[data-programme-only]')).toBeHidden();
+    await submit.click();
+    await expect(form.getByLabel('Full Name')).toHaveAttribute('aria-invalid', 'true');
+    expect(await composeCalls(page)).toEqual([]);
+    expect(await appComposeCalls(page)).toEqual([]);
+    await form.getByLabel('Full Name').fill('Nikhil Thomas');
+    await form.getByLabel('Phone / WhatsApp Number').fill('9876543210');
+    await form.getByLabel('Email Address').fill('nikhil+academy@example.com');
+    await form.getByLabel('City / Location').fill('Kochi');
+    await form.getByLabel('Your business idea or current venture (optional)').fill('Bakery & café venture.');
+    await submit.click();
+
+    const webinarDraft = await expectPreparedEnquiryDraft(page, form, info.project.name === 'mobile');
+    expect(webinarDraft.subject).toBe('Introductory webinar inquiry: Nikhil Thomas');
+    for (const detail of [
+      'Admission Type:', 'Join the Introductory Webinar · ₹199', 'Listed Fee: ₹199 per participant',
+      'Full Name: Nikhil Thomas', 'Phone / WhatsApp: 9876543210',
+      'Email: nikhil+academy@example.com', 'City / Location: Kochi',
+      'Business Idea / Current Venture:', 'Bakery & café venture.',
+    ]) expect(webinarDraft.body).toContain(detail);
+    expect(webinarDraft.body).not.toContain('Bajaj Finserv EMI assistance requested');
+
+    await form.getByRole('button', { name: 'Edit details' }).click();
+    await expect(form.getByLabel('Full Name')).toHaveValue('Nikhil Thomas');
+    await expect(form.getByLabel('Your business idea or current venture (optional)')).toHaveValue('Bakery & café venture.');
+    await form.locator('input[name="type"][value="programme"]').check({ force: true });
+    await expect(form.locator('[data-programme-only]')).toBeVisible();
+    await form.locator('input[name="emi"]').check();
+    await form.getByLabel('Your business idea or current venture (optional)').fill('A 30-session plan for a new café.');
+    await submit.click();
+
+    const programmeDraft = await expectPreparedEnquiryDraft(page, form, info.project.name === 'mobile');
+    expect(programmeDraft.subject).toBe('Business Academy programme inquiry: Nikhil Thomas');
+    for (const detail of [
+      'Admission Type:', 'Enroll in the 30-Session Programme', 'Listed Fee: ₹25,000 for the programme',
+      'Full Name: Nikhil Thomas', 'Phone / WhatsApp: 9876543210',
+      'Email: nikhil+academy@example.com', 'City / Location: Kochi',
+      'Business Idea / Current Venture:', 'A 30-session plan for a new café.',
+      'Bajaj Finserv EMI assistance requested: Yes',
+    ]) expect(programmeDraft.body).toContain(detail);
+    expect(programmeDraft.body).not.toContain('Bakery & café venture.');
+    await form.getByRole('button', { name: 'Edit details' }).click();
+    await form.locator('input[name="emi"]').uncheck();
+    await submit.click();
+    const noEmiDraft = await expectPreparedEnquiryDraft(page, form, info.project.name === 'mobile');
+    expect(noEmiDraft.subject).toBe(programmeDraft.subject);
+    expect(noEmiDraft.body).toContain('Bajaj Finserv EMI assistance requested: No');
+    expect(noEmiDraft.body).not.toContain('Bajaj Finserv EMI assistance requested: Yes');
+    expect((await composeCalls(page)).length + (await appComposeCalls(page)).length).toBe(3);
+    expect(posts).toEqual([]);
+  });
+});
+
+for (const [source, label] of [
+  ['/', 'Enquire About the Business Academy'],
+  ['/about', 'Enquire About the Business Academy'],
+  ['/academy', 'Enquire About the Next Batch'],
+] as const) {
+  test(`${source} programme CTA opens Academy with programme selected`, async ({ page }) => {
+    await page.goto(`${source}?intro=0`, { waitUntil: 'networkidle' });
+    await page.getByRole('link', { name: label, exact: true }).last().click();
+    await expect(page).toHaveURL(/\/academy\?type=programme#register$/);
+    const form = page.locator('#academy-form');
+    await expect(form.locator('input[name="type"][value="programme"]')).toBeChecked();
+    await expect(form.locator('[data-programme-only]')).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Open Email Draft' })).toBeEnabled();
+  });
+}
+
+test('Academy webinar CTA changes a preselected programme back to the ₹199 webinar', async ({ page }) => {
+  await page.goto('/academy?type=programme', { waitUntil: 'networkidle' });
+  const form = page.locator('#academy-form');
+  await expect(form.locator('input[name="type"][value="programme"]')).toBeChecked();
+  await page.locator('#webinar [data-form-type="webinar"]').click();
+  await expect(page).toHaveURL(/\/academy\?type=programme#register$/);
+  await expect(form.locator('input[name="type"][value="webinar"]')).toBeChecked();
+  await expect(form.locator('[data-programme-only]')).toBeHidden();
+  await expect(form.getByRole('button', { name: 'Open Email Draft' })).toBeEnabled();
 });
 
 test('Webinar follows Consulting in navigation and opens the webinar page', async ({ page }, info) => {

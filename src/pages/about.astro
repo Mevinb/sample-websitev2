@@ -38,6 +38,6 @@ const jsonLd = [
     title={home.closing.title}
     text={home.closing.text}
     primary={home.closing.primary}
-    secondary={home.closing.secondary}
+    secondary={{ ...home.closing.secondary, href: '/academy?type=programme#register' }}
   />
 </BaseLayout>

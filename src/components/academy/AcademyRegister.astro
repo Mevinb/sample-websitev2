@@ -1,13 +1,13 @@
 ---
-// Registration — dark conversion band: heading, closing text, office-hours / financing / admissions
-// notes and the visual-only academy form (its webinar / programme toggle is preselected by any link
-// with data-form-type on this page).
+// Admissions enquiry — dark conversion band: heading, closing text, office-hours /
+// financing / admissions notes and the academy form. The visitor sends the prepared
+// email draft from their own email app; no seat or payment is confirmed here.
 import EnquiryForm from '@/components/EnquiryForm.astro';
 import Icon from '@/components/Icon.astro';
 import { academy, company } from '@/data/site';
 
 const notes = [
-  { icon: 'clock', label: 'Office hours', text: `${company.hoursShort}. Our office team will connect with you during these hours.` },
+  { icon: 'clock', label: 'Office hours', text: `${company.hoursShort}. After you send your enquiry email, our office team can respond during these hours.` },
   { icon: 'credit-card', label: 'Financing', text: academy.investment.emi },
   { icon: 'mail', label: 'Admissions', text: company.email.academy, href: `mailto:${company.email.academy}` },
 ];
@@ -25,7 +25,7 @@ const notes = [
     <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
       <div class="lg:col-span-5">
         <p class="eyebrow text-mist" data-reveal>Admissions</p>
-        <h2 id="register-title" class="t-h2 mt-7 max-w-[12ch]" data-split>Reserve your place</h2>
+        <h2 id="register-title" class="t-h2 mt-7 max-w-[12ch]" data-split>Ask about the next session</h2>
         <p class="t-lead mt-6 text-fog" data-reveal>{academy.closing.text}</p>
 
         <ul class="mt-10 border-t border-white/10" data-reveal-group="90">

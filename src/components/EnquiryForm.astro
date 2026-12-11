@@ -1,9 +1,9 @@
 ---
-// Consulting and Contact requests open a prefilled email draft. Academy and Webinar remain previews.
+// Every enquiry form opens a prefilled email draft for the visitor to send.
 // There is no server submission; the visitor sends the email from their email app.
 import Button from './Button.astro';
 import Icon from './Icon.astro';
-import { academy, company, consulting, contact, formNotice } from '@/data/site';
+import { academy, company, consulting, contact } from '@/data/site';
 
 type Variant = 'consulting' | 'contact' | 'academy' | 'webinar';
 interface Props {
@@ -28,22 +28,24 @@ const toggles: Record<Variant, { name: string; legend: string; options: { value:
   },
 };
 const toggle = toggles[variant];
-const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : variant === 'contact' ? contact.form.submit : academy.webinar.cta.label;
-const emailDraftCopy = variant === 'consulting' ? consulting.enquiry.emailDraft : variant === 'contact' ? contact.form.emailDraft : null;
-const gmailDraft = emailDraftCopy !== null;
+const submitLabel = variant === 'consulting' ? consulting.enquiry.submit : variant === 'contact' ? contact.form.submit : 'Open Email Draft';
+const emailDraftCopy = variant === 'consulting' ? consulting.enquiry.emailDraft : variant === 'contact' ? contact.form.emailDraft : academy.emailDraft;
+const recipient = variant === 'academy' || variant === 'webinar' ? company.email.academy : company.email.consulting;
 ---
 
 <div
   class:list={['bezel', cls]}
   data-enquiry={variant}
-  data-email-recipient={gmailDraft ? company.email.consulting : undefined}
+  data-email-recipient={recipient}
   data-consultation-fee={variant === 'consulting' ? `${consulting.session.price} for ${consulting.session.duration}` : undefined}
+  data-webinar-fee={variant === 'academy' || variant === 'webinar' ? academy.webinar.price : undefined}
+  data-programme-fee={variant === 'academy' ? academy.investment.fee : undefined}
   id={id}
 >
   <div class="bezel-core relative p-6 [--accent-ui:var(--color-brand-mid)] sm:p-8 md:p-10">
     <p class="mb-6 text-slate" data-form-fallback>
       For enquiries, email{' '}
-      <a href={`mailto:${company.email.consulting}`} class="break-all text-ink underline underline-offset-4">{company.email.consulting}</a>.
+      <a href={`mailto:${recipient}`} class="break-all text-ink underline underline-offset-4">{recipient}</a>.
     </p>
     <form inert novalidate data-enquiry-form class="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-2" aria-label="Enquiry form">
       {
@@ -162,7 +164,7 @@ const gmailDraft = emailDraftCopy !== null;
       <div class="flex flex-col gap-4 pt-2 md:col-span-2 md:flex-row md:items-center md:justify-between">
         <p class="flex items-center gap-2 font-mono text-[0.72rem] tracking-wide text-slate">
           <Icon name="alert-circle" size={16} class="shrink-0 text-accent-ink" />
-          {emailDraftCopy?.notice ?? formNotice}
+          {emailDraftCopy.notice}
         </p>
         <Button type="submit" variant="dark" disabled data-submit-label>{submitLabel}</Button>
       </div>
@@ -173,30 +175,26 @@ const gmailDraft = emailDraftCopy !== null;
         <Icon name="check" size={26} stroke={2} />
       </span>
       <div>
-        <p class="t-h3 text-ink" data-success-title>{emailDraftCopy?.title ?? 'Thank you.'}</p>
+        <p class="t-h3 text-ink" data-success-title>{emailDraftCopy.title}</p>
         <p class="mt-3 max-w-[52ch] text-slate">
-          {emailDraftCopy ? emailDraftCopy.text : (
-            <>This is a preview build, so your details were <strong class="font-semibold text-ink">not sent or stored</strong>. On the live site, our team will respond during business hours (10:00 AM – 7:30 PM).</>
-          )}
+          {emailDraftCopy.text}
         </p>
       </div>
-      {gmailDraft && (
-        <div class="flex flex-wrap items-center gap-4">
-          <Button href={`mailto:${company.email.consulting}`} target="_blank" rel="noopener noreferrer" data-gmail-compose>
-            {emailDraftCopy?.gmailAction}
-          </Button>
-          <a href={`mailto:${company.email.consulting}`} class="text-ink underline decoration-ink/25 underline-offset-4 hover:text-accent-ink" data-mailto-compose>
-            {emailDraftCopy?.mailtoAction}
-          </a>
-        </div>
-      )}
+      <div class="flex flex-wrap items-center gap-4">
+        <Button href={`mailto:${recipient}`} target="_blank" rel="noopener noreferrer" data-gmail-compose>
+          {emailDraftCopy.gmailAction}
+        </Button>
+        <a href={`mailto:${recipient}`} class="text-ink underline decoration-ink/25 underline-offset-4 hover:text-accent-ink" data-mailto-compose>
+          {emailDraftCopy.mailtoAction}
+        </a>
+      </div>
       <button type="button" class="btn btn-ghost btn-sm no-icon text-ink" data-enquiry-reset>Edit details</button>
     </div>
   </div>
 </div>
 
 <script>
-  import { prepareConsultingEmail, prepareContactEmail } from '@/scripts/enquiry-email';
+  import { prepareConsultingEmail, prepareContactEmail, prepareAcademyEmail } from '@/scripts/enquiry-email';
 
   const rules: Record<string, (v: string) => string> = {
     name: (v) => (v.trim().length >= 2 ? '' : 'Please enter your full name.'),
@@ -238,12 +236,12 @@ const gmailDraft = emailDraftCopy !== null;
       if (t.getAttribute('aria-invalid') === 'true') validate(t);
     });
 
-    // Academy: webinar vs programme toggle changes copy + EMI option.
+    // Academy: webinar vs programme toggle changes the EMI option.
     const syncAcademy = () => {
       if (variant !== 'academy') return;
       const type = (form.querySelector<HTMLInputElement>('input[name=type]:checked')?.value) ?? 'webinar';
       form.querySelectorAll<HTMLElement>('[data-programme-only]').forEach((el) => (el.hidden = type !== 'programme'));
-      if (submitLabel) submitLabel.textContent = type === 'programme' ? 'Reserve Your Seat' : 'Register for the Webinar';
+      if (submitLabel) submitLabel.textContent = 'Open Email Draft';
     };
     form.addEventListener('change', (e) => {
       if ((e.target as HTMLInputElement).name === 'type') syncAcademy();
@@ -280,10 +278,12 @@ const gmailDraft = emailDraftCopy !== null;
         return;
       }
       let launchDraft: (() => void) | undefined;
-      if (variant === 'consulting' || variant === 'contact') {
+      if (variant === 'consulting' || variant === 'contact' || variant === 'academy' || variant === 'webinar') {
         const draft = variant === 'consulting'
           ? prepareConsultingEmail(form, root.dataset.emailRecipient!, root.dataset.consultationFee!)
-          : prepareContactEmail(form, root.dataset.emailRecipient!);
+          : variant === 'contact'
+            ? prepareContactEmail(form, root.dataset.emailRecipient!)
+            : prepareAcademyEmail(form, root.dataset.emailRecipient!, root.dataset.webinarFee!, root.dataset.programmeFee ?? '', variant === 'webinar');
         const gmailLink = success.querySelector<HTMLAnchorElement>('[data-gmail-compose]');
         const mailtoLink = success.querySelector<HTMLAnchorElement>('[data-mailto-compose]');
         // Chrome's "Desktop site" on Android can report a Linux user agent and a 980px viewport.
@@ -305,10 +305,6 @@ const gmailDraft = emailDraftCopy !== null;
         }
         // Launch during the user's submit gesture; Chrome requires it for Android app intents.
         launchDraft = mobile ? () => gmailLink?.click() : () => window.open(draft.gmail, '_blank', 'noopener,noreferrer');
-      } else {
-        const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim().split(/\s+/)[0];
-        const title = success.querySelector('[data-success-title]');
-        if (title) title.textContent = `Thank you, ${name}.`;
       }
       form.hidden = true;
       success.classList.remove('hidden');

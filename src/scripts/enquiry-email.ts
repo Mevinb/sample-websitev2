@@ -66,3 +66,37 @@ export function prepareContactEmail(form: HTMLFormElement, recipient: string) {
   ].join('\r\n');
   return emailLinks(recipient, subject, body);
 }
+
+export function prepareAcademyEmail(form: HTMLFormElement, recipient: string, webinarFee: string, programmeFee: string, standaloneWebinar = false) {
+  const data = new FormData(form);
+  const value = (name: string) => String(data.get(name) ?? '').trim();
+  const programme = !standaloneWebinar && value('type') === 'programme';
+  const type = form.querySelector<HTMLInputElement>('input[name="type"]:checked');
+  const typeLabel = standaloneWebinar
+    ? 'Introductory Business Webinar'
+    : type?.closest('label')?.querySelector('span')?.textContent?.trim() ?? value('type');
+  const fee = programme ? programmeFee : webinarFee;
+  const subject = `${programme ? 'Business Academy programme' : 'Introductory webinar'} inquiry: ${value('name')}`;
+  const body = [
+    'Hello Prime Axis Solutions,',
+    '',
+    `I would like to enquire about the ${programme ? '30-session Business Academy programme' : 'introductory business webinar'}.`,
+    '',
+    `Admission Type: ${typeLabel}`,
+    `Listed Fee: ${fee}${programme ? ' for the programme' : ' per participant'}`,
+    `Full Name: ${value('name')}`,
+    `Phone / WhatsApp: ${value('phone')}`,
+    `Email: ${value('email')}`,
+    `City / Location: ${value('city') || 'Not provided'}`,
+    ...(programme ? [`Bajaj Finserv EMI assistance requested: ${data.has('emi') ? 'Yes' : 'No'}`] : []),
+    '',
+    'Business Idea / Current Venture:',
+    value('venture') || 'Not provided',
+    '',
+    'Please let me know the next steps, upcoming dates and payment details.',
+    '',
+    'Thank you,',
+    value('name'),
+  ].join('\r\n');
+  return emailLinks(recipient, subject, body);
+}

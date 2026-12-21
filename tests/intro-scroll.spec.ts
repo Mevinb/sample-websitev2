@@ -76,6 +76,7 @@ test('a new visit shows the brand and services immediately and loads the scene o
   await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
   await expect(hero.getByRole('link', { name: /Explore Consulting Services/ })).toBeInViewport();
   await expect(page.locator('.static-mark')).toHaveAttribute('loading', 'eager');
+  await expect(page.locator('.static-mark')).toHaveAttribute('fetchpriority', 'high');
   expect(sceneRequests).toEqual([]);
 
   await hero.getByRole('button', { name: 'Play intro' }).click();

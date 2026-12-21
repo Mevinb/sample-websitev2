@@ -39,7 +39,7 @@ const chapterStarts = [8, 30, 52, 74];
     <div class="intro-static-art" aria-hidden="true">
       <div class="grid-backdrop absolute inset-0 text-mist"></div>
       <div class="static-glow"></div>
-      <LogoMark size={560} variant="light" class="static-mark" loading="eager" />
+      <LogoMark size={560} variant="light" class="static-mark" priority />
     </div>
 
     <canvas class="intro-canvas" data-intro-canvas aria-hidden="true"></canvas>
@@ -47,7 +47,7 @@ const chapterStarts = [8, 30, 52, 74];
 
     <!-- Top bar -->
     <div class="intro-topbar" data-intro-topbar>
-      <Logo size="sm" tone="light" />
+      <Logo size="sm" tone="light" loading="lazy" />
       <button type="button" class="skip-btn" data-intro-skip>
         <span>Skip intro</span>
         <Icon name="arrow-down" size={16} />

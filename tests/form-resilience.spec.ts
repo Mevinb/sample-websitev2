@@ -95,3 +95,16 @@ test('forms offer email instead of native submission when JavaScript is unavaila
     await context.close();
   }
 });
+
+test('all advisory services are selectable, including subsidy enquiries', async ({ page }) => {
+  await page.goto('/consulting#subsidies', { waitUntil: 'networkidle' });
+  const service = page.locator('#consult-form select[name="service"]');
+  const options = await service.locator('option[value]:not([value=""])').evaluateAll((nodes) =>
+    nodes.map((option) => option.getAttribute('value')),
+  );
+  const sections = await page.locator('details[data-group="services"]').evaluateAll((nodes) => nodes.map((s) => s.id));
+  expect(options).toEqual(sections);
+  expect(options).toContain('subsidies');
+  await page.locator('#subsidies a[href="#enquiry"]').click();
+  await expect(service).toHaveValue('subsidies');
+});

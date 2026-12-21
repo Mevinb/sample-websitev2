@@ -20,7 +20,7 @@ export const company = {
   hours: 'Monday – Saturday, 10:00 AM – 7:30 PM',
   hoursShort: 'Mon – Sat · 10:00 AM – 7:30 PM',
   appointmentNote:
-    'In-person office meetings are conducted by prior appointment to ensure uninterrupted focus for every client.',
+    'Office visits are by appointment. Email us for the exact location and directions before you travel.',
   mapQuery: 'Edappally, Kochi, Kerala',
 } as const;
 
@@ -35,12 +35,17 @@ export const nav = [
 
 export const headerCta = { label: 'Enquire About Consulting', href: '/consulting#enquiry' } as const;
 
+export const consultingGuides = {
+  loans: { href: '/msme-loan-proposals-kerala', label: 'MSME loan proposals in Kerala' },
+  dpr: { href: '/dpr-preparation-kochi', label: 'DPR preparation in Kochi' },
+} as const;
+
 export const footer = {
   about:
     'Prime Axis Solutions is a business consultancy and entrepreneurship academy based in Edappally, Kochi. We help founders and growing businesses plan project finance, prepare detailed project reports, and build stronger operations.',
   advisory: [
-    { label: 'MSME & Agricultural Loans (₹2 Cr+)', href: '/consulting#loans' },
-    { label: 'Detailed Project Reports (DPR)', href: '/consulting#dpr' },
+    { label: 'MSME & Agricultural Loan Proposals', href: consultingGuides.loans.href },
+    { label: 'Detailed Project Reports (DPR)', href: consultingGuides.dpr.href },
     { label: 'Market & Feasibility Studies', href: '/consulting#dpr' },
     { label: 'Business Setup & Scaling', href: '/consulting#setup' },
     { label: 'Accounting & Compliance', href: '/consulting#accounting' },
@@ -68,9 +73,9 @@ export const home = {
       'Prime Axis Solutions offers business consulting in Kochi, Kerala for MSME loan proposals, detailed project reports, market studies and business setup.',
   },
   hero: {
-    eyebrow: 'Business Consulting & Entrepreneurship · Kochi, Kerala',
-    title: 'Turning Ambition Into Bankable, Scalable Enterprises.',
-    lead: 'Based in Edappally, Kochi, we help founders and growing businesses across Kerala prepare detailed project reports, structure ₹2 crore+ MSME and agricultural loan proposals, and build disciplined operations.',
+    eyebrow: company.name,
+    title: 'Business Consultants in Kochi, Kerala',
+    lead: 'From our office in Edappally, we help Kerala businesses prepare detailed project reports, plan ₹2 crore+ MSME and agricultural loan proposals, and set up new ventures.',
     primary: { label: 'Explore Consulting Services', href: '/consulting' },
     secondary: { label: 'Explore the Business Academy', href: '/academy' },
   },
@@ -81,19 +86,19 @@ export const home = {
     { figure: '360°', title: 'Multi-Industry Experience', text: 'Consulting, Manufacturing & Food Ventures' },
   ],
   pillars: {
-    title: 'Two Pillars. One Standard of Excellence.',
-    lead: 'Whether you are an established industrialist securing expansion capital or an aspiring founder laying the groundwork for your first venture, our approach remains the same: financial clarity, operational discipline, and measurable execution.',
+    title: 'Business consulting and training',
+    lead: 'Work with a consultant on a specific project, or join the Business Academy to learn how to plan and run your own company.',
     items: [
       {
         id: 'consulting',
         title: 'Corporate & MSME Consulting',
-        text: 'Navigating large-scale project finance, regulatory compliance, and commercial setup requires precision. We work closely with business owners across Kerala and India to prepare audit-ready Detailed Project Reports, facilitate ₹2 Crore+ loans, align government subsidies, and establish structured distribution and accounting systems.',
+        text: 'Opening a production unit or expanding an existing one? Our Kochi team can assess the market, prepare financial projections for your project report and help you organise your loan proposal. We also advise on setup, distribution and accounting.',
         cta: { label: 'View Advisory Services', href: '/consulting' },
       },
       {
         id: 'academy',
         title: 'Prime Axis Business Academy',
-        text: 'Most new businesses fail not because of poor ideas, but because of avoidable operational mistakes. Our structured 30-session entrepreneurship programme strips away theory and delivers a step-by-step blueprint covering business formation, compliance, loss reduction, team management, retail placement, and export scaling.',
+        text: 'Our 30-session entrepreneurship programme covers business formation, compliance, cost control and team management. Learn how to plan a product launch, approach retailers and prepare to export.',
         cta: { label: 'Explore the 30-Session Programme', href: '/academy' },
       },
     ],
@@ -188,13 +193,11 @@ export const intro = {
 
 /* ------------------------------------------------------------- CONSULTING */
 
-export type ServiceId = 'loans' | 'dpr' | 'subsidies' | 'setup' | 'distribution' | 'accounting';
-
 export const consulting = {
   seo: {
-    title: 'Business Consulting in Kochi',
+    title: 'MSME Business Consulting in Kochi',
     description:
-      'Explore business consulting in Kochi for Kerala MSMEs: detailed project reports (DPR), ₹2 crore+ loan proposal support, market studies and business setup advice.',
+      'Work with Prime Axis Solutions in Kochi on MSME project reports, market studies, ₹2 crore+ loan proposals and business setup. A 30-minute consultation costs ₹1,000.',
   },
   session: {
     title: 'Business Consulting',
@@ -204,16 +207,18 @@ export const consulting = {
   },
   hero: {
     eyebrow: 'Corporate & MSME Advisory · Edappally, Kochi',
-    title: 'Business Consulting in Kochi for Growing Businesses.',
-    lead: 'From Edappally, Kochi, we help businesses across Kerala prepare detailed project reports (DPR), plan ₹2 crore+ MSME and agricultural loan proposals, assess markets, and strengthen their operations.',
+    title: 'MSME Business Consulting in Kochi',
+    lead: 'Planning a new production unit or expanding a food business? Our consultants in Kochi help owners across Kerala assess demand, prepare project reports and plan how to finance and run their businesses.',
   },
   services: [
     {
-      id: 'loans' as ServiceId,
+      id: 'loans',
+      enquiryLabel: 'MSME / Agri Loan ₹2 Cr+',
+      guide: consultingGuides.loans,
       icon: 'building-bank',
       title: 'MSME & Agricultural Loan Facilitation',
       badge: '₹2 Crore & Above',
-      text: 'High-value institutional funding requires more than an application. We help Kerala businesses structure MSME and agricultural project loan proposals of ₹2 crore and above, prepare supporting financial information, and coordinate with banks and financial institutions. Each lender decides eligibility, approval, and terms.',
+      text: 'We help Kerala businesses structure MSME and agricultural project loan proposals of ₹2 crore and above, prepare supporting financial information, and coordinate with banks and financial institutions. Each lender decides eligibility, approval, and terms.',
       deliver: [
         'End-to-end loan structuring',
         'Bank and institutional coordination',
@@ -223,7 +228,10 @@ export const consulting = {
       ],
     },
     {
-      id: 'dpr' as ServiceId,
+      id: 'dpr',
+      enquiryLabel: 'Detailed Project Report & Market Study',
+      menuLabel: 'DPR & Market Study',
+      guide: consultingGuides.dpr,
       icon: 'report-analytics',
       title: 'Detailed Project Reports (DPR) & Market Studies',
       badge: 'Bank-grade',
@@ -238,7 +246,9 @@ export const consulting = {
       ],
     },
     {
-      id: 'subsidies' as ServiceId,
+      id: 'subsidies',
+      enquiryLabel: 'Government Subsidy Alignment',
+      menuLabel: 'Government Subsidies',
       icon: 'rosette-discount-check',
       title: 'Government Subsidy Alignment',
       badge: 'Eligibility review',
@@ -250,7 +260,8 @@ export const consulting = {
       ],
     },
     {
-      id: 'setup' as ServiceId,
+      id: 'setup',
+      enquiryLabel: 'Business Setup & Scaling',
       icon: 'building-factory-2',
       title: 'Turnkey Business Setup & Scaling',
       badge: 'Blueprint to launch',
@@ -264,11 +275,12 @@ export const consulting = {
       ],
     },
     {
-      id: 'distribution' as ServiceId,
+      id: 'distribution',
+      enquiryLabel: 'Marketing & Distribution',
       icon: 'truck-delivery',
       title: 'Marketing, Distribution & Incubator Coordination',
       badge: 'Go-to-market',
-      text: 'Building a superior product is only half the battle; moving it profitably through the market is what drives growth. We help businesses design practical go-to-market strategies and connect with the right institutional ecosystems.',
+      text: 'We help you decide which shops, distributors or business buyers to approach, how to position your products and where a business incubator could support your launch.',
       deliver: [
         'Retail and B2B distribution channel structuring',
         'Distributor onboarding frameworks',
@@ -277,11 +289,12 @@ export const consulting = {
       ],
     },
     {
-      id: 'accounting' as ServiceId,
+      id: 'accounting',
+      enquiryLabel: 'Accounting & Compliance',
       icon: 'calculator',
       title: 'Accounting & Compliance Systems',
       badge: 'Audit-ready',
-      text: 'Sustainable businesses are built on clean books and timely compliance. We help you implement disciplined financial tracking and statutory processes right from inception so your enterprise stays audit-ready and bankable.',
+      text: 'We help you set up bookkeeping routines, track working capital and organise compliance records so you can review costs, sales and cash flow as the business grows.',
       deliver: [
         'Structured accounting workflows',
         'GST and FSSAI compliance checklists',
@@ -290,6 +303,13 @@ export const consulting = {
       ],
     },
   ],
+  example: {
+    label: 'Planning example',
+    sector: 'Food processing',
+    question: 'Would it pay to supply shops in another district?',
+    text: 'Imagine a snack maker in Kochi considering a distributor in Thrissur. How many packs would shops need to reorder each month? We can compare expected sales with production costs, delivery charges and distributor margins to estimate the break-even volume.',
+    experience: 'Our founder operates businesses in food processing machinery and food manufacturing.',
+  },
   faq: [
     {
       question: 'What can a business consultant help with before a loan application?',
@@ -307,20 +327,24 @@ export const consulting = {
         'Yes. From Edappally, Kochi, we advise businesses across Kerala on setup plans, vendor coordination, compliance checklists, accounting systems, and distribution strategy.',
     },
     {
+      question: 'What can we discuss in 30 minutes?',
+      answer:
+        'Bring one decision you need to make, such as whether to expand a unit or what to include in a project report. We can review your project stage, identify missing information and discuss the scope of any further work.',
+    },
+    {
       question: 'How do I start a business consultation?',
       answer:
         'Contact us through the enquiry form, then send the prepared email draft to our team. We review your request before arranging a 30-minute consultation, priced at ₹1,000, and discuss payment with you directly.',
     },
   ],
   enquiry: {
-    title: 'Discuss Your Project With Our Advisory Team',
-    text: 'To request a consulting service, contact us first. Complete the brief below and send the prepared email draft. Our team will review your requirements and respond during business hours (10:00 AM – 7:30 PM) to discuss scheduling and payment.',
-    serviceOptions: [
-      { value: 'loans', label: 'MSME / Agri Loan ₹2 Cr+' },
-      { value: 'dpr', label: 'Detailed Project Report & Market Study' },
-      { value: 'setup', label: 'Business Setup & Scaling' },
-      { value: 'distribution', label: 'Marketing & Distribution' },
-      { value: 'accounting', label: 'Accounting & Compliance' },
+    title: 'Discuss your project',
+    text: 'Fill in your details, then review and send the email draft. Our team will discuss scheduling and payment with you during office hours.',
+    checklistTitle: 'What to include in your project summary',
+    checklist: [
+      'What you make or sell and where you plan to operate',
+      'Whether you are starting a new venture or expanding an existing one',
+      'The decision you want help with and any estimates you already have',
     ],
     outlayOptions: ['₹50 Lakhs – ₹2 Crore', '₹2 Crore – ₹5 Crore', '₹5 Crore – ₹10 Crore', 'Above ₹10 Crore'],
     submit: 'Request Advisory Consultation',
@@ -334,12 +358,14 @@ export const consulting = {
   },
 } as const;
 
+export type ServiceId = (typeof consulting.services)[number]['id'];
+
 /* --------------------------------------------------------------- ACADEMY */
 
 export const academy = {
   hero: {
     eyebrow: 'Prime Axis Business Academy',
-    title: 'Master the Real-World Mechanics of Building a Profitable Business.',
+    title: 'A 30-session entrepreneurship programme for business owners',
     lead: 'A structured 30-session executive entrepreneurship programme designed to take you from business formation and legal compliance to loss control, team management, and retail and export scaling.',
     primary: { label: 'Enquire About the Upcoming Batch', href: '/academy?type=programme#register' },
     secondary: { label: 'Explore the ₹199 Introductory Webinar', href: '/academy#webinar' },
@@ -461,7 +487,7 @@ export const webinarPage = {
     'Enquire about the ₹199 Prime Axis introductory business webinar. Contact our team to discuss upcoming dates, registration and payment.',
   hero: {
     eyebrow: 'Prime Axis Webinars',
-    title: 'Practical Business Webinars.',
+    title: 'Live introductory business webinar',
     lead: 'Explore practical entrepreneurship learning in a live introductory webinar with Prime Axis Business Academy.',
     cta: { label: 'View the Upcoming Webinar', href: '#webinar' },
   },
@@ -486,8 +512,8 @@ export const webinarPage = {
 export const about = {
   hero: {
     eyebrow: 'About Prime Axis Solutions',
-    title: 'Practical Insight. Institutional Precision. Real-World Results.',
-    lead: 'Headquartered in Edappally, Kochi, Prime Axis Solutions was established to bridge the gap between ambitious entrepreneurial vision and disciplined commercial execution.',
+    title: 'A Kochi consultancy built on manufacturing experience',
+    lead: 'Founder Eldhose George brings experience in food processing machinery and food manufacturing to Prime Axis Solutions, a business consultancy in Edappally, Kochi.',
   },
   story: {
     title: 'Our Story',
@@ -525,7 +551,7 @@ export const about = {
 export const contact = {
   hero: {
     eyebrow: 'Get in Touch',
-    title: 'Let’s Discuss Your Business Goals.',
+    title: 'Contact our team in Edappally, Kochi',
     lead: 'To request consulting, a webinar or Business Academy place, contact our team in Edappally, Kochi first. We will discuss the next steps and any payment arrangements after your enquiry.',
   },
   form: {

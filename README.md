@@ -1,15 +1,16 @@
 # Prime Axis Solutions — website (v2)
 
-Client-review build of the Prime Axis Solutions site: a business consultancy (MSME & agri loans ₹2 Cr+, DPRs,
+The Prime Axis Solutions site covers a business consultancy (MSME & agri loans ₹2 Cr+, DPRs,
 subsidies, business setup) and its 30-session Business Academy, Edappally, Kochi.
 
 - **Stack:** Astro 7 (static output) · TypeScript · Tailwind CSS 4 · Three.js (cinematic intro only) · GSAP 3
   (ScrollTrigger, SplitText) · Lenis smooth scroll.
-- **Pages:** `/` (scroll-driven 3D intro → home), `/consulting`, `/webinar`, `/academy`, `/about`, `/contact`, `/privacy`,
+- **Pages:** `/` (optional 3D intro), `/consulting`, `/dpr-preparation-kochi`, `/msme-loan-proposals-kerala`,
+  `/webinar`, `/academy`, `/about`, `/contact`, `/privacy`,
   `/terms`, `/refund`, `/credits`, 404.
 - **Brand:** the client's compass logo and its teal palette. The logo cut-outs are in `src/assets/brand/`; client
   logos for the "Client Compass" testimonials and the logo marquee are in `src/assets/clients/`.
-- **Copy source:** `src/data/site.ts` (from the client's website copy blueprint PDF, which is intentionally not
+- **Copy sources:** `src/data/consulting-services.ts` for the service guides and `src/data/site.ts` (from the client's website copy blueprint PDF, which is intentionally not
   committed). Client decisions applied: the introductory webinar is **₹199 per participant** and business
   consulting is **₹1,000 for 30 minutes**. All four enquiry forms open prepared Gmail app drafts on Android
   Chrome, with an email-app fallback; other phones use their email app and desktop uses Gmail web. The visitor
@@ -49,11 +50,11 @@ pnpm build && pnpm test                      # Playwright: routes, intro modes, 
   **direction** (the real Prime Axis compass mark, sampled pixel-by-pixel from the logo, assembling from the centre
   out so the rising arrow lands last). It then hands off to the home hero (the page's H1).
 - Three.js loads lazily after the narration is interactive. Quality tiers (particle count, pixel ratio, bloom)
-  come from device hints, and a frame-time watchdog steps down on slow devices. Force a tier with `?q=low|mid|high`.
-- **Static mode** (plain hero, no WebGL) is used for reduced motion, missing WebGL, deep links, and repeat visits
-  within a session (`sessionStorage pa-intro-seen`). Force static with `?intro=0`; replay with `?intro=1`
-  when motion and WebGL are available. Reduced-motion preferences and deep links always take precedence.
-  The hero has a "Replay intro" control.
+  come from device hints, and a frame-time watchdog steps down on slow devices. Force a tier with `?intro=1&q=low|mid|high`.
+- **Static mode** is the default on desktop and mobile. The homepage shows its heading, services and
+  consulting and academy links immediately. Select "Play intro" or visit `/?intro=1` to load the cinematic sequence.
+  Reduced motion, missing WebGL and deep links always keep the static hero. At the end of the sequence
+  "Replay intro" returns to the beginning.
 - "Skip intro" fast-scrolls to the hero; the chapter rail jumps between acts.
 - If WebGL fails or its context is lost, the intro switches to the usable static hero. Short screens
   can scroll through the complete hero content without clipping its heading or buttons.
@@ -78,12 +79,17 @@ The company publishes `Info@primeaxisbiz.com` for all enquiries and does not pub
 
 ## Search indexing
 
-The six public marketing routes (`/`, `/consulting`, `/webinar`, `/academy`, `/about`, and `/contact`)
-and the three supplied legal policies are indexable and listed at `https://www.primeaxisbiz.com/sitemap.xml`.
+The homepage identifies Prime Axis Solutions in Kochi. Both service guides link to the consulting form
+with their service preselected. Their examples illustrate planning questions without claiming client outcomes.
+The eight marketing pages and three legal policies are listed at `https://www.primeaxisbiz.com/sitemap.xml`.
+The homepage declares a WebSite whose publisher is the same Organization referenced by the service pages.
+Keep unconfirmed profile URLs and the approximate office pin out of the structured data.
+Draft testimonial text stays visible at the owner's request, with `data-nosnippet` until the quotes are confirmed.
 Image credits and the 404 page use `noindex` and are excluded from the sitemap. `robots.txt` allows crawlers to read
 those pages so the `noindex` rule is visible. Canonical URLs use `https://www.primeaxisbiz.com`.
-The domain owner must verify the domain in Google Search Console and submit the sitemap there; the
-repository cannot complete ownership verification. Indexing and ranking are decided by search engines.
+After deployment, check the domain property in Search Console and submit the sitemap if it is missing.
+Inspect the homepage, consulting overview and both service URLs. Compare the indexed URL with the canonical,
+then track the exact company name and non-brand consulting searches separately. Search engines determine rankings.
 
 ## Deploy
 

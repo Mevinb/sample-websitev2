@@ -1,6 +1,6 @@
 ---
 // Services index: a compact typographic list of the six consulting services, each row deep-linking
-// to its section on /consulting. Hover/focus: row fills, title shifts, a brand-teal arrow arrives.
+// to a dedicated guide or its section on /consulting. Hover/focus: row fills, title shifts, a brand-teal arrow arrives.
 import Button from '@/components/Button.astro';
 import Icon from '@/components/Icon.astro';
 import { consulting, home } from '@/data/site';
@@ -27,7 +27,7 @@ const cta = home.pillars.items[0].cta; // "View Advisory Services" → /consulti
       {
         consulting.services.map((s) => (
           <li class="hairline border-b" data-reveal>
-            <a href={`/consulting#${s.id}`} class="svc-row group relative grid items-center gap-x-4 gap-y-3 py-6 sm:gap-x-6 md:py-8 lg:gap-x-10">
+            <a href={'guide' in s ? s.guide.href : `/consulting#${s.id}`} class="svc-row group relative grid items-center gap-x-4 gap-y-3 py-6 sm:gap-x-6 md:py-8 lg:gap-x-10">
               <span class="svc-fill pointer-events-none absolute inset-y-0 -right-3 -left-3 rounded-2xl bg-mist md:-right-5 md:-left-5" aria-hidden="true" />
               <span class="svc-icon relative grid h-12 w-12 place-items-center rounded-full bg-mist text-ink ring-1 ring-ink/8 md:h-14 md:w-14">
                 <Icon name={s.icon} size={22} />

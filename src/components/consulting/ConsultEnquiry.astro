@@ -1,24 +1,46 @@
 ---
-// Consultation enquiry: brief + office details (left, sticky on desktop) and the consulting form (right).
+// Keep the price and form together on mobile, with supporting notes below.
 import EnquiryForm from '@/components/EnquiryForm.astro';
 import Icon from '@/components/Icon.astro';
 import { company, consulting } from '@/data/site';
 
 const rows = [
-  { icon: 'clock', label: consulting.session.title, value: `${consulting.session.price} for ${consulting.session.duration}` },
   { icon: 'clock', label: 'Office Hours', value: company.hours },
   { icon: 'mail', label: 'Email', value: company.email.consulting, href: `mailto:${company.email.consulting}` },
   { icon: 'map-pin', label: 'Office', value: company.location },
 ];
 ---
 
-<section id="enquiry" class="section-y relative bg-mist" aria-labelledby="enquiry-title">
-  <div class="container-x">
-    <div class="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
-      <div class="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
+<section class="section-y relative bg-mist" aria-labelledby="enquiry-title">
+  <div id="enquiry" class="container-x">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12">
+      <div class="lg:col-span-5">
         <p class="eyebrow text-ink" data-reveal>Consultation Enquiry</p>
         <h2 id="enquiry-title" class="t-h2 mt-6 text-ink lg:text-[3.4rem]" data-split>{consulting.enquiry.title}</h2>
         <p class="t-lead mt-7 text-slate" data-reveal style="--reveal-delay:120ms">{consulting.enquiry.text}</p>
+
+        <dl class="hairline mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 border-y py-4">
+          <dt class="text-slate">{consulting.session.title}</dt>
+          <dd class="font-semibold text-ink">{consulting.session.price} for {consulting.session.duration}</dd>
+        </dl>
+      </div>
+
+      <div class="lg:col-span-7 lg:row-span-2" data-reveal>
+        <EnquiryForm variant="consulting" id="consult-form" />
+      </div>
+
+      <div class="lg:col-span-5">
+        <h3 class="font-display text-xl font-bold text-ink">{consulting.enquiry.checklistTitle}</h3>
+        <ul class="mt-4 grid gap-3 text-slate">
+          {
+            consulting.enquiry.checklist.map((item) => (
+              <li class="flex items-start gap-3">
+                <Icon name="check" size={18} class="mt-1 shrink-0 text-accent-ink" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
 
         <dl class="hairline mt-10 border-t" data-reveal-group="80">
           {
@@ -45,10 +67,6 @@ const rows = [
           }
         </dl>
         <p class="mt-6 max-w-[48ch] text-[0.9rem] leading-relaxed text-slate" data-reveal>{company.appointmentNote}</p>
-      </div>
-
-      <div class="lg:col-span-7" data-reveal>
-        <EnquiryForm variant="consulting" id="consult-form" />
       </div>
     </div>
   </div>

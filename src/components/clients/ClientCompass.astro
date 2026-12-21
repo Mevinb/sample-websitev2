@@ -115,7 +115,8 @@ const tabLabel = (s: (typeof stories)[number]) => (s.name ? `${s.name}, ${s.cate
       <!-- Active story -->
       <div class="cc-story min-w-0">
         <span class="cc-qmark" aria-hidden="true">&ldquo;</span>
-        <div class="cc-panels" aria-live="polite" data-cc-panels data-cc-hover>
+        <!-- Keep owner-requested draft wording out of Google snippets while final quotes are pending. -->
+        <div class="cc-panels" aria-live="polite" data-cc-panels data-cc-hover data-nosnippet={clients.draft || undefined}>
           {
             stories.map((s, i) => (
               <div

@@ -2,10 +2,11 @@
 import Logo from './Logo.astro';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
-import { nav, headerCta, company } from '@/data/site';
+import { nav, headerCta, company, consultingGuides } from '@/data/site';
 
 const path = Astro.url.pathname.replace(/(?:\/index)?\.html$/, '').replace(/\/$/, '') || '/';
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isGuide = Object.values(consultingGuides).some((guide) => guide.href === path);
+const isActive = (href: string) => path === href || (isGuide && href === '/consulting');
 ---
 
 <header class="site-nav pointer-events-none fixed inset-x-0 top-0 z-40 pt-3 md:pt-4" data-nav>
@@ -26,7 +27,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
                   'nav-link relative rounded-full px-3.5 py-2 text-[0.9rem] whitespace-nowrap transition-colors duration-300',
                   isActive(item.href) ? 'text-ink' : 'text-slate hover:text-ink',
                 ]}
-                aria-current={isActive(item.href) ? 'page' : undefined}
+                aria-current={isActive(item.href) ? (isGuide ? 'location' : 'page') : undefined}
               >
                 {item.label}
                 {isActive(item.href) && (
@@ -71,7 +72,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
               <a
                 href={item.href}
                 class="flex items-baseline justify-between gap-4 border-b border-white/8 py-4 font-display text-[clamp(1.65rem,6.4vw,2.4rem)] leading-none font-extrabold tracking-tight"
-                aria-current={isActive(item.href) ? 'page' : undefined}
+                aria-current={isActive(item.href) ? (isGuide ? 'location' : 'page') : undefined}
               >
                 <span>{item.label}</span>
                 <Icon name="arrow-up-right" size={22} class:list={[isActive(item.href) ? 'text-accent' : 'text-fog']} />
@@ -216,7 +217,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
         document.documentElement.style.overflow = previousOverflow;
         const returnFocus = toggle.getClientRects().length > 0
           ? toggle
-          : header.querySelector<HTMLElement>('.nav-link[aria-current="page"]') ?? header.querySelector<HTMLElement>('.nav-link');
+          : header.querySelector<HTMLElement>('.nav-link[aria-current]') ?? header.querySelector<HTMLElement>('.nav-link');
         returnFocus?.focus({ preventScroll: true });
         closeTimer = window.setTimeout(() => {
           if (!isOpen) menu.hidden = true;

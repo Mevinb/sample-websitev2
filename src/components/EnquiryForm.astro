@@ -66,6 +66,26 @@ const recipient = variant === 'academy' || variant === 'webinar' ? company.email
         )
       }
 
+      {
+        variant === 'consulting' && (
+          <div class="field md:col-span-2">
+            <label class="field-label" for={f('service')}>Primary Service Required</label>
+            <select class="field-input text-ellipsis" id={f('service')} name="service" required aria-describedby={f('service-err')}>
+              <option value="">Select a service</option>
+              {
+                // Native selects display the short label, while the draft uses the full option text.
+                consulting.services.map((service) => (
+                  <option value={service.id} label={'menuLabel' in service ? service.menuLabel : undefined}>
+                    {service.enquiryLabel}
+                  </option>
+                ))
+              }
+            </select>
+            <p class="field-error" id={f('service-err')} aria-live="polite" />
+          </div>
+        )
+      }
+
       <div class="field">
         <label class="field-label" for={f('name')}>Full Name</label>
         <input class="field-input" id={f('name')} name="name" autocomplete="name" required data-rule="name" aria-describedby={f('name-err')} />
@@ -96,16 +116,6 @@ const recipient = variant === 'academy' || variant === 'webinar' ? company.email
               <p class="field-error" id={f('location-err')} aria-live="polite" />
             </div>
             <div class="field">
-              <label class="field-label" for={f('service')}>Primary Service Required</label>
-              <select class="field-input" id={f('service')} name="service" required aria-describedby={f('service-err')}>
-                <option value="">Select a service</option>
-                {consulting.enquiry.serviceOptions.map((o) => (
-                  <option value={o.value}>{o.label}</option>
-                ))}
-              </select>
-              <p class="field-error" id={f('service-err')} aria-live="polite" />
-            </div>
-            <div class="field md:col-span-2">
               <label class="field-label" for={f('outlay')}>Estimated Project Outlay</label>
               <select class="field-input" id={f('outlay')} name="outlay" required aria-describedby={f('outlay-err')}>
                 <option value="">Select a range</option>
@@ -257,16 +267,18 @@ const recipient = variant === 'academy' || variant === 'webinar' ? company.email
     // Preselect from URL (?type=webinar | ?service=dpr) and from in-page links (data-form-type="programme").
     const params = new URLSearchParams(location.search);
     if (params.get('type')) setType(params.get('type')!);
-    const service = params.get('service');
     const select = form.querySelector<HTMLSelectElement>('select[name=service]');
-    if (service && select && [...select.options].some((option) => option.value === service)) select.value = service;
+    const setService = (service: string | null | undefined) => {
+      if (!select || !service || ![...select.options].some((option) => option.value === service)) return;
+      select.value = service;
+      if (select.getAttribute('aria-invalid') === 'true') validate(select);
+    };
+    setService(params.get('service'));
     document.querySelectorAll<HTMLElement>('[data-form-type]').forEach((link) =>
       link.addEventListener('click', () => setType(link.dataset.formType!)),
     );
     document.querySelectorAll<HTMLElement>('[data-form-service]').forEach((link) =>
-      link.addEventListener('click', () => {
-        if (select) select.value = link.dataset.formService!;
-      }),
+      link.addEventListener('click', () => setService(link.dataset.formService)),
     );
     syncAcademy();
 

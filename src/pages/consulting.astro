@@ -6,7 +6,7 @@ import ServicesAccordion from '@/components/consulting/ServicesAccordion.astro';
 import NarrativeBand from '@/components/consulting/NarrativeBand.astro';
 import ConsultEnquiry from '@/components/consulting/ConsultEnquiry.astro';
 import ClientMarquee from '@/components/clients/ClientMarquee.astro';
-import { company, consulting } from '@/data/site';
+import { consulting } from '@/data/site';
 
 const pageUrl = new URL('/consulting', Astro.site).href;
 const jsonLd: Record<string, unknown>[] = [
@@ -22,8 +22,8 @@ const jsonLd: Record<string, unknown>[] = [
         '@type': 'Service',
         name: s.title,
         description: s.text,
-        url: `${pageUrl}#${s.id}`,
-        provider: { '@type': 'ProfessionalService', name: company.name, url: `https://${company.website}` },
+        url: 'guide' in s ? new URL(s.guide.href, Astro.site).href : `${pageUrl}#${s.id}`,
+        provider: { '@id': new URL('/#organization', Astro.site).href },
         areaServed: ['Kerala', 'India'],
       },
     })),

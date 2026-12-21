@@ -3,7 +3,7 @@ import { Font } from 'astro:assets';
 import '@/styles/global.css';
 import Nav from '@/components/Nav.astro';
 import Footer from '@/components/Footer.astro';
-import { company } from '@/data/site';
+import { about, company, footer } from '@/data/site';
 
 interface Props {
   title: string;
@@ -15,18 +15,30 @@ interface Props {
 }
 
 const { title, description, noindex = false, jsonLd = [], ogImage = '/og.png' } = Astro.props;
-const pageTitle = title === company.name ? `${company.name} — ${company.tagline}` : `${title} — ${company.name}`;
 const canonicalPath = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
 const canonical = new URL(canonicalPath, Astro.site);
 const socialImage = new URL(ogImage, Astro.site);
 
+const homepage = canonicalPath === '/';
+const pageTitle = homepage ? `${company.name} | ${title}` : `${title} — ${company.name}`;
+const origin = new URL('/', Astro.site).href;
+const organizationId = new URL('#organization', origin).href;
+
+// All services point at the same company. Only the neighbourhood is public.
 const orgLd = {
   '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
+  '@type': 'Organization',
+  '@id': organizationId,
   name: company.name,
+  description: footer.about,
   slogan: company.tagline,
-  url: `https://${company.website}`,
-  logo: new URL('/icon-512.png', Astro.site).href,
+  url: origin,
+  logo: new URL('/icon-512.png', origin).href,
+  founder: {
+    '@type': 'Person',
+    '@id': new URL('/about#founder', origin).href,
+    name: about.founder.name,
+  },
   email: company.email.consulting,
   address: {
     '@type': 'PostalAddress',
@@ -34,14 +46,33 @@ const orgLd = {
     addressRegion: 'Kerala',
     addressCountry: 'IN',
   },
-  openingHoursSpecification: {
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-    opens: '10:00',
-    closes: '19:30',
-  },
+  contactPoint: [
+    { contactType: 'Business consulting', email: company.email.consulting },
+    { contactType: 'Business Academy admissions', email: company.email.academy },
+  ].map((contact) => ({
+    '@type': 'ContactPoint',
+    ...contact,
+    url: new URL('/contact', origin).href,
+    areaServed: 'IN',
+    hoursAvailable: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      opens: '10:00',
+      closes: '19:30',
+    },
+  })),
   areaServed: ['Kerala', 'India'],
 };
+const websiteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': new URL('#website', origin).href,
+  name: company.name,
+  url: origin,
+  inLanguage: 'en-IN',
+  publisher: { '@id': organizationId },
+};
+const structuredData = noindex ? [] : [orgLd, ...(homepage ? [websiteLd] : []), ...jsonLd];
 ---
 
 <!doctype html>
@@ -77,8 +108,7 @@ const orgLd = {
     <Font cssVariable="--font-cabinet" preload={[{ weight: 800 }]} />
     <Font cssVariable="--font-geist" preload={[{ subset: 'latin' }]} />
     <Font cssVariable="--font-geist-mono" />
-    <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
-    {jsonLd.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
+    {structuredData.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />)}
   </head>
   <body class="bg-mist text-graphite">
     <a

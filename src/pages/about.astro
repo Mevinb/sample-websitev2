@@ -15,19 +15,21 @@ const jsonLd = [
     '@type': 'AboutPage',
     name: `About ${company.name}`,
     description: about.hero.lead,
-    url: `https://${company.website}/about`,
+    url: new URL('/about', Astro.site).href,
+    mainEntity: { '@id': new URL('/#organization', Astro.site).href },
   },
   {
     '@context': 'https://schema.org',
     '@type': 'Person',
+    '@id': new URL('/about#founder', Astro.site).href,
     name: about.founder.name,
     jobTitle: about.founder.role,
-    worksFor: { '@type': 'Organization', name: company.name },
+    worksFor: { '@id': new URL('/#organization', Astro.site).href },
   },
 ];
 ---
 
-<BaseLayout title="About Us" description={about.hero.lead} jsonLd={jsonLd}>
+<BaseLayout title={`About Our Founder ${about.founder.name}`} description={about.hero.lead} jsonLd={jsonLd}>
   <PageHero eyebrow={about.hero.eyebrow} title={about.hero.title} lead={about.hero.lead} />
   <AboutStory />
   <VisionMission />

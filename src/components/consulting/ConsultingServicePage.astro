@@ -1,0 +1,164 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/Button.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Disclosure from '@/components/Disclosure.astro';
+import Icon from '@/components/Icon.astro';
+import { company, consulting, consultingGuides } from '@/data/site';
+import { serviceContent } from '@/data/consulting-services';
+
+interface Props {
+  service: keyof typeof serviceContent;
+}
+
+const { service } = Astro.props;
+const page = serviceContent[service];
+const enquiry = { label: page.action, href: `/consulting?service=${service}#enquiry` };
+const guide = consultingGuides[service];
+const url = new URL(guide.href, Astro.site).href;
+const breadcrumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Consulting', href: '/consulting' },
+  { name: page.breadcrumb, href: guide.href },
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: page.heading,
+    serviceType: page.breadcrumb,
+    description: page.description,
+    url,
+    areaServed: { '@type': 'State', name: 'Kerala' },
+    provider: { '@id': new URL('/#organization', Astro.site).href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map(({ name, href }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      item: new URL(href, Astro.site).href,
+    })),
+  },
+];
+---
+
+<BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
+  <header class="relative isolate bg-mist pt-28 pb-14 text-ink sm:pt-32 md:pt-44 md:pb-20">
+    <div class="grid-backdrop pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="container-x">
+      <nav aria-label="Breadcrumb">
+        <ol class="flex flex-wrap items-center gap-2 text-sm font-medium text-slate">
+          {
+            breadcrumbs.map(({ name, href }, index) => (
+              <li class="flex items-center gap-2">
+                {index > 0 && <Icon name="chevron-right" size={14} />}
+                {index === breadcrumbs.length - 1 ? (
+                  <span aria-current="page" class="text-accent-ink">{name}</span>
+                ) : (
+                  <a href={href} class="underline decoration-brand-mid/50 underline-offset-4 hover:text-ink">{name}</a>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+      <h1 class="t-display mt-6 max-w-6xl max-sm:text-[clamp(2.25rem,10.6vw,2.75rem)] sm:mt-8">{page.heading}</h1>
+      <p class="t-lead mt-5 text-slate sm:mt-7">{page.lead}</p>
+      <div class="mt-7 flex flex-wrap items-center gap-3 sm:mt-9">
+        <Button href={enquiry.href} class="max-sm:w-full max-sm:justify-between">{enquiry.label}</Button>
+        <Button href="#checklist" icon="arrow-down" variant="ghost" class="max-sm:w-full max-sm:justify-between">Preparation checklist</Button>
+      </div>
+    </div>
+  </header>
+
+  <section class="bg-paper text-ink" aria-labelledby="outline-title">
+    <div class="container-x grid gap-12 py-20 lg:grid-cols-12 lg:py-28">
+      <div class="lg:col-span-5">
+        <div class="lg:sticky lg:top-32">
+          <p class="eyebrow">{company.location}</p>
+          <h2 id="outline-title" class="t-h2 mt-6 max-w-[14ch]" data-split>{page.outline.title}</h2>
+          <p class="mt-5 max-w-[44ch] text-slate">{page.outline.intro}</p>
+        </div>
+      </div>
+      <ol class="hairline border-t lg:col-span-7">
+        {
+          page.outline.items.map(({ title, text }, i) => (
+            <li class="hairline flex items-start gap-5 border-b py-8 sm:gap-9">
+              <span aria-hidden="true" class="w-10 shrink-0 font-display text-3xl leading-none font-bold tracking-tight text-brand-mid">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h3 class="t-h3">{title}</h3>
+                <p class="mt-3 max-w-[58ch] text-slate">{text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="bg-ink text-mist" aria-labelledby="example-title">
+    <div class="container-x py-20 lg:py-28">
+      <div class="grid items-center gap-6 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-5">
+          <p class="eyebrow">Planning example</p>
+          <h2 id="example-title" class="t-h2 mt-6" data-split>{page.example.title}</h2>
+        </div>
+        <p class="t-lead text-ice lg:col-span-7">{page.example.text}</p>
+      </div>
+      <div class="axis-line my-14 lg:my-20" data-axis></div>
+      <div id="checklist" class="grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-5">
+          <h2 id="checklist-title" class="t-h2">What to prepare</h2>
+          <p class="mt-5 max-w-[42ch] text-fog">
+            Tick the items you already have. This checklist is for your own reference and stays on this page.
+            Use the summary field on the enquiry form to give us an overview of your project.
+          </p>
+        </div>
+        <fieldset aria-labelledby="checklist-title" class="hairline-dark min-w-0 border-t lg:col-span-7">
+          {
+            page.checklist.map((item) => (
+              <label class="hairline-dark flex cursor-pointer items-start gap-4 border-b py-5 hover:text-accent-soft">
+                <input type="checkbox" class="mt-0.5 size-5 shrink-0 cursor-pointer accent-accent" />
+                <span>{item}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-paper text-ink" aria-labelledby="questions-title">
+    <div class="container-x grid gap-10 py-20 lg:grid-cols-12 lg:gap-12 lg:py-28">
+      <div class="lg:col-span-5">
+        <h2 id="questions-title" class="t-h2 max-w-[13ch]" data-split>Frequently asked questions</h2>
+        <a class="mt-7 inline-flex items-center gap-2 font-medium text-accent-ink underline underline-offset-4" href="/consulting">
+          All consulting services <Icon name="arrow-up-right" size={18} />
+        </a>
+      </div>
+      <div class="hairline border-t lg:col-span-7">
+        {
+          page.faq.map(({ question, answer }, i) => (
+            <Disclosure group="service-questions" open={i === 0}>
+              <span slot="summary" class="font-display text-xl leading-snug font-bold sm:text-2xl">{question}</span>
+              <p class="max-w-[60ch] text-slate">{answer}</p>
+            </Disclosure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBanner
+    title={page.closingTitle}
+    text={`An initial consultation costs ${consulting.session.price} for ${consulting.session.duration}. Complete the enquiry form and send the prepared email draft. Our team will discuss scheduling and payment with you directly.`}
+    primary={enquiry}
+    secondary={{ label: page.relatedLabel, href: consultingGuides[page.related].href }}
+  />
+</BaseLayout>

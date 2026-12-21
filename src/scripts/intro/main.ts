@@ -3,7 +3,6 @@
 import { gsap, ScrollTrigger, SplitText, scrollToTarget } from '@/scripts/motion';
 import type { IntroScene, IntroState } from './scene';
 
-const SEEN_KEY = 'pa-intro-seen';
 const END = 100; // timeline length in "units"; camera keyframes use the same scale
 const HERO_AT = 90; // hero frame starts here
 const CHAPTERS = [8, 30, 52, 74];
@@ -13,17 +12,9 @@ export function initIntro() {
   if (!root) return;
   const html = document.documentElement;
 
-  root.querySelector('[data-intro-replay]')?.addEventListener('click', () => {
-    try {
-      sessionStorage.removeItem(SEEN_KEY);
-    } catch {
-      /* ignore */
-    }
-    if (html.dataset.intro === 'cinematic') scrollToTarget(0, { duration: 2.4 });
-    else location.href = '/?intro=1';
-  });
-
-  if (html.dataset.intro !== 'cinematic') return;
+  const replay = root.querySelector<HTMLButtonElement>('[data-intro-replay]')!;
+  replay.querySelector('span')!.textContent = 'Replay intro';
+  replay.addEventListener('click', () => scrollToTarget(0, { duration: 2.4 }));
   initCinematic(root, html);
 }
 
@@ -156,7 +147,6 @@ function initCinematic(root: HTMLElement, html: HTMLElement) {
 
   /* ------------------------------------------------ progress UI + state flags */
   let lastChapter = -1;
-  let seen = false;
   const onProgress = () => {
     const t = tl.time();
     const fill = gsap.utils.clamp(0, 1, (t - CHAPTERS[0]) / (HERO_AT - 2 - CHAPTERS[0]));
@@ -173,14 +163,6 @@ function initCinematic(root: HTMLElement, html: HTMLElement) {
     }
     if (t < HERO_AT - 2) html.setAttribute('data-intro-active', '');
     else html.removeAttribute('data-intro-active');
-    if (!seen && t >= HERO_AT) {
-      seen = true;
-      try {
-        sessionStorage.setItem(SEEN_KEY, '1');
-      } catch {
-        /* ignore */
-      }
-    }
   };
   tl.eventCallback('onUpdate', onProgress);
   onProgress();

@@ -7,8 +7,6 @@ import Button from '@/components/Button.astro';
 import { consulting } from '@/data/site';
 
 const services = consulting.services;
-// Only services that exist in the enquiry form's dropdown get a preselect hook.
-const formServices = new Set<string>(consulting.enquiry.serviceOptions.map((o) => o.value));
 const pad = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
@@ -101,16 +99,19 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
                         ))}
                       </ul>
                     </div>
-                    <div class="mt-10">
-                      <Button
-                        href="#enquiry"
-                        variant="dark"
-                        size="sm"
-                        icon="arrow-down-right"
-                        {...(formServices.has(s.id) ? { 'data-form-service': s.id } : {})}
-                      >
+                    <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+                      <Button href="#enquiry" variant="dark" size="sm" icon="arrow-down-right" data-form-service={s.id}>
                         Enquire about this service
                       </Button>
+                      {'guide' in s && (
+                        <a
+                          href={s.guide.href}
+                          class="inline-flex min-h-11 items-center gap-2 text-[0.94rem] font-medium text-brand underline decoration-brand-mid/40 underline-offset-4 hover:text-ink"
+                        >
+                          {s.guide.label}
+                          <Icon name="arrow-up-right" size={17} class="shrink-0" />
+                        </a>
+                      )}
                     </div>
                   </div>
                 </Disclosure>

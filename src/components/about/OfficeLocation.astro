@@ -9,10 +9,10 @@ const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
 const [locality, city, state] = company.location.split(',').map((s) => s.trim());
 
 const details = [
-  { icon: 'map-pin', label: 'Address', value: company.address },
+  { icon: 'map-pin', label: 'Office area', value: company.address },
   { icon: 'clock', label: 'Office hours', value: company.hours },
   { icon: 'calendar-check', label: 'Visits', value: company.appointmentNote },
-  { icon: 'current-location', label: 'Coordinates', value: company.coordinates.label },
+  { icon: 'current-location', label: 'Approximate area coordinates', value: company.coordinates.label },
 ];
 ---
 

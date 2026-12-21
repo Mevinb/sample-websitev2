@@ -14,11 +14,10 @@ import AcademyCarousel from '@/components/academy/AcademyCarousel.astro';
 import AcademyInvestment from '@/components/academy/AcademyInvestment.astro';
 import AcademyFaq from '@/components/academy/AcademyFaq.astro';
 import AcademyRegister from '@/components/academy/AcademyRegister.astro';
-import { academy, company } from '@/data/site';
+import { academy } from '@/data/site';
 
 const { hero, closing } = academy;
-const siteUrl = `https://${company.website}`;
-const pageUrl = `${siteUrl}/academy`;
+const pageUrl = new URL('/academy', Astro.site).href;
 
 const faqLd = {
   '@context': 'https://schema.org',
@@ -36,7 +35,7 @@ const courseLd = {
   name: `${hero.eyebrow}: 30-Session Entrepreneurship Programme`,
   description: hero.lead,
   url: pageUrl,
-  provider: { '@type': 'Organization', name: company.name, url: siteUrl },
+  provider: { '@id': new URL('/#organization', Astro.site).href },
   offers: {
     '@type': 'Offer',
     category: 'Paid',
@@ -47,7 +46,7 @@ const courseLd = {
 };
 ---
 
-<BaseLayout title="Business Academy" description={hero.lead} jsonLd={[courseLd, faqLd]}>
+<BaseLayout title="30-Session Entrepreneurship Programme" description="Explore the Prime Axis Business Academy programme for founders. Learn how to set up a business, manage costs, build a team and plan distribution." jsonLd={[courseLd, faqLd]}>
   <PageHero eyebrow={hero.eyebrow} title={hero.title} lead={hero.lead}>
     <div slot="actions" class="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
       <Button href="#register" variant="primary" data-form-type="programme">{hero.primary.label}</Button>

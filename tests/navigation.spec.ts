@@ -80,3 +80,12 @@ test('exactly one main navigation link identifies each active page', async ({ pa
     await expect(activeLink).toHaveAttribute('href', path.replace(/\/$/, '') || '/');
   }
 });
+
+test('service guides identify the consulting section and keep breadcrumb navigation', async ({ page }, info) => {
+  for (const path of ['/dpr-preparation-kochi', '/msme-loan-proposals-kerala']) {
+    await page.goto(path);
+    const menu = info.project.name === 'mobile' ? page.locator('#mobile-menu') : page.getByRole('navigation', { name: 'Primary' });
+    await expect(menu.locator('a[aria-current="location"]')).toHaveAttribute('href', '/consulting');
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('[aria-current="page"]')).toHaveCount(1);
+  }
+});

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const routes = ['/', '/consulting', '/webinar', '/academy', '/about', '/contact', '/privacy', '/terms', '/refund', '/credits'];
+const routes = ['/', '/consulting', '/dpr-preparation-kochi', '/msme-loan-proposals-kerala', '/webinar', '/academy', '/about', '/contact', '/privacy', '/terms', '/refund', '/credits'];
 
 function trackErrors(page: Page) {
   const errors: string[] = [];
@@ -125,7 +125,7 @@ test('unknown route serves the 404 page', async ({ page }) => {
 });
 
 test.describe('accessibility', () => {
-  for (const route of routes.slice(0, 6)) {
+  for (const route of routes.slice(0, 8)) {
     test(`axe ${route}`, async ({ browser }, info) => {
       test.skip(info.project.name !== 'desktop', 'desktop only');
       // Reduced motion = resting styles (no mid-animation opacity), so contrast is measured on final colours.
@@ -141,25 +141,23 @@ test.describe('accessibility', () => {
 });
 
 test.describe('cinematic intro', () => {
-  test('plays in cinematic mode on first visit and hands off to the hero', async ({ page }) => {
+  test('plays on request and hands off to the hero', async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/?intro=1', { waitUntil: 'networkidle' });
     await expect(page.locator('html')).toHaveAttribute('data-intro', 'cinematic');
     await expect(page.locator('[data-intro-root]')).toHaveClass(/intro-gl-ready|intro-no-gl/, { timeout: 30_000 });
     const h1 = page.locator('h1');
-    await expect(h1).toContainText('Turning Ambition Into Bankable, Scalable Enterprises.');
+    await expect(h1).toContainText('Business Consultants in Kochi, Kerala');
     await page.locator('[data-intro-skip]').click();
     await expect(page.locator('[data-intro-hero]')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('link', { name: /Explore Consulting Services/ })).toBeVisible();
-    await page.waitForTimeout(800);
-    expect(await page.evaluate(() => sessionStorage.getItem('pa-intro-seen'))).toBe('1');
     expect(errors).toEqual([]);
   });
 
-  test('repeat visit in the same session shows the static hero', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await page.evaluate(() => sessionStorage.setItem('pa-intro-seen', '1'));
-    await page.reload({ waitUntil: 'networkidle' });
+  test('first visit puts the company name and services on screen', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-intro-hero] .eyebrow')).toHaveText('Prime Axis Solutions');
+    await expect(page.locator('h1')).toBeInViewport();
     await expect(page.locator('html')).toHaveAttribute('data-intro', 'static');
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('[data-intro-replay]')).toBeVisible();

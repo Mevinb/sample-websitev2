@@ -1,6 +1,7 @@
 ---
 // Placeholder for the founder portrait (PENDING from the client). Deliberately not a stock photo.
 import LogoMark from '@/components/LogoMark.astro';
+import { company } from '@/data/site';
 
 interface Props {
   name: string;
@@ -44,7 +45,7 @@ const ticks = Array.from({ length: 8 }, (_, i) => i)
 
     <div class="absolute inset-x-6 top-6 flex items-center justify-between gap-4 sm:inset-x-7 sm:top-7" aria-hidden="true">
       <LogoMark size={26} variant="light" class="shrink-0" />
-      <span class="font-mono text-[0.6rem] tracking-[0.2em] text-accent uppercase">Portrait to be supplied</span>
+      <span class="font-mono text-[0.6rem] tracking-[0.2em] text-accent uppercase">{company.name}</span>
     </div>
 
     <div class="absolute inset-0 grid place-items-center pb-10" aria-hidden="true">
@@ -68,7 +69,6 @@ const ticks = Array.from({ length: 8 }, (_, i) => i)
     <figcaption class="absolute inset-x-6 bottom-6 border-t border-white/10 pt-5 sm:inset-x-7 sm:bottom-7">
       <span class="block font-display text-lg leading-tight font-bold">{name}</span>
       <span class="mt-1 block text-[0.8125rem] text-fog">{role}</span>
-      <span class="sr-only">Portrait to be supplied.</span>
     </figcaption>
   </div>
 </figure>

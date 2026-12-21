@@ -13,26 +13,12 @@ const jsonLd: Record<string, unknown>[] = [
     name: `Contact ${company.name}`,
     url: new URL('/contact', Astro.site).href,
     description: contact.hero.lead,
-    mainEntity: {
-      '@type': 'ProfessionalService',
-      name: company.name,
-      url: `https://${company.website}`,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Edappally, Kochi',
-        addressRegion: 'Kerala',
-        addressCountry: 'IN',
-      },
-      contactPoint: [
-        { '@type': 'ContactPoint', contactType: 'Business consulting', email: company.email.consulting, areaServed: 'IN' },
-        { '@type': 'ContactPoint', contactType: 'Business Academy admissions', email: company.email.academy, areaServed: 'IN' },
-      ],
-    },
+    mainEntity: { '@id': new URL('/#organization', Astro.site).href },
   },
 ];
 ---
 
-<BaseLayout title="Contact" description={contact.hero.lead} jsonLd={jsonLd}>
+<BaseLayout title="Contact Our Kochi Office" description="Email Prime Axis Solutions in Edappally, Kochi for business consulting, the Business Academy or a webinar. Office visits are by appointment." jsonLd={jsonLd}>
   <PageHero eyebrow={contact.hero.eyebrow} title={contact.hero.title} lead={contact.hero.lead} />
 
   <section class="relative bg-mist pt-10 pb-[clamp(5rem,9vw,8rem)] md:pt-16" aria-labelledby="details-title">

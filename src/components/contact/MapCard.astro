@@ -22,7 +22,7 @@ const [latLabel, lngLabel] = company.coordinates.label.split(' · ');
       class="surface-dark bezel-core relative isolate h-full overflow-hidden text-mist"
       data-map
       data-map-src={embedSrc}
-      data-map-title={`Google Map showing ${company.address}`}
+      data-map-title={`Google Map showing the neighbourhood of ${company.mapQuery}`}
     >
       <!-- Iframe slot (filled on demand) -->
       <div
@@ -66,11 +66,11 @@ const [latLabel, lngLabel] = company.coordinates.label.split(' · ');
         <!-- Info panel -->
         <div class="absolute inset-x-3 bottom-3 sm:inset-x-4 sm:bottom-4">
           <div class="rounded-[1.4rem] bg-ink/85 p-5 ring-1 ring-mist/10 backdrop-blur-md sm:p-6">
-            <p class="font-mono text-[0.6875rem] tracking-[0.16em] text-fog uppercase">Office Location</p>
+            <p class="font-mono text-[0.6875rem] tracking-[0.16em] text-fog uppercase">Approximate office area</p>
             <p class="mt-3 font-display text-[clamp(1.35rem,2vw,1.75rem)] leading-[1.1] font-bold tracking-[-0.02em] text-mist">
               {company.address}
             </p>
-            <p class="mt-2 font-mono text-[0.72rem] tracking-[0.08em] text-fog">{company.coordinates.label}</p>
+            <p class="mt-2 font-mono text-[0.72rem] tracking-[0.08em] text-fog">Visits by appointment</p>
             <div class="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
               <Button type="button" variant="primary" size="sm" icon="map" data-map-load="1" aria-describedby="map-privacy-note">
                 Load interactive map

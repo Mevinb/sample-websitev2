@@ -50,7 +50,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 800 }
     await expect(page.locator('[data-intro-hero]')).toHaveCSS('visibility', 'visible');
     await expect(page.getByRole('link', { name: /Explore Consulting Services/ })).toBeVisible();
     await expect(page.locator('html')).not.toHaveAttribute('data-intro-active');
-    await expect.poll(() => page.evaluate(() => sessionStorage.getItem('pa-intro-seen'))).toBe('1');
+    await expect(page.getByRole('button', { name: 'Replay intro' })).toBeVisible();
     expect(errors).toEqual([]);
   });
 }
@@ -62,6 +62,47 @@ test('desktop intro keeps its existing scroll distance', async ({ page }, info) 
   expect(geometry.screens).toBeGreaterThanOrEqual(5.9);
   expect(geometry.screens).toBeLessThanOrEqual(6.1);
   expect(errors).toEqual([]);
+});
+
+test('a new visit shows the brand and services immediately and loads the scene only on request', async ({ page }) => {
+  const sceneRequests: string[] = [];
+  page.on('request', (request) => {
+    if (/\/intro\/mark-sample\.png|\/scene[.-].*\.js/.test(request.url())) sceneRequests.push(request.url());
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const hero = page.locator('[data-intro-hero]');
+  await expect(page.locator('html')).toHaveAttribute('data-intro', 'static');
+  await expect(hero.getByText('Prime Axis Solutions', { exact: true })).toBeInViewport();
+  await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+  await expect(hero.getByRole('link', { name: /Explore Consulting Services/ })).toBeInViewport();
+  await expect(page.locator('.static-mark')).toHaveAttribute('loading', 'eager');
+  expect(sceneRequests).toEqual([]);
+
+  await hero.getByRole('button', { name: 'Play intro' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-intro', 'cinematic');
+  await expect(page.locator('[data-intro-root]')).toHaveClass(/intro-gl-ready/, { timeout: 30_000 });
+  expect(sceneRequests.some((url) => url.includes('/intro/mark-sample.png'))).toBe(true);
+});
+
+test('a deep link always skips the intro', async ({ page }) => {
+  await page.goto('/?intro=1#main', { waitUntil: 'networkidle' });
+  await expect(page.locator('html')).toHaveAttribute('data-intro', 'static');
+  await expect(page.locator('[data-intro-hero]')).toBeVisible();
+  await expect(page.locator('[data-intro-skip]')).toBeHidden();
+});
+
+test.describe('no JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the static hero remains usable without overlapping intro controls', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Explore Consulting Services/ })).toBeVisible();
+    await expect(page.locator('[data-intro-skip]')).toBeHidden();
+    await expect(page.locator('[data-intro-ignite]')).toBeHidden();
+    await expect(page.locator('[data-intro-replay]')).toBeHidden();
+    await expect(page.locator('[data-intro-rail]')).toBeHidden();
+  });
 });
 
 test('replay query respects reduced motion and avoids loading the scene', async ({ page }) => {

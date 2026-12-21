@@ -11,7 +11,7 @@ const { hero, overview, registration } = webinarPage;
 const { webinar } = academy;
 ---
 
-<BaseLayout title="Webinar" description={webinarPage.metaDescription}>
+<BaseLayout title={`Live Introductory Business Webinar (${webinar.price})`} description={webinarPage.metaDescription}>
   <PageHero eyebrow={hero.eyebrow} title={hero.title} lead={hero.lead}>
     <Button slot="actions" href={hero.cta.href} icon="arrow-down">{hero.cta.label}</Button>
   </PageHero>

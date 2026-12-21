@@ -2,8 +2,8 @@
 // Scroll-driven cinematic intro (Three.js). The section is tall and its stage is sticky; a GSAP timeline
 // scrubbed by scroll drives the particle acts, camera path and the DOM narration. It ends on the home hero.
 // Modes (set on <html data-intro> by the inline script, before first paint):
-//   cinematic: JS + WebGL + motion allowed + not yet seen this session (or ?intro=1)
-//   static:    reduced motion, no WebGL, already seen this session, deep link, or ?intro=0 → plain hero
+//   cinematic: explicit ?intro=1 with JS, WebGL and motion allowed
+//   static:    default, including deep links, reduced motion and browsers without JavaScript
 import Logo from '@/components/Logo.astro';
 import LogoMark from '@/components/LogoMark.astro';
 import Button from '@/components/Button.astro';
@@ -16,32 +16,11 @@ const chapterStarts = [8, 30, 52, 74];
 <script is:inline>
   (function () {
     var d = document.documentElement;
-    var mode = 'cinematic';
+    var mode = 'static';
     var reason = '';
-    try {
-      var q = new URLSearchParams(location.search).get('intro');
-      if (sessionStorage.getItem('pa-intro-seen') === '1') {
-        mode = 'static';
-        reason = 'seen';
-      }
-      if (q === '1') {
-        mode = 'cinematic';
-        reason = '';
-      }
-      if (q === '0') mode = 'static';
-      // Replay may override a previous visit, but never accessibility or a deep link.
-      if (location.hash.length > 1) mode = 'static';
-      if (!('WebGLRenderingContext' in window)) {
-        mode = 'static';
-        reason = 'webgl';
-      }
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        mode = 'static';
-        reason = 'motion';
-      }
-    } catch (e) {
-      mode = 'static';
-    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) reason = 'motion';
+    else if (!('WebGLRenderingContext' in window)) reason = 'webgl';
+    else if (!location.hash && new URLSearchParams(location.search).get('intro') === '1') mode = 'cinematic';
     d.setAttribute('data-intro', mode);
     if (reason) d.setAttribute('data-intro-reason', reason);
     if (mode === 'cinematic') d.setAttribute('data-intro-active', '');
@@ -56,11 +35,11 @@ const chapterStarts = [8, 30, 52, 74];
       <span class="poster-point"></span>
     </div>
 
-    <!-- Static-mode art (no WebGL / reduced motion / repeat visit) -->
+    <!-- The default hero artwork is visible on first paint. -->
     <div class="intro-static-art" aria-hidden="true">
       <div class="grid-backdrop absolute inset-0 text-mist"></div>
       <div class="static-glow"></div>
-      <LogoMark size={560} variant="light" class="static-mark" loading="lazy" />
+      <LogoMark size={560} variant="light" class="static-mark" loading="eager" />
     </div>
 
     <canvas class="intro-canvas" data-intro-canvas aria-hidden="true"></canvas>
@@ -108,7 +87,7 @@ const chapterStarts = [8, 30, 52, 74];
         <p class="eyebrow text-mist" data-hero-item>{home.hero.eyebrow}</p>
         <h1 class="hero-title t-display mt-7" data-hero-title>{home.hero.title}</h1>
         <p class="t-lead mt-7 text-fog" data-hero-item>{home.hero.lead}</p>
-        <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center" data-hero-item>
+        <div class="hero-actions mt-10 flex flex-col gap-3 sm:flex-row sm:items-center" data-hero-item>
           <Button href={home.hero.primary.href} variant="primary">{home.hero.primary.label}</Button>
           <Button href={home.hero.secondary.href} variant="ghost" class="text-mist">{home.hero.secondary.label}</Button>
         </div>
@@ -119,8 +98,8 @@ const chapterStarts = [8, 30, 52, 74];
           Scroll
         </span>
         <button type="button" class="replay-btn" data-intro-replay>
-          <Icon name="player-play" size={14} />
-          Replay intro
+          <Icon name="player-play" size={16} />
+          <span>Play intro</span>
         </button>
       </div>
     </div>
@@ -242,14 +221,9 @@ const chapterStarts = [8, 30, 52, 74];
   /* ---------- static art ---------- */
   .intro-static-art {
     z-index: 0;
+  }
+  :global(html[data-intro='cinematic']) .intro-static-art {
     display: none;
-  }
-  :global(html[data-intro='static']) .intro-static-art,
-  :global(.intro-no-gl) .intro-static-art {
-    display: block;
-  }
-  :global(.intro-no-gl) .intro-poster {
-    display: none !important;
   }
   .static-glow {
     position: absolute;
@@ -264,11 +238,16 @@ const chapterStarts = [8, 30, 52, 74];
     position: absolute;
     right: 4vw;
     top: 46%;
-    width: min(38vw, 560px);
+    width: min(34vw, 560px);
     height: auto;
     transform: translateY(-50%);
     opacity: 0.2;
     filter: drop-shadow(0 0 70px rgb(77 182 204 / 0.35));
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    :global(.static-mark) {
+      top: 32%;
+    }
   }
   @media (max-width: 767px) {
     :global(.static-mark) {
@@ -291,7 +270,7 @@ const chapterStarts = [8, 30, 52, 74];
     justify-content: space-between;
     padding: 1.4rem var(--gutter);
   }
-  :global(html[data-intro='static']) .intro-topbar {
+  :global(html:not([data-intro='cinematic'])) .intro-topbar {
     display: none;
   }
   .skip-btn {
@@ -327,7 +306,7 @@ const chapterStarts = [8, 30, 52, 74];
     text-align: center;
     padding-inline: var(--gutter);
   }
-  :global(html[data-intro='static']) .intro-ignite {
+  :global(html:not([data-intro='cinematic'])) .intro-ignite {
     display: none;
   }
   .scroll-cue {
@@ -368,10 +347,10 @@ const chapterStarts = [8, 30, 52, 74];
     opacity: 0;
     visibility: hidden;
   }
-  :global(html[data-intro='static']) .intro-act,
-  :global(html[data-intro='static']) .intro-counter,
-  :global(html[data-intro='static']) .intro-rail,
-  :global(html[data-intro='static']) .intro-bar {
+  :global(html:not([data-intro='cinematic'])) .intro-act,
+  :global(html:not([data-intro='cinematic'])) .intro-counter,
+  :global(html:not([data-intro='cinematic'])) .intro-rail,
+  :global(html:not([data-intro='cinematic'])) .intro-bar {
     display: none;
   }
   .act-title {
@@ -493,6 +472,11 @@ const chapterStarts = [8, 30, 52, 74];
   :global(html[data-intro='cinematic']) .intro-hero {
     visibility: hidden;
   }
+  @media (min-width: 768px) {
+    :global(html:not([data-intro='cinematic'])) .intro-hero {
+      justify-content: center;
+    }
+  }
   .hero-title {
     max-width: 14.5ch;
   }
@@ -524,16 +508,23 @@ const chapterStarts = [8, 30, 52, 74];
     align-items: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    padding: 0 0.25rem;
-    letter-spacing: inherit;
-    text-transform: inherit;
-    transition: color 300ms var(--ease-out-expo);
+    padding: 0 1.15rem;
+    border-radius: 999px;
+    background: rgb(77 182 204 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(77 182 204 / 0.35);
+    color: var(--color-mist);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    transition: background-color 300ms var(--ease-out-expo);
   }
   .replay-btn:hover {
-    color: var(--color-accent);
+    background: rgb(77 182 204 / 0.2);
   }
-  :global(html[data-intro-reason='motion']) .replay-btn,
-  :global(html[data-intro-reason='webgl']) .replay-btn {
+  :global(html:not([data-intro])) .replay-btn,
+  :global(html[data-intro-reason]) .replay-btn {
     display: none;
   }
   @media (max-width: 767px) {
@@ -541,7 +532,40 @@ const chapterStarts = [8, 30, 52, 74];
       padding-bottom: 5.5rem;
     }
     .hero-title {
-      font-size: clamp(2.5rem, 11vw, 3.4rem);
+      font-size: clamp(2.15rem, 11vw, 3.4rem);
+    }
+  }
+
+  @media (max-width: 350px), (min-width: 640px) and (max-width: 680px) {
+    .hero-actions :global(.btn) {
+      font-size: 0.875rem;
+      gap: 0.55rem;
+    }
+  }
+  @media (max-width: 767px) and (max-height: 700px) {
+    .intro-hero .hero-title,
+    .intro-hero .t-lead {
+      margin-top: 1rem;
+    }
+    .intro-hero .t-lead {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .hero-actions {
+      margin-top: 1.5rem;
+    }
+  }
+
+  @media (max-width: 767px) and (max-height: 600px) {
+    .intro-hero {
+      padding-block: 5.75rem 4.5rem;
+    }
+    .hero-foot {
+      bottom: 0.8rem;
+    }
+    .hero-actions {
+      margin-top: 1rem;
+      gap: 0.5rem;
     }
   }
 
@@ -630,6 +654,17 @@ const chapterStarts = [8, 30, 52, 74];
 </style>
 
 <script>
-  import { initIntro } from '@/scripts/intro/main';
-  initIntro();
+  const html = document.documentElement;
+  if (html.dataset.intro === 'cinematic') {
+    import('@/scripts/intro/main')
+      .then(({ initIntro }) => initIntro())
+      .catch(() => {
+        // The site's content must stay reachable if the optional animation bundle cannot load.
+        html.dataset.intro = 'static';
+        html.dataset.introReason = 'unavailable';
+        html.removeAttribute('data-intro-active');
+      });
+  } else {
+    document.querySelector('[data-intro-replay]')?.addEventListener('click', () => location.assign('/?intro=1'));
+  }
 </script>
